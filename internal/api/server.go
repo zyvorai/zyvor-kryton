@@ -166,6 +166,32 @@ type listResponse[T any] struct {
 	// next page; its absence means the caller has the last page.
 	NextCursor string `json:"nextCursor,omitempty"`
 }
+
+// MarshalJSON renders a nil Items as [] so an empty list is always a JSON
+// array, never null, whichever handler built the response.
+func (l listResponse[T]) MarshalJSON() ([]byte, error) {
+	if l.Items == nil {
+		l.Items = []T{}
+	}
+	type plain listResponse[T]
+	return json.Marshal(plain(l))
+}
+
+// pageLimit parses the ?limit= query parameter (1-500). An absent value
+// yields def; anything else out of range or not an integer is a 400.
+func (s *Server) pageLimit(w http.ResponseWriter, r *http.Request, def int) (int, bool) {
+	v := r.URL.Query().Get("limit")
+	if v == "" {
+		return def, true
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 1 || n > 500 {
+		s.badRequest(w, r, "limit must be an integer between 1 and 500")
+		return 0, false
+	}
+	return n, true
+}
+
 type errorEnvelope struct {
 	Error APIError `json:"error"`
 }
@@ -301,8 +327,11 @@ func (s *Server) Handler() http.Handler {
 	// Exact match only — a trailing-slash pattern would steal /api/v1/*.
 	root.HandleFunc("GET /api/v1", s.apiDiscovery)
 	root.HandleFunc("GET /api/v1/lab/bootstrap", s.labBootstrap)
-	api := s.auditActor(s.rateLimit(apiMux))
-	root.Handle("/api/", s.auditMiddleware(s.consoleTicketAuth(s.auth.Middleware(api), api)))
+	api := s.auditActor(s.rateLimit(s.jsonRouteErrors(apiMux)))
+	authed := s.auth.MiddlewareWith(api, func(w http.ResponseWriter, r *http.Request) {
+		s.writeAPIError(w, r, http.StatusUnauthorized, "UNAUTHORIZED", "unauthorized", "Send a valid API key as 'Authorization: Bearer <key>'.")
+	})
+	root.Handle("/api/", s.auditMiddleware(s.consoleTicketAuth(authed, api)))
 	root.Handle("/", s.staticHandler())
 	return s.requestID(s.accessLog(s.cors(s.security(s.recoverer(root)))))
 }
@@ -413,9 +442,9 @@ func (s *Server) listMachines(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ms = mf.apply(ms)
-	limit := 50
-	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 && v <= 500 {
-		limit = v
+	limit, ok := s.pageLimit(w, r, 50)
+	if !ok {
+		return
 	}
 	ac := s.actionContext(r.Context())
 	for i := range ms {
@@ -759,9 +788,9 @@ func (s *Server) deleteSnapshot(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) listEvents(w http.ResponseWriter, r *http.Request) {
 	p := auth.FromContext(r.Context())
-	limit := 50
-	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && v > 0 && v <= 500 {
-		limit = v
+	limit, ok := s.pageLimit(w, r, 50)
+	if !ok {
+		return
 	}
 	f, err := parseEventFilter(r)
 	if err != nil {

@@ -145,7 +145,7 @@ func (s *Server) consoleTicketAuth(authed, ticketed http.Handler) http.Handler {
 			return
 		}
 		w.Header().Set("WWW-Authenticate", `Bearer realm="kryton"`)
-		http.Error(w, "unauthorized: "+err.Error(), http.StatusUnauthorized)
+		s.writeAPIError(w, r, http.StatusUnauthorized, "UNAUTHORIZED", "unauthorized: "+err.Error(), "Send a valid console ticket or API key.")
 	})
 }
 

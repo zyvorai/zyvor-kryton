@@ -158,10 +158,21 @@ func HashToken(token string) string {
 // rejecting with 401 on failure and otherwise storing the resolved
 // Principal in the request context for FromContext to retrieve.
 func (a *Authenticator) Middleware(next http.Handler) http.Handler {
+	return a.MiddlewareWith(next, nil)
+}
+
+// MiddlewareWith is Middleware with a custom 401 writer (for example one
+// that emits the API's JSON error envelope). The WWW-Authenticate header
+// is already set when deny runs; a nil deny writes a plain-text 401.
+func (a *Authenticator) MiddlewareWith(next http.Handler, deny func(http.ResponseWriter, *http.Request)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p, err := a.authenticate(r)
 		if err != nil {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="kryton"`)
+			if deny != nil {
+				deny(w, r)
+				return
+			}
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}

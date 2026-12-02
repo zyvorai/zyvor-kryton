@@ -66,7 +66,7 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
   }
 
   return (
-    <div className="login-shell">
+    <main className="login-shell" id="main">
       <div className="login-info">
         <img src="/zyvor-mark.svg" alt="Zyvor" className="login-logo" />
         <p className="eyebrow">Kryton · Zyvor</p>
@@ -129,6 +129,6 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
           <code>/etc/kryton/lab.token</code>.
         </p>
       </form>
-    </div>
+    </main>
   );
 }

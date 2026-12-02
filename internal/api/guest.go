@@ -318,7 +318,15 @@ func (s *Server) jobLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	offset, _ := strconv.ParseInt(r.URL.Query().Get("offset"), 10, 64)
-	limit, _ := strconv.ParseInt(r.URL.Query().Get("limit"), 10, 64)
+	var limit int64
+	if v := r.URL.Query().Get("limit"); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || n < 1 {
+			s.badRequest(w, r, "limit must be a positive integer")
+			return
+		}
+		limit = n
+	}
 	b, total, err := gp.JobLog(r.Context(), project, r.PathValue("id"), r.PathValue("jid"), offset, limit)
 	if err != nil {
 		s.writeErr(w, r, err)

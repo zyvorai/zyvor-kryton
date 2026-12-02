@@ -375,7 +375,7 @@ main {
   text-align: center;
   color: var(--text-secondary);
 }
-.list-empty h3 { margin: 0; font-size: var(--fs-h3); font-weight: 600; color: var(--text-primary); }
+.list-empty h2 { margin: 0; font-size: var(--fs-h3); font-weight: 600; color: var(--text-primary); }
 .list-empty p { margin: 0 0 8px; max-width: 46ch; }
 
 .input-field,
@@ -442,6 +442,8 @@ code {
 
 /* —— Login —— */
 .login-shell {
+  max-width: none;
+  margin: 0;
   min-height: 100vh;
   display: flex;
   align-items: center;

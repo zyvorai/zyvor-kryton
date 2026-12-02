@@ -59,7 +59,7 @@ export default function Nav({ theme, onToggleTheme, onSignOut }: { theme: Theme;
             </select>
           )}
           {app.ready && app.canOperate && (
-            <button type="button" className="primary nav-create" onClick={() => app.openCreate()}>
+            <button type="button" className="primary nav-create" aria-label="New machine" onClick={() => app.openCreate()}>
               <Icon name="plus" size={14} />
               <span>New machine</span>
             </button>

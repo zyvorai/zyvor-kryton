@@ -224,3 +224,46 @@ func (s *Server) rateLimit(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
+
+// routeErrorWriter swallows the plain-text body ServeMux writes for an
+// unmatched route (404) or method (405) and keeps only status and headers.
+type routeErrorWriter struct {
+	header http.Header
+	status int
+}
+
+func (w *routeErrorWriter) Header() http.Header         { return w.header }
+func (w *routeErrorWriter) Write(b []byte) (int, error) { return len(b), nil }
+func (w *routeErrorWriter) WriteHeader(code int)        { w.status = code }
+
+// jsonRouteErrors answers requests the API mux has no handler for with the
+// JSON error envelope instead of ServeMux's plain text, keeping the status
+// (404 or 405) and the Allow header.
+func (s *Server) jsonRouteErrors(mux *http.ServeMux) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h, pattern := mux.Handler(r)
+		if pattern != "" {
+			mux.ServeHTTP(w, r) // ServeHTTP, not h: only it fills in r.PathValue
+			return
+		}
+		rw := &routeErrorWriter{header: http.Header{}}
+		h.ServeHTTP(rw, r)
+		switch rw.status {
+		case http.StatusMethodNotAllowed:
+			if allow := rw.header.Get("Allow"); allow != "" {
+				w.Header().Set("Allow", allow)
+			}
+			s.writeAPIError(w, r, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "method not allowed for this route", "See the Allow response header for the supported methods.")
+		case http.StatusNotFound:
+			s.writeAPIError(w, r, http.StatusNotFound, "NOT_FOUND", "no such API route", "Check the path against /openapi.yaml.")
+		default:
+			// A redirect (for example a cleaned path) or other mux response.
+			for k, v := range rw.header {
+				w.Header()[k] = v
+			}
+			if rw.status != 0 {
+				w.WriteHeader(rw.status)
+			}
+		}
+	})
+}
