@@ -41,7 +41,7 @@ From [CHANGELOG.md](CHANGELOG.md) (1.1.0 to 1.4.4):
 | **KubeVirt production scripts** | `scripts/setup-kubevirt-production.sh` automates golden-image build and CDI bootstrap end to end. |
 | **Lab auto-auth** | `KRYTON_LAB_AUTO_AUTH` so shared lab hosts don't need a bearer token pasted per session. |
 | **Full dockur options** | `spec.dockur` on create: credentials, locale, AD join, shared folders, custom ISO, secure boot + TPM, extra disks and more. |
-| **Console and catalog** | Embedded noVNC console with no CDN dependency, Copy RDP, and 12 dockur catalog images. |
+| **Console and catalog** | Embedded noVNC console with no CDN dependency, Copy RDP, and 14 Windows catalog images. |
 
 ---
 
@@ -120,7 +120,7 @@ Container: `docker build -t kryton:dev .` with `KRYTON_PROVIDER=demo`, `KRYTON_A
 
 | Target | What it does |
 |--------|----------------|
-| `make check` | fmt · test · vet · build |
+| `make check` | fmt · test · vet · build · web-check (console typecheck + tests, when `web/node_modules` is installed) |
 | `make deploy-remote H=… U=…` | SSH deploy — [DEPLOY-REMOTE.md](docs/DEPLOY-REMOTE.md) |
 | `make setup-kubevirt-production BUILD=1` | Golden + CDI + API + VM |
 
@@ -174,7 +174,19 @@ Production: KubeVirt + CDI, administrator `DataSource` objects, API-key auth. Se
 
 Discovery at `GET /api/v1`; machines at `GET/POST /api/v1/machines`; lifecycle, snapshots, events stream. OpenAPI: [`openapi.yaml`](openapi.yaml) and `/openapi.yaml`. Contract: **[docs/API.md](docs/API.md)**.
 
-Configuration highlights: `KRYTON_PROVIDER`, `KRYTON_AUTH_MODE`, `KRYTON_ADDR`, `KRYTON_KUBECONFIG`, `KRYTON_STORAGE_CLASS`, `KRYTON_CORS_ORIGINS`, rate limits — full table in prior docs or `internal/config`.
+Configuration highlights (defaults from `internal/config/config.go`; the complete list is there):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `KRYTON_PROVIDER` | `demo` | `demo`, `dockur`, `libvirt` or `kubevirt` |
+| `KRYTON_AUTH_MODE` | `disabled` | `disabled` or `apikey` (see [docs/AUTH.md](docs/AUTH.md)) |
+| `KRYTON_ADDR` | `:8080` | Listen address |
+| `KRYTON_PROJECTS` / `KRYTON_DEFAULT_PROJECT` | `default` | Projects (namespaces on KubeVirt) |
+| `KRYTON_KUBECONFIG` / `KRYTON_KUBERNETES_ENDPOINT` | *(none)* | Kubernetes credentials for `kubevirt` |
+| `KRYTON_STORAGE_CLASS` | *(none)* | Storage class for machine disks |
+| `KRYTON_CORS_ORIGINS` | *(none)* | Allowed browser origins |
+| `KRYTON_RATE_LIMIT_RPS` / `KRYTON_RATE_LIMIT_BURST` | `0` (off) | Per-caller rate limit |
+| `KRYTON_SHUTDOWN_TIMEOUT` | `15s` | Graceful shutdown wait |
 
 ## Development
 
