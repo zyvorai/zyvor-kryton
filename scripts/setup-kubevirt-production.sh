@@ -23,7 +23,7 @@ Usage:
   KRYTON_WINDOWS_IMAGE=/path/to/win11.qcow2 $0
   $0 --build-golden                         # build sysprepped qcow2 first (dockur, ~45–90m)
   $0 --build-golden --skip-create           # bootstrap only
-  $0 --user-helm --build-golden         # Helm values-user.yaml profile
+  $0 --user-helm --build-golden         # Helm values-customer.yaml profile
 
 Examples:
   $0 --build-golden
@@ -82,7 +82,7 @@ if [ -n "${IMAGE}" ] || [ -f "${GOLDEN_OUT}" ]; then
 fi
 
 if [ "${USER_HELM}" = true ]; then
-  export KRYTON_HELM_VALUES="${PROJECT_DIR}/deploy/helm/kryton/values-user.yaml"
+  export KRYTON_HELM_VALUES="${PROJECT_DIR}/deploy/helm/kryton/values-customer.yaml"
   SETUP_ARGS+=(--helm --user)
 fi
 
