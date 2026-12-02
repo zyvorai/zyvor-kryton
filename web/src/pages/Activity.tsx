@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, authHeaders } from '../api';
 import { useApp } from '../state';
-import { Card, PageHero } from '../components/kit';
+import { Card, ListEmpty, PageHero } from '../components/kit';
 import Timeline from '../components/Timeline';
 import Icon from '../components/Icon';
 import { EVENT_TYPES, NO_EVENT_FILTER, eventFilterActive, eventsPath, mergeEvent, mergeHistory, streamPath, type EventFilter } from '../lib/fleet';
@@ -17,6 +17,7 @@ export default function Activity() {
   const filtered = eventFilterActive(filter);
   const [matches, setMatches] = useState<CloudEvent[]>([]);
   const [live, setLive] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const load = useCallback(async () => {
     const res = await api<List<CloudEvent>>(eventsPath(filter));
@@ -29,6 +30,7 @@ export default function Activity() {
     const ac = new AbortController();
     setMatches([]);
     setLive(false);
+    setLoading(true);
     (async () => {
       try {
         const res = await fetch(streamPath(filter), { headers: { ...authHeaders(), Accept: 'text/event-stream' }, signal: ac.signal });
@@ -46,7 +48,8 @@ export default function Activity() {
           if (ac.signal.aborted) return;
           setMatches((cur) => mergeHistory(cur, items));
         })
-        .catch((e: Error) => !ac.signal.aborted && app.toast(e.message));
+        .catch((e: Error) => !ac.signal.aborted && app.toast(e.message))
+        .finally(() => !ac.signal.aborted && setLoading(false));
     poll();
     const timer = setInterval(poll, 15000);
     return () => {
@@ -126,7 +129,15 @@ export default function Activity() {
           </span>
         }
       >
-        <Timeline items={items} />
+        {filtered && loading && !items.length ? (
+          <div className="skeleton skeleton-card" aria-busy="true" aria-label="Loading events" />
+        ) : filtered && !items.length ? (
+          <ListEmpty title="No events match">
+            Nothing matched these filters in the selected window. Widen the history or clear the filters.
+          </ListEmpty>
+        ) : (
+          <Timeline items={items} />
+        )}
       </Card>
     </div>
   );

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, apiFetch, apiReport, q } from '../api';
 import { useApp } from '../state';
-import { ago } from '../lib/format';
+import Time from './Time';
 import {
   buildJobBody,
   encodeSharedPath,
@@ -188,7 +188,7 @@ export function JobsPanel({ m, canOperate }: { m: Machine; canOperate: boolean }
               <div>
                 <strong>{j.name || j.id.slice(0, 8)}</strong>
                 <span className="sub">
-                  {j.shell} · {j.submittedAt ? ago(j.submittedAt) : ''}
+                  {j.shell} · {j.submittedAt ? <Time value={j.submittedAt} /> : ''}
                   {j.exitCode != null && j.state !== 'queued' && j.state !== 'running' ? ` · exit ${j.exitCode}` : ''}
                 </span>
               </div>

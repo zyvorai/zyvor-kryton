@@ -6,7 +6,8 @@ import { api, q } from '../api';
 import { useApp } from '../state';
 import { Card, Chip, ListEmpty, PageHero, StatePill } from '../components/kit';
 import { labelKeys, snapshotsPath, summaryPath } from '../lib/fleet';
-import { ago, fmtMemory, plural } from '../lib/format';
+import { fmtMemory, plural } from '../lib/format';
+import Time from '../components/Time';
 import type { InventorySnapshot, SnapshotInventory, Summary } from '../types';
 
 export default function Fleet() {
@@ -184,7 +185,7 @@ function SnapshotReport() {
                       <button type="button" className="apple-text-link" onClick={() => app.openDetail(s.machineId)}>
                         {s.machineName}
                       </button>{' '}
-                      · {ago(s.createdAt)} {s.scheduleId && <Chip tone="info">retention</Chip>}
+                      · <Time value={s.createdAt} /> {s.scheduleId && <Chip tone="info">retention</Chip>}
                     </span>
                   </div>
                   <StatePill state={s.state} />

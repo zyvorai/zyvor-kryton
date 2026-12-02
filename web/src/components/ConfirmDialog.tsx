@@ -18,6 +18,8 @@ function Dialog() {
   const [copied, setCopied] = useState(false);
   if (!confirmReq) return null;
   const secret = confirmReq.secret;
+  const required = confirmReq.requireText;
+  const typedOk = !required || value.trim() === required;
   // A copy-once secret cannot be dismissed by Escape or a stray click.
   const cancel = secret ? () => {} : () => confirmReq.resolve(null);
   const copySecret = async () => {
@@ -60,6 +62,23 @@ function Dialog() {
             </span>
           </div>
         )}
+        {required && (
+          <label className="field">
+            <span>
+              Type <strong className="mono">{required}</strong> to confirm
+            </span>
+            <input
+              className="input-field mono"
+              value={value}
+              placeholder={required}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={value.length > 0 && !typedOk}
+              onChange={(e) => setValue(e.target.value)}
+              data-autofocus
+            />
+          </label>
+        )}
         {confirmReq.input && (
           <label className="field">
             <span>{confirmReq.input.label}</span>
@@ -86,7 +105,8 @@ function Dialog() {
           <button
             type="submit"
             className={confirmReq.destructive ? 'danger' : 'primary'}
-            data-autofocus={confirmReq.input || secret ? undefined : true}
+            disabled={!typedOk}
+            data-autofocus={confirmReq.input || required || secret ? undefined : true}
           >
             {confirmReq.confirmLabel || 'Confirm'}
           </button>

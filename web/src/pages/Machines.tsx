@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { useApp } from '../state';
 import { fmtMemory } from '../lib/format';
+import { PAGE_SIZE, ariaSort, nextSort, sortMachines, type Sort, type SortKey } from '../lib/sort';
+import CopyButton from '../components/CopyButton';
 import { Chip, ListEmpty, PageHero, Segmented, StatePill } from '../components/kit';
 import BulkBar from '../components/BulkBar';
 import Icon from '../components/Icon';
@@ -17,6 +19,8 @@ export default function Machines() {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
+  const [sort, setSort] = useState<Sort>(null);
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [showServer, setShowServer] = useState(false);
   const [draft, setDraft] = useState<ServerFilter>(EMPTY_FILTER);
   const [applied, setApplied] = useState<ServerFilter>(EMPTY_FILTER);
@@ -45,7 +49,9 @@ export default function Machines() {
   }, [scope, app.machines]);
 
   const source = serverActive ? matched || [] : app.machines;
-  const items = useMemo(() => source.filter((m) => matchesFilter(m, filter, search)), [source, filter, search]);
+  const matching = useMemo(() => sortMachines(source.filter((m) => matchesFilter(m, filter, search)), sort), [source, filter, search, sort]);
+  // Long fleets render in pages so the table stays quick; filters and sorting still cover every machine.
+  const items = useMemo(() => matching.slice(0, limit), [matching, limit]);
   const count = (f: Filter) => source.filter((m) => matchesFilter(m, f, '')).length;
   // Only machines on screen can be selected, so nothing hidden is ever acted on.
   const selected = items.filter((m) => selection.has(m.id));
@@ -64,6 +70,7 @@ export default function Machines() {
     setDraft((d) => ({ ...d, states: d.states.includes(s) ? d.states.filter((x) => x !== s) : [...d.states, s] }));
 
   const clearAll = () => {
+    setLimit(PAGE_SIZE);
     setFilter('all');
     setSearch('');
     setDraft(EMPTY_FILTER);
@@ -188,11 +195,11 @@ export default function Machines() {
                     />
                   </th>
                 )}
-                <th>Machine</th>
-                <th className="hide-sm">Image</th>
+                <SortHead label="Machine" k="name" sort={sort} onSort={setSort} />
+                <SortHead label="Image" k="image" sort={sort} onSort={setSort} className="hide-sm" />
                 <th className="hide-sm">Resources</th>
-                <th>State</th>
-                <th className="hide-sm">IP address</th>
+                <SortHead label="State" k="state" sort={sort} onSort={setSort} />
+                <SortHead label="IP address" k="ip" sort={sort} onSort={setSort} className="hide-sm" />
               </tr>
             </thead>
             <tbody>
@@ -218,7 +225,9 @@ export default function Machines() {
                       <strong>
                         {m.spec.name} {m.protection && <Chip tone="info">protected</Chip>}
                       </strong>
-                      <span>{m.id}</span>
+                      <span>
+                        {m.id} <CopyButton value={m.id} label="machine ID" />
+                      </span>
                     </div>
                   </td>
                   <td className="cell-muted hide-sm">{m.spec.image}</td>
@@ -261,6 +270,30 @@ export default function Machines() {
           </ListEmpty>
         )}
       </div>
+      {matching.length > items.length && (
+        <div className="show-more">
+          <span className="muted" role="status">
+            Showing {items.length} of {matching.length} machines
+          </span>
+          <button type="button" className="btn-secondary compact" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+            Show {Math.min(PAGE_SIZE, matching.length - items.length)} more
+          </button>
+        </div>
+      )}
     </div>
+  );
+}
+
+function SortHead({ label, k, sort, onSort, className }: { label: string; k: SortKey; sort: Sort; onSort: (s: Sort) => void; className?: string }) {
+  const dir = ariaSort(sort, k);
+  return (
+    <th className={className} aria-sort={dir}>
+      <button type="button" className="th-sort" onClick={() => onSort(nextSort(sort, k))}>
+        {label}
+        <span aria-hidden className="th-arrow">
+          {dir === 'ascending' ? '▲' : dir === 'descending' ? '▼' : ''}
+        </span>
+      </button>
+    </th>
   );
 }

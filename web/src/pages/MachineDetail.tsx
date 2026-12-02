@@ -4,14 +4,17 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, q } from '../api';
 import { useApp } from '../state';
-import { ago, fmtDateTime, fmtMemory } from '../lib/format';
+import { fmtDateTime, fmtMemory } from '../lib/format';
 import { machineConsole, sshCommand } from '../lib/console';
 import { useTicketedConsole } from '../lib/useTicketedConsole';
 import { DefList, Progress, StatePill } from '../components/kit';
 import Overlay from '../components/Overlay';
+import CopyButton from '../components/CopyButton';
+import Time from '../components/Time';
 import JobConsole from '../components/JobConsole';
 import Icon from '../components/Icon';
 import { JobsPanel, ReadinessBar, SharedPanel } from '../components/GuestPanels';
+import { copyText } from '../lib/clipboard';
 import { hasShared } from '../lib/guest';
 import { allows } from '../lib/fleet';
 import SchedulesPanel from '../components/SchedulesPanel';
@@ -114,6 +117,7 @@ export default function MachineDetail() {
     const ok = await app.confirm({
       title: `Delete ${m!.spec.name}?`,
       message: 'This removes the provider VM, its disks and owned resources. It cannot be undone.',
+      requireText: m!.spec.name,
       confirmLabel: 'Delete machine',
       destructive: true,
     });
@@ -146,12 +150,7 @@ export default function MachineDetail() {
     await act('protect', () => api(path('/protection'), { method: 'PUT', body: JSON.stringify(body) }), protect ? 'Machine protected' : 'Protection removed');
   };
   const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      app.toast('Copied ' + text);
-    } catch {
-      app.toast(text);
-    }
+    app.toast((await copyText(text)) ? 'Copied ' + text : 'Copy failed. Select and copy: ' + text);
   };
 
   let body: ReactNode = <div className="skeleton skeleton-card" aria-busy="true" />;
@@ -167,6 +166,7 @@ export default function MachineDetail() {
           <div className="detail-sub">
             <StatePill state={m.state} />
             <code className="detail-id">{m.id}</code>
+            <CopyButton value={m.id} label="machine ID" />
           </div>
           {m.message && <p className="detail-message">{m.message}</p>}
         </header>
@@ -301,7 +301,7 @@ export default function MachineDetail() {
                   <li key={s.id}>
                     <div>
                       <strong>{s.name}</strong>
-                      <span>{s.message || ago(s.createdAt)}</span>
+                      <span>{s.message || <Time value={s.createdAt} />}</span>
                     </div>
                     <StatePill state={s.state} />
                     {app.canOperate && (

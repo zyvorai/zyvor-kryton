@@ -1,22 +1,35 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../state';
 import { jobConsoleEmbed, jobConsoleOpen } from '../lib/console';
-import { Card, ListEmpty, PageHero, StatePill } from '../components/kit';
+import { Card, ListEmpty, PageHero, Segmented, StatePill } from '../components/kit';
 import JobConsole from '../components/JobConsole';
 import Icon from '../components/Icon';
 import { useTicketedConsole } from '../lib/useTicketedConsole';
 import type { Job } from '../types';
+
+type JobView = 'all' | 'running' | 'failed';
+const JOBS_PAGE = 10;
+
+function jobInView(j: Job, v: JobView): boolean {
+  return v === 'all' || j.state === v;
+}
 
 export default function Jobs() {
   const app = useApp();
   useEffect(() => {
     app.loadJobs();
   }, []);
+  const [view, setView] = useState<JobView>('all');
+  const [limit, setLimit] = useState(JOBS_PAGE);
   const running = app.jobs.filter((j) => j.state === 'running');
   const rest = app.jobs.filter((j) => j.state !== 'running');
+  const ordered = [...running, ...rest].filter((j) => jobInView(j, view));
+  // Every card renders a live log, so older jobs load in pages.
+  const shown = ordered.slice(0, limit);
+  const failed = app.jobs.filter((j) => j.state === 'failed').length;
 
   return (
     <div className="page">
@@ -31,7 +44,36 @@ export default function Jobs() {
           </button>
         }
       />
-      {!app.jobs.length && (
+      {app.jobsError && (
+        <p className="hint-warn" role="alert">
+          Could not refresh jobs: {app.jobsError}
+          {app.jobs.length > 0 && ' Showing the last list received.'}
+        </p>
+      )}
+      {!app.jobsLoaded && !app.jobs.length && <div className="skeleton skeleton-card" aria-busy="true" aria-label="Loading jobs" />}
+      {app.jobs.length > 0 && (
+        <div className="toolbar-pill">
+          <Segmented<JobView>
+            label="Job state"
+            value={view}
+            onChange={(v) => {
+              setView(v);
+              setLimit(JOBS_PAGE);
+            }}
+            options={[
+              { value: 'all', label: 'All', count: app.jobs.length },
+              { value: 'running', label: 'Running', count: running.length },
+              { value: 'failed', label: 'Failed', count: failed },
+            ]}
+          />
+        </div>
+      )}
+      {app.jobs.length > 0 && !ordered.length && (
+        <ListEmpty title={view === 'running' ? 'Nothing is running' : 'No failed jobs'}>
+          {view === 'running' ? 'Every job has finished. Switch to All to review their logs.' : 'Every job in the list succeeded.'}
+        </ListEmpty>
+      )}
+      {app.jobsLoaded && !app.jobs.length && !app.jobsError && (
         <ListEmpty
           title="No jobs yet"
           action={
@@ -46,7 +88,7 @@ export default function Jobs() {
         </ListEmpty>
       )}
       <div className="stack">
-        {[...running, ...rest].map((job) => (
+        {shown.map((job) => (
           <Card
             key={job.id}
             eyebrow={`${job.kind} job`}
@@ -59,6 +101,16 @@ export default function Jobs() {
           </Card>
         ))}
       </div>
+      {ordered.length > shown.length && (
+        <div className="show-more">
+          <span className="muted" role="status">
+            Showing {shown.length} of {ordered.length} jobs
+          </span>
+          <button type="button" className="btn-secondary compact" onClick={() => setLimit((n) => n + JOBS_PAGE)}>
+            Show older jobs
+          </button>
+        </div>
+      )}
     </div>
   );
 }

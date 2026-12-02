@@ -34,6 +34,43 @@ export default function Overview() {
         tint={s?.attention ? 'amber' : undefined}
       />
       <DoctorBanner />
+      {s && !s.machines && !app.machines.length && (
+        <Card eyebrow="First run" title="Three steps to your first machine." className="onboarding">
+          <ol className="onboarding-steps">
+            <li>
+              <div>
+                <strong>Check the host</strong>
+                <span>Settings runs the doctor against {provider || 'the provider'} and says what is missing.</span>
+              </div>
+              <button type="button" className="btn-secondary compact" onClick={() => app.go('settings')}>
+                Open Settings
+              </button>
+            </li>
+            <li>
+              <div>
+                <strong>Choose an image</strong>
+                <span>Images lists what is stored here, what downloads on demand, and what needs a build first.</span>
+              </div>
+              <button type="button" className="btn-secondary compact" onClick={() => app.go('images')}>
+                Browse images
+              </button>
+            </li>
+            <li>
+              <div>
+                <strong>Create the machine</strong>
+                <span>Progress streams under Jobs; the machine appears in Machines as soon as it exists.</span>
+              </div>
+              {app.canOperate ? (
+                <button type="button" className="primary compact" onClick={() => app.openCreate()}>
+                  New machine
+                </button>
+              ) : (
+                <span className="muted">Needs an operator key</span>
+              )}
+            </li>
+          </ol>
+        </Card>
+      )}
       <div className="apple-metric-band" aria-label="Estate metrics">
         <div>
           <span>machines</span>
