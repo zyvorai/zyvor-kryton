@@ -498,3 +498,5 @@ main:focus { outline: none; }
 .onboarding-steps strong { display: block; }
 .onboarding-steps span { color: var(--text-tertiary); font-size: 13px; }
 @media (max-width: 560px) { .onboarding-steps li { grid-template-columns: auto minmax(0, 1fr); } .onboarding-steps li > :last-child { grid-column: 2; justify-self: start; } }
+.cell-id { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.cell-id .copy-btn { flex: none; width: 18px; height: 16px; margin: 0; }

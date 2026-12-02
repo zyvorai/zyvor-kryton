@@ -255,6 +255,10 @@ describe('console usability', () => {
     unauthorized = true;
     await open('machines');
     await screen.findByText(/session expired/i);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    expect(screen.queryByText(/not accepted/)).toBeNull();
     expect(window.location.hash).toBe('#/machines');
   });
 });

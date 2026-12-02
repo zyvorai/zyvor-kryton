@@ -49,9 +49,11 @@ export default function App() {
 
   useEffect(() => {
     // A 401 while signed in means the key expired or was revoked; the page stays in the URL hash, so signing in resumes it.
-    setUnauthorizedHandler(() =>
-      toLogin(gateRef.current === 'app' ? EXPIRED : 'That API key was not accepted.'),
-    );
+    // Several requests fail together; only the first one picks the message.
+    setUnauthorizedHandler(() => {
+      if (gateRef.current === 'login') return;
+      toLogin(gateRef.current === 'app' ? EXPIRED : 'That API key was not accepted.');
+    });
     (async () => {
       if ((await ensureAuth()) && token()) setGate('app');
       else setGate((await openAccess()) ? 'app' : 'login');
