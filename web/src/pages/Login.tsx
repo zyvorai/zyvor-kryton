@@ -23,6 +23,7 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
   const [key, setKey] = useState('');
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
+  const [reveal, setReveal] = useState(false);
   const [facts, setFacts] = useState<HostFacts>({});
   const host = window.location.hostname || 'localhost';
   const port = window.location.port || (window.location.protocol === 'https:' ? '443' : '80');
@@ -103,7 +104,8 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
           <input
             className="input-field"
             name="apiKey"
-            type="password"
+            type={reveal ? 'text' : 'password'}
+            spellCheck={false}
             value={key}
             placeholder="kryton_…"
             autoComplete="off"
@@ -115,6 +117,9 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
               if (error) setError('');
             }}
           />
+        </label>
+        <label className="check-row">
+          <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show key
         </label>
         {error ? (
           <p className="login-error" role="alert" aria-live="assertive">

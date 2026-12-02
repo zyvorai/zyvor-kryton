@@ -1,9 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AUTH_REQUIRED, clearToken, ensureAuth, openAccess, setUnauthorizedHandler, token } from './api';
-import { AppProvider, useApp } from './state';
+import { AppProvider, useApp, type Page } from './state';
+import { shortcutFor } from './lib/shortcuts';
 import Nav from './components/Nav';
 import Toasts from './components/Toasts';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -21,11 +22,25 @@ import { currentTheme, applyTheme, type Theme } from './theme';
 
 type Gate = 'checking' | 'login' | 'app';
 
+const EXPIRED = 'Your session expired or the key was revoked. Sign in again to pick up where you left off.';
+
+const PAGE_TITLES: Record<Page, string> = {
+  overview: 'Overview',
+  machines: 'Machines',
+  fleet: 'Fleet',
+  images: 'Images',
+  jobs: 'Jobs',
+  activity: 'Activity',
+  settings: 'Settings',
+};
+
 export default function App() {
   const [gate, setGate] = useState<Gate>('checking');
   const [loginError, setLoginError] = useState('');
   const [session, setSession] = useState(0);
   const [theme, setTheme] = useState<Theme>(currentTheme);
+  const gateRef = useRef<Gate>('checking');
+  gateRef.current = gate;
 
   const toLogin = useCallback((msg = '') => {
     setLoginError(msg);
@@ -33,7 +48,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => toLogin('That API key was not accepted.'));
+    // A 401 while signed in means the key expired or was revoked; the page stays in the URL hash, so signing in resumes it.
+    setUnauthorizedHandler(() =>
+      toLogin(gateRef.current === 'app' ? EXPIRED : 'That API key was not accepted.'),
+    );
     (async () => {
       if ((await ensureAuth()) && token()) setGate('app');
       else setGate((await openAccess()) ? 'app' : 'login');
@@ -41,7 +59,7 @@ export default function App() {
   }, [toLogin]);
 
   useEffect(() => {
-    document.title = gate === 'app' ? 'Kryton · Zyvor' : `Sign in · Kryton · ${window.location.hostname || 'localhost'}`;
+    if (gate !== 'app') document.title = `Sign in · Kryton · ${window.location.hostname || 'localhost'}`;
   }, [gate]);
 
   const toggleTheme = () => {
@@ -72,7 +90,7 @@ export default function App() {
     <AppProvider
       key={session}
       onFatal={(msg) => {
-        if (msg === AUTH_REQUIRED) toLogin('That API key was not accepted.');
+        if (msg === AUTH_REQUIRED) toLogin(EXPIRED);
         else toLogin(msg);
       }}
     >
@@ -83,10 +101,66 @@ export default function App() {
 
 function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleTheme: () => void; onSignOut: () => void }) {
   const app = useApp();
+  const main = useRef<HTMLElement | null>(null);
+  const first = useRef(true);
+
+  // Each page has its own tab title, and moving between pages moves focus to the new content
+  // (so keyboard and screen-reader users are not left on the nav button they just pressed).
+  useEffect(() => {
+    document.title = `${PAGE_TITLES[app.page]} · Kryton · Zyvor`;
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    main.current?.focus({ preventScroll: true });
+  }, [app.page]);
+
+  // Keyboard shortcuts: / search, n new machine, g then o m f i j a s to jump.
+  const { go, openCreate, canOperate, ready, createFor, detailId, confirmReq } = app;
+  useEffect(() => {
+    let pending = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (!ready || createFor || detailId || confirmReq) return;
+      const t = e.target as HTMLElement | null;
+      const act = shortcutFor(
+        { key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, targetTag: t?.tagName, editable: !!t?.isContentEditable },
+        pending,
+      );
+      pending = false;
+      clearTimeout(timer);
+      if (!act) return;
+      if (act.kind === 'pending-go') {
+        pending = true;
+        timer = setTimeout(() => (pending = false), 1500);
+      } else if (act.kind === 'go') go(act.page);
+      else if (act.kind === 'create') {
+        if (canOperate) {
+          e.preventDefault();
+          openCreate();
+        }
+      } else if (act.kind === 'search') {
+        const box = document.querySelector<HTMLInputElement>('input[name="search"]');
+        if (box) {
+          e.preventDefault();
+          box.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      clearTimeout(timer);
+    };
+  }, [ready, createFor, detailId, confirmReq, canOperate, go, openCreate]);
+
   return (
     <>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>
+        Skip to content
+      </a>
       <Nav theme={theme} onToggleTheme={onToggleTheme} onSignOut={onSignOut} />
-      <main id="main">
+      <main id="main" tabIndex={-1} ref={main}>
         {!app.ready ? (
           <PageSkeleton />
         ) : (

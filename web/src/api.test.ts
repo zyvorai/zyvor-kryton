@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api, AUTH_REQUIRED, clearToken, ensureAuth, errorMessage, setToken, setUnauthorizedHandler, token } from './api';
+import { api, AUTH_REQUIRED, clearToken, ensureAuth, errorMessage, openAccess, setToken, setUnauthorizedHandler, token, UNREACHABLE } from './api';
 
 class MemStorage {
   private m = new Map<string, string>();
@@ -79,5 +79,25 @@ describe('api', () => {
   });
   it('falls back to a status message', () => {
     expect(errorMessage(500, null).message).toBe('Request failed (500)');
+  });
+});
+
+describe('openAccess', () => {
+  it('never probes a protected endpoint when a key is required (no 401 in the console)', async () => {
+    const f = vi.fn(async () => json(200, { auth: { mode: 'apikey' } }));
+    vi.stubGlobal('fetch', f);
+    expect(await openAccess()).toBe(false);
+    expect(f.mock.calls.map((c) => (c as unknown[])[0])).toEqual(['/api/v1']);
+  });
+  it('is open when authentication is disabled', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => (u === '/api/v1' ? json(200, { auth: { mode: 'disabled' } }) : json(200, { name: 'anon' }))));
+    expect(await openAccess()).toBe(true);
+  });
+});
+
+describe('network failures', () => {
+  it('turns a failed fetch into a readable error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+    await expect(api('/api/v1/machines')).rejects.toThrow(UNREACHABLE);
   });
 });
