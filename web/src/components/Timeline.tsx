@@ -1,9 +1,10 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { ago, eventDescription, eventTitle } from '../lib/format';
+import { eventDescription, eventTitle } from '../lib/format';
 import type { CloudEvent } from '../types';
 import { ListEmpty } from './kit';
+import Time from './Time';
 
 function eventTone(type: string): string {
   if (/fail|error/i.test(type)) return 'bad';
@@ -24,9 +25,7 @@ export default function Timeline({ items, compact }: { items: CloudEvent[]; comp
             <div className="timeline-title">{eventTitle(e.type)}</div>
             <div className="timeline-copy">{eventDescription(e)}</div>
           </div>
-          <time className="timeline-time" dateTime={e.time}>
-            {ago(e.time)}
-          </time>
+          <Time className="timeline-time" value={e.time} />
         </li>
       ))}
     </ol>

@@ -466,3 +466,35 @@
 .bulk-name { max-width: 280px; }
 .table-wrap th.cell-check, .table-wrap td.cell-check { width: 1%; padding-right: 0; }
 .protection-note { font-size: 14px; color: var(--text-secondary); margin: 0 0 12px; }
+
+/* —— UX pass: skip link, copy buttons, sortable headers, onboarding, toasts —— */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--text-primary);
+  color: var(--bg-page);
+  font-size: 14px;
+  transition: top 0.15s var(--ease-apple);
+}
+.skip-link:focus { top: 12px; }
+main:focus { outline: none; }
+.toast { display: flex; align-items: flex-start; gap: 10px; pointer-events: auto; }
+.toast > span { flex: 1; min-width: 0; }
+.toast-close { flex: none; width: 24px; height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: inherit; opacity: 0.7; border-radius: var(--radius-xs); cursor: pointer; }
+.toast-close:hover { opacity: 1; background: transparent; }
+.copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; margin-left: 2px; vertical-align: middle; background: transparent; border: 0; color: var(--text-tertiary); border-radius: var(--radius-xs); cursor: pointer; }
+.copy-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+.th-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; margin: 0; min-height: 0; background: transparent; border: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.th-sort:hover { background: transparent; color: var(--text-primary); }
+.th-arrow { font-size: 9px; width: 10px; }
+.show-more { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.onboarding-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.onboarding-steps li { counter-increment: step; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.onboarding-steps li::before { content: counter(step); width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); color: var(--text-secondary); font-size: 13px; }
+.onboarding-steps strong { display: block; }
+.onboarding-steps span { color: var(--text-tertiary); font-size: 13px; }
+@media (max-width: 560px) { .onboarding-steps li { grid-template-columns: auto minmax(0, 1fr); } .onboarding-steps li > :last-child { grid-column: 2; justify-self: start; } }

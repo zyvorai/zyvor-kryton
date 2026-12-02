@@ -25,12 +25,17 @@ const machine = (id: string, name: string, over: Partial<Machine> = {}): Machine
 
 let calls: Call[] = [];
 let machines: Machine[] = [];
+let jobsFail = false;
+let unauthorized = false;
 
 const json = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 function server(url: string, method: string, body: any): Response {
   const u = new URL(url, 'http://k');
   const p = u.pathname;
+  if (unauthorized && p !== '/api/v1/lab/bootstrap') return json({ error: { message: 'unauthorized' } }, 401);
+  if (jobsFail && p === '/api/v1/jobs') return json({ error: { message: 'jobs backend down' } }, 500);
+  if (method === 'DELETE' && /^\/api\/v1\/machines\/[^/]+$/.test(p)) return json(null, 204);
   if (p === '/api/v1/me') return json({ name: 'op', role: 'operator' });
   if (p === '/api/v1/projects') return json({ items: ['default'] });
   if (p === '/api/v1/images') return json({ items: [] });
@@ -67,6 +72,8 @@ function server(url: string, method: string, body: any): Response {
 
 beforeEach(() => {
   calls = [];
+  jobsFail = false;
+  unauthorized = false;
   machines = [machine('m1', 'web'), machine('m2', 'db', { allowedActions: ['stop', 'snapshot'], protection: { reason: 'prod' } })];
   sessionStorage.setItem('kryton.token', 't');
   vi.stubGlobal('fetch', async (url: string, opts: RequestInit = {}) => {
@@ -191,5 +198,63 @@ describe('fleet and activity pages', () => {
       expect(calls.some((c) => c.url === '/api/v1/events/stream?machineId=m1')).toBe(true);
       expect(calls.some((c) => c.url === '/api/v1/events?limit=100&machineId=m1')).toBe(true);
     });
+  });
+});
+
+describe('console usability', () => {
+  it('requires the machine name before a delete is sent', async () => {
+    await open('machines');
+    await click((await screen.findByText('web')).closest('tr')!);
+    const drawer = await screen.findByRole('dialog', { name: 'Machine details' });
+    await within(drawer).findByRole('button', { name: 'Stop' });
+    await click(drawer.querySelector<HTMLButtonElement>('.detail-actions button.danger')!);
+    const dlg = await screen.findByRole('dialog', { name: 'Delete web?' });
+    const go = within(dlg).getByRole('button', { name: 'Delete machine' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    fireEvent.change(within(dlg).getByLabelText(/Type web to confirm/), { target: { value: 'we' } });
+    expect(go.disabled).toBe(true);
+    fireEvent.change(within(dlg).getByLabelText(/Type web to confirm/), { target: { value: 'web' } });
+    expect(go.disabled).toBe(false);
+    await click(go);
+    await waitFor(() => expect(posted('/api/v1/machines/m1').map((c) => c.method)).toEqual(['DELETE']));
+  });
+
+  it('sorts the machine table from its headers', async () => {
+    await open('machines');
+    await screen.findByLabelText('Select web');
+    const names = () => screen.getAllByRole('row').slice(1).map((r) => r.querySelector('strong')?.firstChild?.textContent?.trim());
+    expect(names()).toEqual(['web', 'db']);
+    await click(screen.getByRole('button', { name: 'Machine' }));
+    expect(names()).toEqual(['db', 'web']);
+    expect(screen.getByRole('columnheader', { name: /Machine/ }).getAttribute('aria-sort')).toBe('ascending');
+    await click(screen.getByRole('button', { name: 'Machine' }));
+    expect(names()).toEqual(['web', 'db']);
+  });
+
+  it('does not call a failed jobs request an empty list', async () => {
+    jobsFail = true;
+    await open('jobs');
+    await screen.findByText(/Could not refresh jobs: jobs backend down/);
+    expect(screen.queryByText('No jobs yet')).toBeNull();
+  });
+
+  it('offers a skip link, per-page titles and g-then-letter navigation', async () => {
+    await open('overview');
+    await screen.findByRole('link', { name: 'Skip to content' });
+    await screen.findByText(/running smoothly/);
+    await waitFor(() => expect(document.title).toBe('Overview · Kryton · Zyvor'));
+    await act(async () => {
+      fireEvent.keyDown(document.body, { key: 'g' });
+      fireEvent.keyDown(document.body, { key: 'j' });
+    });
+    await waitFor(() => expect(document.title).toBe('Jobs · Kryton · Zyvor'));
+    expect(document.activeElement?.id).toBe('main');
+  });
+
+  it('sends the user back to sign-in with an expiry message when the key stops working', async () => {
+    unauthorized = true;
+    await open('machines');
+    await screen.findByText(/session expired/i);
+    expect(window.location.hash).toBe('#/machines');
   });
 });
