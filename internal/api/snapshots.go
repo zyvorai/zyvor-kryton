@@ -82,14 +82,9 @@ func (s *Server) listProjectSnapshots(w http.ResponseWriter, r *http.Request) {
 		}
 		cutoff = time.Now().UTC().Add(-age)
 	}
-	limit := 100
-	if v := q.Get("limit"); v != "" {
-		n, err := strconv.Atoi(v)
-		if err != nil || n < 1 || n > 500 {
-			s.badRequest(w, r, "limit must be between 1 and 500")
-			return
-		}
-		limit = n
+	limit, ok := s.pageLimit(w, r, 100)
+	if !ok {
+		return
 	}
 	caps, err := s.p.Capabilities(r.Context())
 	if err != nil {

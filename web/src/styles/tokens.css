@@ -12,8 +12,8 @@
   --bg-elevated-2: #f5f5f7;
   --bg-glass: rgba(251, 251, 253, 0.8);
   --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-tertiary: #86868b;
+  --text-secondary: #5e5e63;
+  --text-tertiary: #6e6e73; /* 5.0:1 on white (AA); was #86868b at 3.6:1 */
   --border: #d2d2d7;
   --border-strong: #c7c7cc;
   --hover-fill: rgba(0, 0, 0, 0.04);

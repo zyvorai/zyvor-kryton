@@ -6,7 +6,6 @@ package api
 import (
 	"errors"
 	"net/http"
-	"strconv"
 
 	"github.com/zyvorai/kryton/internal/auth"
 	"github.com/zyvorai/kryton/internal/webhooks"
@@ -187,7 +186,10 @@ func (s *Server) deliveries(w http.ResponseWriter, r *http.Request, status strin
 		return
 	}
 	q := r.URL.Query()
-	limit, _ := strconv.Atoi(q.Get("limit"))
+	limit, ok := s.pageLimit(w, r, 0)
+	if !ok {
+		return
+	}
 	items, next, err := s.webhooks.ListDeliveries(webhooks.DeliveryFilter{Project: project, SubscriptionID: q.Get("subscriptionId"), Status: status, Limit: limit, Cursor: q.Get("cursor")})
 	if err != nil {
 		s.badRequest(w, r, err.Error())

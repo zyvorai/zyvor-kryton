@@ -408,7 +408,7 @@
   overflow-wrap: anywhere;
 }
 .site-footer { text-align: center; color: var(--text-tertiary); font-size: 12px; padding: 24px 0 32px; border-top: 1px solid var(--hairline-1); max-width: 1440px; margin: 0 auto; }
-.site-footer a { color: var(--apple-link); text-decoration: none; }
+.site-footer a { color: var(--apple-link); text-decoration: underline; text-underline-offset: 2px; }
 
 @media (max-width: 760px) {
   .hide-sm { display: none; }

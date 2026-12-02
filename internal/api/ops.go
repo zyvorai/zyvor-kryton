@@ -290,14 +290,10 @@ func (s *Server) listAudit(w http.ResponseWriter, r *http.Request) {
 			*dst = t
 		}
 	}
-	if v := q.Get("limit"); v != "" {
-		n := 0
-		for _, c := range v {
-			if c < '0' || c > '9' || n > 1000 {
-				s.badRequest(w, r, "limit must be a positive integer")
-				return
-			}
-			n = n*10 + int(c-'0')
+	if q.Get("limit") != "" {
+		n, ok := s.pageLimit(w, r, 0)
+		if !ok {
+			return
 		}
 		f.Limit = n
 	}
@@ -438,7 +434,7 @@ func (s *Server) serveMetrics(w http.ResponseWriter, r *http.Request) {
 	p, err := s.auth.Authenticate(r)
 	if err != nil {
 		w.Header().Set("WWW-Authenticate", `Bearer realm="kryton-metrics"`)
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		s.writeAPIError(w, r, http.StatusUnauthorized, "UNAUTHORIZED", "unauthorized", "Send the metrics token or a valid API key as a Bearer token.")
 		return
 	}
 	s.metrics.Serve(w, func(project string) bool {
