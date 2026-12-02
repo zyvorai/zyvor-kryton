@@ -121,7 +121,7 @@ if [ "${MODE}" = helm ]; then
   echo "→ Installing Helm release"
   HELM_VALUES="${KRYTON_HELM_VALUES:-${PROJECT_DIR}/deploy/helm/kryton/values-lab.yaml}"
   if [ "${USER_HELM}" = true ]; then
-    HELM_VALUES="${PROJECT_DIR}/deploy/helm/kryton/values-user.yaml"
+    HELM_VALUES="${PROJECT_DIR}/deploy/helm/kryton/values-customer.yaml"
   fi
   helm upgrade --install kryton "${PROJECT_DIR}/deploy/helm/kryton" \
     -n kryton --create-namespace \
