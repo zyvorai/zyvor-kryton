@@ -225,9 +225,10 @@ export default function Machines() {
                       <strong>
                         {m.spec.name} {m.protection && <Chip tone="info">protected</Chip>}
                       </strong>
-                      <span>
-                        {m.id} <CopyButton value={m.id} label="machine ID" />
-                      </span>
+                      <div className="cell-id">
+                        <span>{m.id}</span>
+                        <CopyButton value={m.id} label="machine ID" />
+                      </div>
                     </div>
                   </td>
                   <td className="cell-muted hide-sm">{m.spec.image}</td>
