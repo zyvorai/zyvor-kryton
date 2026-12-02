@@ -73,16 +73,27 @@ export async function ensureAuth(): Promise<boolean> {
   return false;
 }
 
-/** True when krytond runs with KRYTON_AUTH_MODE=disabled and answers without a key. */
+/**
+ * True when krytond runs with KRYTON_AUTH_MODE=disabled and answers without a key.
+ * The public discovery document names the auth mode, which avoids probing a protected endpoint
+ * (that logged a 401 console error on every page load before sign-in).
+ */
 export async function openAccess(): Promise<boolean> {
   if (storage()?.getItem(SIGNED_OUT_KEY) === '1') return false;
   try {
+    const disc = await fetch('/api/v1', { headers: { Accept: 'application/json' } });
+    if (!disc.ok || !(disc.headers.get('content-type') || '').includes('application/json')) return false;
+    const mode = ((await disc.json()) as { auth?: { mode?: string } })?.auth?.mode;
+    // A key is required, so there is nothing to probe. Other modes (disabled, proxy) may answer without one.
+    if (mode === 'apikey') return false;
     const res = await fetch('/api/v1/me', { headers: { Accept: 'application/json' } });
     return res.ok && (res.headers.get('content-type') || '').includes('application/json');
   } catch {
     return false;
   }
 }
+
+export const UNREACHABLE = 'Cannot reach Kryton. Check your network connection and try again.';
 
 export function errorMessage(status: number, body: unknown): ApiError {
   const err = (body as { error?: { message?: string; hint?: string; code?: string; requestId?: string } } | null)?.error || {};
@@ -103,7 +114,13 @@ export async function api<T = unknown>(path: string, opts: RequestInit = {}): Pr
     if (t) headers.set('Authorization', 'Bearer ' + t);
     return fetch(path, { ...opts, headers });
   };
-  let res = await run();
+  let res: Response;
+  try {
+    res = await run();
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') throw e;
+    throw new ApiError(UNREACHABLE, 0);
+  }
   if (res.status === 401) {
     if (await ensureAuth()) res = await run();
     if (res.status === 401) {

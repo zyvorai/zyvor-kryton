@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { useEffect, useRef } from 'react';
 import { useApp, type Page } from '../state';
 import type { Theme } from '../theme';
 import Icon from './Icon';
@@ -18,6 +19,11 @@ const LINKS: { page: Page; label: string }[] = [
 export default function Nav({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleTheme: () => void; onSignOut: () => void }) {
   const app = useApp();
   const running = app.jobs.filter((j) => j.state === 'running').length;
+  const links = useRef<HTMLDivElement | null>(null);
+  // On phones the link row scrolls sideways; keep the current page's tab in view.
+  useEffect(() => {
+    links.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
+  }, [app.page]);
   return (
     <nav className="nav" aria-label="Global">
       <div className="nav-inner">
@@ -25,7 +31,7 @@ export default function Nav({ theme, onToggleTheme, onSignOut }: { theme: Theme;
           <img src="/zyvor-mark.svg" alt="" className="brand-mark" aria-hidden />
           Kryton
         </button>
-        <div className="navlinks">
+        <div className="navlinks" ref={links}>
           {LINKS.map((l) => (
             <button
               key={l.page}

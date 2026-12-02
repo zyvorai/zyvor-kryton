@@ -30,6 +30,8 @@ export type ConfirmRequest = {
   confirmLabel?: string;
   destructive?: boolean;
   input?: { label: string; placeholder?: string };
+  /** Irreversible actions: the confirm button stays disabled until this exact text is typed. */
+  requireText?: string;
   /** Optional checkbox; resolves 'checked' when ticked, '' otherwise. */
   checkbox?: { label: string };
   /** One-time secret shown read-only with a Copy button; the only way out is the confirm button. */
@@ -49,6 +51,9 @@ type Ctx = {
   machines: Machine[];
   events: CloudEvent[];
   jobs: Job[];
+  /** False until the first jobs request settles, so an empty list is not shown while loading. */
+  jobsLoaded: boolean;
+  jobsError: string;
   golden: GoldenBuild[];
   activeGolden: GoldenBuild | null;
   settings: Settings | null;
@@ -65,6 +70,7 @@ type Ctx = {
   loadSettings: () => Promise<void>;
   loadStorage: () => Promise<void>;
   toast: (message: string) => void;
+  dismissToast: (id: number) => void;
   toasts: Toast[];
   confirm: (req: Omit<ConfirmRequest, 'resolve'>) => Promise<string | null>;
   confirmReq: ConfirmRequest | null;
@@ -110,6 +116,8 @@ export function AppProvider({ children, onFatal }: { children: ReactNode; onFata
   const [machines, setMachines] = useState<Machine[]>([]);
   const [events, setEvents] = useState<CloudEvent[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
+  const [jobsLoaded, setJobsLoaded] = useState(false);
+  const [jobsError, setJobsError] = useState('');
   const [golden, setGolden] = useState<GoldenBuild[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [doctor, setDoctor] = useState<DoctorReport | null>(null);
@@ -129,6 +137,8 @@ export function AppProvider({ children, onFatal }: { children: ReactNode; onFata
     const ms = Math.min(12000, Math.max(2800, String(message).length * 40));
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ms);
   }, []);
+
+  const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const confirm = useCallback(
     (req: Omit<ConfirmRequest, 'resolve'>) =>
@@ -160,8 +170,12 @@ export function AppProvider({ children, onFatal }: { children: ReactNode; onFata
     try {
       const res = await api<List<Job>>('/api/v1/jobs');
       setJobs(res.items || []);
-    } catch {
-      setJobs([]);
+      setJobsError('');
+    } catch (e) {
+      // Keep the last known list: a failed refresh is not "no jobs".
+      setJobsError((e as Error).message);
+    } finally {
+      setJobsLoaded(true);
     }
   }, []);
 
@@ -341,6 +355,8 @@ export function AppProvider({ children, onFatal }: { children: ReactNode; onFata
     machines,
     events,
     jobs,
+    jobsLoaded,
+    jobsError,
     golden,
     activeGolden,
     settings,
@@ -357,6 +373,7 @@ export function AppProvider({ children, onFatal }: { children: ReactNode; onFata
     loadSettings,
     loadStorage,
     toast,
+    dismissToast,
     toasts,
     confirm,
     confirmReq,
