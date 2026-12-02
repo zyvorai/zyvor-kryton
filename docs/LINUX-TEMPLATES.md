@@ -157,7 +157,7 @@ installer rejects Linux images; acquire them with `kryton-image fetch`.
 
 ## Test evidence and the real boot gate
 
-Automated tests cover all eleven Linux profiles and all 12 Windows profiles through
+Automated tests cover all eleven Linux profiles and every Windows catalog profile (14) through
 KubeVirt REST creation, all eleven CDI exports and libvirt XMLs, libvirt lifecycle /
 restart recovery / project isolation / failure retention, checksums, tampering,
 size limits and invalid initialization. Disk-tool integration runs real

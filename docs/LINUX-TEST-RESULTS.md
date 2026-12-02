@@ -6,7 +6,7 @@ Base commit: `743805e` (main). Toolchain: Go 1.27.1, linux/amd64.
 |---|---|
 | CI on main: gofmt, `go vet`, `go test -race ./...`, golangci-lint 2.14.0, govulncheck, gosec 2.29.0 | Passed |
 | CI Linux templates job (disk tools and libvirt schema installed, so integration tests run) | Passed |
-| KubeVirt REST VM creation for eleven Linux and twelve Windows templates | Passed with local Kubernetes REST fixture |
+| KubeVirt REST VM creation for eleven Linux and fourteen Windows templates | Passed with local Kubernetes REST fixture |
 | CDI persistent import/DataSource exports for all eleven Linux templates | Passed |
 | Native libvirt lifecycle, restart recovery, project isolation, failure retention | Passed with injected virsh runner |
 | Libvirt domain XML for all eleven Linux templates | Passed libvirt schema validation |

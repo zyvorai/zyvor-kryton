@@ -125,7 +125,7 @@ krytonctl list --state stopped --name web
 krytonctl summary --group-by team
 ```
 
-**Event filters.** `GET /api/v1/events` accepts `type` (comma-separated, at most 8, a trailing `*` matches a prefix such as `io.kryton.machine.*`), `machineId` and `since` (RFC 3339), applied before `limit`. The window searched is the in-memory ring of the last 500 events. `GET /api/v1/events/stream` accepts the same `type` and `machineId` filters, so a consumer can subscribe to just `io.kryton.machine.*` for one machine.
+**Event filters.** `GET /api/v1/events` accepts `type` (comma-separated, at most 8, a trailing `*` matches a prefix such as `io.kryton.machine.*`), `machineId` and `since` (RFC 3339), applied before `limit` (default 50, 1 to 500). The window searched is the in-memory ring of the last 500 events. `GET /api/v1/events/stream` accepts the same `type` and `machineId` filters, so a consumer can subscribe to just `io.kryton.machine.*` for one machine.
 
 ```bash
 krytonctl events --type 'io.kryton.machine.*' --machine 3f2c...
@@ -250,7 +250,7 @@ Finding `status` values: `pass` · `warn` · `fail`. CLI equivalent: `krytonctl 
 
 | Param | Default | Notes |
 |-------|---------|-------|
-| `limit` | 50 | Max items per page, capped at 500 |
+| `limit` | 50 | Items per page, an integer from 1 to 500; anything else is `400 INVALID_REQUEST` |
 | `cursor` | *(none)* | Opaque value from the previous response's `nextCursor`; omit for the first page |
 
 ```json
@@ -392,7 +392,9 @@ All errors use a consistent envelope:
 }
 ```
 
-Common codes: `INVALID_REQUEST` · `NOT_FOUND` · `FORBIDDEN` · `CONFLICT` · `INTERNAL_ERROR` · `RATE_LIMITED` · `QUOTA_EXCEEDED` (403 or 409 on create, see [quotas](OBSERVABILITY.md#project-quotas)) · `WEBHOOK_URL_BLOCKED` · `WEBHOOK_LIMIT` · `SCHEDULE_LIMIT` · `SCHEDULE_BUSY` (409) · `MACHINE_PROTECTED` (409) · `NOT_CONFIGURED` (501).
+`hint` is added where there is one. The envelope covers every non-2xx API response, including `401 UNAUTHORIZED` (with `WWW-Authenticate`), an unknown route (`404 NOT_FOUND`) and a wrong method (`405 METHOD_NOT_ALLOWED`, with `Allow`). An invalid `?limit=` (not an integer, below 1 or above 500) is `400 INVALID_REQUEST` on the machine, event, audit, snapshot and webhook-delivery lists. Empty lists are returned as `[]`, never `null`.
+
+Common codes: `INVALID_REQUEST` · `UNAUTHORIZED` · `NOT_FOUND` · `METHOD_NOT_ALLOWED` · `FORBIDDEN` · `CONFLICT` · `INTERNAL_ERROR` · `RATE_LIMITED` · `QUOTA_EXCEEDED` (403 or 409 on create, see [quotas](OBSERVABILITY.md#project-quotas)) · `WEBHOOK_URL_BLOCKED` · `WEBHOOK_LIMIT` · `SCHEDULE_LIMIT` · `SCHEDULE_BUSY` (409) · `MACHINE_PROTECTED` (409) · `NOT_CONFIGURED` (501).
 
 ---
 

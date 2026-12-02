@@ -14,7 +14,7 @@ Follow [GA.md](GA.md) end-to-end:
 
 1. KubeVirt + CDI + snapshot-capable CSI (Rook Ceph or Longhorn).
 2. Sysprepped golden qcow2 → CDI `DataSource` per catalog ID ([GOLDEN-IMAGES.md](GOLDEN-IMAGES.md)).
-3. Helm with `values-user.yaml` (or `values-rook-ceph.yaml` + `auth.mode: apikey`).
+3. Helm with `values-customer.yaml` (or `values-rook-ceph.yaml` + `auth.mode: apikey`).
 4. `krytonctl doctor` — no `fail` findings.
 5. Create → snapshot → restore → delete lifecycle smoke test.
 

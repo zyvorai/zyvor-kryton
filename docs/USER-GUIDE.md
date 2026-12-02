@@ -16,7 +16,7 @@ How to use Kryton from first eval through production KubeVirt. One API — four 
 | Running real Windows in a lab | `dockur` | apikey on shared hosts | [§2 Lab operator](#2-lab-operator-dockur) |
 | Running Linux VMs on a KVM host | `libvirt` | apikey | [§2b Linux operator](#2b-linux-operator-libvirt) |
 | Operating production K8s estates | `kubevirt` | apikey + TLS | [§3 Production](#3-production-operator-kubevirt) |
-| Wiring a portal or CI pipeline | any | apikey or proxy | [§4 Integrator](#4-integrator-api-automation) |
+| Wiring a portal or CI pipeline | any | apikey or proxy | [§4 Integrator](#4-integrator-api--automation) |
 
 ---
 
@@ -163,7 +163,7 @@ krytonctl delete <uuid>
 
 Full dockur option matrix: [DOCKUR.md](DOCKUR.md).
 
-### Image catalog (12 images)
+### Image catalog (14 images)
 
 | Image ID | Windows variant |
 |----------|-----------------|
@@ -179,6 +179,8 @@ Full dockur option matrix: [DOCKUR.md](DOCKUR.md).
 | `windows-server-2022` | Server 2022 |
 | `windows-server-2019` | Server 2019 |
 | `windows-server-2016` | Server 2016 |
+| `windows-server-2012` | Server 2012 |
+| `windows-tiny10` | Tiny10 |
 
 ---
 
@@ -279,7 +281,7 @@ Or manually:
 ```bash
 helm upgrade --install kryton ./deploy/helm/kryton \
   -n kryton --create-namespace \
-  -f deploy/helm/kryton/values-user.yaml
+  -f deploy/helm/kryton/values-customer.yaml
 ```
 
 ### Verify readiness
