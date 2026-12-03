@@ -5,7 +5,6 @@
 [![CI](https://github.com/zyvorai/zyvor-kryton/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-kryton/actions/workflows/ci.yml)
 [![License: Zyvor Production](https://img.shields.io/badge/license-Zyvor%20Production%20Licence%20v2.0-blue.svg)](LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.27.1+-0071e3?style=flat-square&labelColor=1d1d1f&logo=go&logoColor=white)](https://go.dev/)
-[![Go Reference](https://pkg.go.dev/badge/github.com/zyvorai/kryton.svg)](https://pkg.go.dev/github.com/zyvorai/kryton)
 
 [![Book a demo](https://img.shields.io/badge/Book_a_demo-0071e3?style=for-the-badge)](https://zyvor.dev/schedule?utm_source=github&utm_medium=kryton&utm_campaign=readme_hero)
 [![30-day PoC](https://img.shields.io/badge/30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=kryton&utm_campaign=readme_hero)
@@ -27,7 +26,7 @@
 
 ## What's new
 
-From [CHANGELOG.md](CHANGELOG.md) (1.1.0 to 1.4.4):
+From [CHANGELOG.md](CHANGELOG.md) (1.1.0 to 1.4.4, plus the *Unreleased* changes on `main`):
 
 | | |
 |---|---|
@@ -36,6 +35,8 @@ From [CHANGELOG.md](CHANGELOG.md) (1.1.0 to 1.4.4):
 | **API rate limiting** | `KRYTON_RATE_LIMIT_RPS` / `KRYTON_RATE_LIMIT_BURST`: a per-caller token bucket keyed by API-key name, returning `429` / `RATE_LIMITED`. Off by default. |
 | **Fleet operations** | Label selectors on `GET /machines?selector=`, `Idempotency-Key` on create, bulk start/stop/snapshot/delete by id or selector with `dryRun` and a delete `confirm` guard (`POST /machines/actions`, up to 100 machines, per-machine results), `allowedActions` on machines, `state`/`name` list filters, `summary?groupBy=` and event filters (`type`, `machineId`, `since`) on both the list and the SSE stream. See [docs/API.md](docs/API.md#fleet-operations); research and ranked ideas in [docs/RESEARCH.md](docs/RESEARCH.md). |
 | **Guard rails** | Delete protection (blocks delete, bulk delete and TTL expiry), snapshot retention and run-now for schedules, auto-disable after repeated failures, and a project-wide snapshot inventory. The web console covers these plus bulk actions with a dry-run preview. See [docs/API.md](docs/API.md#fleet-operations). |
+| **Console usability** (unreleased) | An expired or rejected key returns to sign-in with a message and keeps the page you were on; deleting a machine asks you to type its name; Machines sorts and pages, IDs have copy buttons; Jobs tells "failed to load" apart from "no jobs"; a first-run guide, keyboard shortcuts and a skip link. |
+| **API consistency** (unreleased) | An invalid `?limit=` is `400`, empty lists are `[]`, and `401`, unknown-route `404` and `405` use the JSON error envelope. At most 64 labels per machine. |
 | **Pagination** | `GET /api/v1/machines?limit=&cursor=` with `nextCursor`, matching the events API. |
 | **Helm for operations** | `serviceMonitor` and `podDisruptionBudget` templates, plus a chart README for every values key and overlay. |
 | **KubeVirt production scripts** | `scripts/setup-kubevirt-production.sh` automates golden-image build and CDI bootstrap end to end. |
@@ -166,7 +167,7 @@ See **[docs/DOCKUR.md](docs/DOCKUR.md)**.
 
 ## Helm (KubeVirt)
 
-Production: KubeVirt + CDI, administrator `DataSource` objects, API-key auth. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** and `deploy/helm/kryton/README.md`.
+Production: KubeVirt + CDI, administrator `DataSource` objects, API-key auth. The chart's default image, `ghcr.io/zyvorai/kryton`, is a private package: request access at sales@zyvor.dev, or build your own (`make image`), push it and set `image.repository` and `image.tag`. See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** and `deploy/helm/kryton/README.md`.
 
 **Authentication:** `./scripts/ensure-api-keys.sh` → `~/.kryton/lab.token`. Full guide: **[docs/AUTH.md](docs/AUTH.md)**.
 

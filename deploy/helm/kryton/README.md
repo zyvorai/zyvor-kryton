@@ -2,6 +2,8 @@
 
 Deploys `krytond` to Kubernetes with the `kubevirt` provider — the production path described in [docs/DEPLOYMENT.md](../../../docs/DEPLOYMENT.md) and [docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md).
 
+The default image `ghcr.io/zyvorai/kryton` is a private package: request access at sales@zyvor.dev, or build your own (`make image`) and set `image.repository` / `image.tag`.
+
 ```bash
 helm upgrade --install kryton ./deploy/helm/kryton -n kryton --create-namespace \
   -f deploy/helm/kryton/values-customer.yaml
