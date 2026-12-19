@@ -85,6 +85,7 @@ func (c client) getJSON(path string, v any) int {
 	limit := c.effective()
 	ctx, cancel := context.WithTimeout(context.Background(), limit)
 	defer cancel()
+	// #nosec G704 -- operator-configured Kryton URL
 	req, err := http.NewRequestWithContext(ctx, "GET", c.base+path, nil)
 	if err != nil {
 		fatal(err)

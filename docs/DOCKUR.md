@@ -21,7 +21,7 @@ Use this provider for labs, demos, and developer workstations. For production es
 | Docker or Podman | With Compose v2 (`docker compose` / `podman-compose`) |
 | Disk space | ~32–64 GiB+ per Windows image |
 | Network | Outbound HTTPS (443) to `docker.io` / `registry-1.docker.io` (the `dockurr/windows` image), `ghcr.io` and Microsoft's download hosts (the ISO) |
-| Go 1.27.1+ | Only to build from source; see [Install Go](../README.md#install-go-only-to-build-from-source) (Ubuntu 24.04 needs the official tarball) or use a release binary |
+| Go 1.27.1+ | Only to build from source; see [Install Go](https://github.com/zyvorai/zyvor-kryton#install-go-only-to-build-from-source) (Ubuntu 24.04 needs the official tarball) or use a release binary |
 
 Run `krytonctl doctor` to validate all of the above before creating machines.
 

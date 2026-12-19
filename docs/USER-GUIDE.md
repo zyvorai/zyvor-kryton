@@ -68,7 +68,7 @@ In-memory machines with stable UUIDs. No real Windows — suitable for API contr
 - ~32–64 GiB disk per VM  
 - Outbound HTTPS (443) to `docker.io` (the `dockurr/windows` image), the container registries it uses (`registry-1.docker.io`, `ghcr.io`) and Microsoft's download hosts (the Windows ISO). `curl -sI https://registry-1.docker.io/v2/` should answer, not hang.  
 - User in `docker` group if using Docker  
-- Go 1.27.1+ only if you build from source: [install steps](../README.md#install-go-only-to-build-from-source) (Ubuntu 24.04 needs the official tarball), or use a release binary
+- Go 1.27.1+ only if you build from source: [install steps](https://github.com/zyvorai/zyvor-kryton#install-go-only-to-build-from-source) (Ubuntu 24.04 needs the official tarball), or use a release binary
 
 On a [FluxVM](https://zyvor.dev) guest whose default egress mode is `loopback` the host has no internet at all (installs time out). Open egress for that VM only:
 
