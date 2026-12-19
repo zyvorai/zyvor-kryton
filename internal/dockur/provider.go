@@ -15,6 +15,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"net"
@@ -113,7 +114,13 @@ type Provider struct {
 	agentFresh time.Duration
 	// queueTimeout fails jobs no agent has picked up after this long.
 	queueTimeout time.Duration
-	sink         provider.EventSink
+	// opTimeout caps one detached lifecycle operation (image pull, up, stop,
+	// down); it is independent of the API request that started it.
+	opTimeout time.Duration
+	// busy records the lifecycle operation in flight per machine id (guarded
+	// by mu), so a retried request joins it instead of starting a second one.
+	busy map[string]string
+	sink provider.EventSink
 }
 
 type portPair struct {
@@ -155,7 +162,7 @@ func New(cfg Config) (*Provider, error) {
 	p := &Provider{
 		runtime: runtime, dataDir: dataDir, publicHost: host,
 		httpBase: httpBase, rdpBase: rdpBase, catalog: cfg.Catalog,
-		machines: map[string]map[string]model.Machine{}, ports: map[string]portPair{},
+		machines: map[string]map[string]model.Machine{}, ports: map[string]portPair{}, busy: map[string]string{},
 		run: cfg.Hooks.Run, dial: cfg.Hooks.Dial, kvmCheck: cfg.Hooks.KVMCheck,
 		portFreeFn: cfg.Hooks.PortFree, pollEvery: cfg.Hooks.PollEvery,
 	}
@@ -194,6 +201,80 @@ func (p *Provider) applyHookDefaults() {
 	if p.queueTimeout == 0 {
 		p.queueTimeout = 10 * time.Minute
 	}
+	if p.opTimeout == 0 {
+		p.opTimeout = defaultOpTimeout
+	}
+	if p.busy == nil {
+		p.busy = map[string]string{}
+	}
+}
+
+// defaultOpTimeout bounds one lifecycle operation. A first create pulls the
+// container image, and a graceful stop waits for Windows to shut down.
+const defaultOpTimeout = 30 * time.Minute
+
+// runDetached runs fn on a context that survives the caller: a client that
+// disconnects, or a cancelled request, must not kill an in-flight
+// `compose pull/up/stop/down` half way. fn gets its own opTimeout and always
+// runs to completion, recording its outcome in the machine state; the caller
+// only waits for it (a gone client simply never reads the answer).
+func (p *Provider) runDetached(ctx context.Context, fn func(opCtx context.Context) error) error {
+	opCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), p.opTimeout)
+	defer cancel()
+	return fn(opCtx)
+}
+
+// beginOpLocked claims the machine for a lifecycle operation. When another
+// one is already running it returns that operation's name and false.
+// Callers hold p.mu.
+func (p *Provider) beginOpLocked(machineID, action string) (string, bool) {
+	if cur, ok := p.busy[machineID]; ok {
+		return cur, false
+	}
+	p.busy[machineID] = action
+	return action, true
+}
+
+func (p *Provider) endOpLocked(machineID string) { delete(p.busy, machineID) }
+
+// containerRunning reports whether compose lists a running container for
+// the machine; the second result is false when the runtime could not tell.
+func (p *Provider) containerRunning(ctx context.Context, dir string) (running, known bool) {
+	out, err := p.composeOut(ctx, dir, "ps", "--status", "running", "-q")
+	if err != nil {
+		return false, false
+	}
+	return strings.TrimSpace(out) != "", true
+}
+
+// reconcileLocked converges a machine's recorded power state with the
+// container's real status. It only acts on states an interrupted or failed
+// operation can leave behind (failed, stopping, starting) and never while
+// an operation is in flight. Callers hold p.mu.
+func (p *Provider) reconcileLocked(ctx context.Context, m *model.Machine) {
+	if _, inFlight := p.busy[m.ID]; inFlight {
+		return
+	}
+	if m.State != model.StateFailed && m.State != model.StateStopping {
+		return
+	}
+	if strings.HasPrefix(m.Message, "create failed") {
+		return // keep the recorded reason for a create the client never saw
+	}
+	running, known := p.containerRunning(ctx, p.machineDir(m.Project, m.ID))
+	if !known {
+		return
+	}
+	switch {
+	case running:
+		m.State = model.StateStarting // RDP probe promotes it to running
+		m.Message = "Container is up; waiting for the guest to answer on RDP"
+	default:
+		m.State = model.StateStopped
+		m.ProgressPercent = nil
+		m.Message = "Container is not running"
+	}
+	m.UpdatedAt = time.Now().UTC()
 }
 
 func (p *Provider) Name() string { return "dockur" }
@@ -243,10 +324,35 @@ func (p *Provider) Health(ctx context.Context) error {
 	return nil
 }
 
+// Create validates the spec, registers the machine as provisioning and then
+// runs `compose up -d --pull missing` on a context detached from the request
+// (see runDetached): the first create pulls the image and can outlast any
+// client timeout, which must not abort the pull.
 func (p *Provider) Create(ctx context.Context, project string, spec model.MachineSpec) (*model.Machine, error) {
 	if isARMImage(spec.Image) {
 		return nil, fmt.Errorf("%w: ARM64 Windows is not supported by the dockur provider (dockur/windows is x86_64 only; see dockur/windows-arm)", provider.ErrUnsupported)
 	}
+	machineID, dir, generated, err := p.registerCreate(project, spec)
+	if err != nil {
+		return nil, err
+	}
+	err = p.runDetached(ctx, func(opCtx context.Context) error {
+		upErr := p.compose(opCtx, dir, "up", "-d", "--pull", "missing")
+		p.finishCreate(project, machineID, dir, upErr, ctx)
+		return upErr
+	})
+	if err != nil {
+		return nil, err
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	out := clone(p.machines[project][machineID])
+	out.GeneratedPassword = generated
+	return out, nil
+}
+
+// registerCreate does the synchronous part of Create under the lock.
+func (p *Provider) registerCreate(project string, spec model.MachineSpec) (machineID, dir, generated string, err error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.machines[project] == nil {
@@ -254,18 +360,17 @@ func (p *Provider) Create(ctx context.Context, project string, spec model.Machin
 	}
 	for _, existing := range p.machines[project] {
 		if existing.Spec.Name == spec.Name {
-			return nil, provider.ErrConflict
+			return "", "", "", provider.ErrConflict
 		}
 	}
 	version, ok := p.resolveVersion(spec.Image)
 	if !ok {
-		return nil, fmt.Errorf("%w: image %q has no dockur VERSION mapping", provider.ErrUnsupported, spec.Image)
+		return "", "", "", fmt.Errorf("%w: image %q has no dockur VERSION mapping", provider.ErrUnsupported, spec.Image)
 	}
 	if err := p.kvmCheck(); err != nil {
-		return nil, fmt.Errorf("dockur requires /dev/kvm (enable VT-x/AMD-V and load kvm modules): %w", err)
+		return "", "", "", fmt.Errorf("dockur requires /dev/kvm (enable VT-x/AMD-V and load kvm modules): %w", err)
 	}
 
-	generated := ""
 	if spec.Dockur == nil || strings.TrimSpace(spec.Dockur.Password) == "" {
 		generated = generatePassword()
 	}
@@ -275,55 +380,85 @@ func (p *Provider) Create(ctx context.Context, project string, spec model.Machin
 	}
 	lay, err := layoutFor(spec.Dockur)
 	if err != nil {
-		return nil, err
+		return "", "", "", err
 	}
 	ports, err := p.allocatePortsLocked(spec.Dockur)
 	if err != nil {
-		return nil, err
+		return "", "", "", err
 	}
 
-	machineID := id.New()
-	dir := p.machineDir(project, machineID)
+	machineID = id.New()
+	dir = p.machineDir(project, machineID)
 	if err := os.MkdirAll(filepath.Join(dir, "storage"), 0o750); err != nil {
-		return nil, err
+		return "", "", "", err
 	}
 	if err := prepareDockurDirs(dir, spec.Dockur, lay); err != nil {
 		_ = os.RemoveAll(dir)
-		return nil, err
+		return "", "", "", err
 	}
 	compose := renderCompose(spec, version, ports)
 	if err := os.WriteFile(filepath.Join(dir, "compose.yml"), []byte(compose), 0o600); err != nil {
 		_ = os.RemoveAll(dir)
-		return nil, err
+		return "", "", "", err
 	}
-	if err := p.compose(ctx, dir, "up", "-d", "--pull", "missing"); err != nil {
-		_ = os.RemoveAll(dir)
-		return nil, err
-	}
-
 	now := time.Now().UTC()
-	progress := 10
+	progress := 5
 	m := model.Machine{
 		ID: machineID, Project: project, Provider: p.Name(), State: model.StateProvisioning, Spec: spec,
 		ProviderRef:     model.ProviderRef{Provider: p.Name(), Namespace: project, Name: spec.Name},
 		ConsoleURL:      p.consoleURL(project, machineID),
 		RdpUsername:     dockurUsername(spec),
 		ProgressPercent: &progress,
-		Message:         "Windows image download / unattended install in progress (dockur web viewer)",
+		Message:         "Pulling the dockurr/windows image and creating the container (first run only)",
 		CreatedAt:       now, UpdatedAt: now,
 	}
 	if spec.TTLMinutes > 0 {
 		expires := now.Add(time.Duration(spec.TTLMinutes) * time.Minute)
 		m.ExpiresAt = &expires
 	}
+	// Register the machine before the (possibly many minutes long) image pull
+	// so the lock is not held across it and a dropped client can still find
+	// the outcome in the machine state.
 	p.machines[project][machineID] = m
 	p.ports[machineID] = ports
+	p.busy[machineID] = "create"
 	p.normalizeConsole(&m)
 	p.machines[project][machineID] = m
 	_ = p.saveStateLocked()
-	out := clone(m)
-	out.GeneratedPassword = generated
-	return out, nil
+	return machineID, dir, generated, nil
+}
+
+// finishCreate records the outcome of the detached `compose up`. When the
+// requesting client is still waiting (reqCtx alive) a failed create is
+// rolled back and reported to it; when the client has gone, the failed
+// machine stays visible with the error so the result is not lost.
+func (p *Provider) finishCreate(project, machineID, dir string, upErr error, reqCtx context.Context) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	defer p.endOpLocked(machineID)
+	m, ok := p.machines[project][machineID]
+	if !ok {
+		return
+	}
+	switch {
+	case upErr == nil:
+		pct := 10
+		m.ProgressPercent = &pct
+		m.Message = "Windows image download / unattended install in progress (dockur web viewer)"
+		m.UpdatedAt = time.Now().UTC()
+		p.machines[project][machineID] = m
+	case reqCtx.Err() == nil:
+		_ = os.RemoveAll(dir)
+		delete(p.machines[project], machineID)
+		delete(p.ports, machineID)
+	default:
+		m.State = model.StateFailed
+		m.Message = "create failed: " + upErr.Error()
+		m.ProgressPercent = nil
+		m.UpdatedAt = time.Now().UTC()
+		p.machines[project][machineID] = m
+	}
+	_ = p.saveStateLocked()
 }
 
 func (p *Provider) Get(ctx context.Context, project, machineID string) (*model.Machine, error) {
@@ -334,9 +469,10 @@ func (p *Provider) Get(ctx context.Context, project, machineID string) (*model.M
 		return nil, provider.ErrNotFound
 	}
 	p.refreshLocked(ctx, &m)
-	if m.State == model.StateProvisioning || m.State == model.StateStarting {
+	p.reconcileLocked(ctx, &m)
+	if (m.State == model.StateProvisioning || m.State == model.StateStarting) && p.busy[machineID] != "create" {
 		if out, err := p.composeOut(ctx, p.machineDir(project, machineID), "logs", "--no-color", "--tail", "200"); err == nil {
-			ip := parseInstallProgress(out)
+			ip := mergeProgress(m.ProgressPercent, parseInstallProgress(out))
 			pct := ip.Percent
 			m.ProgressPercent = &pct
 			m.Message = "Windows setup: " + ip.Message
@@ -353,6 +489,7 @@ func (p *Provider) List(ctx context.Context, project string) ([]model.Machine, e
 	var out []model.Machine
 	for id, m := range p.machines[project] {
 		p.refreshLocked(ctx, &m)
+		p.reconcileLocked(ctx, &m)
 		p.machines[project][id] = m
 		out = append(out, *clone(m))
 	}
@@ -368,27 +505,104 @@ func (p *Provider) Stop(ctx context.Context, project, machineID string) (*model.
 	return p.lifecycle(ctx, project, machineID, "stop", model.StateStopping)
 }
 
+// lifecycle runs a start or stop. The compose call runs detached from the
+// request (a dropped client must not leave the guest half stopped or the
+// machine marked failed), without holding the provider lock, and converges
+// the recorded state from the container's real status. Both actions are
+// idempotent: repeating one that is in flight joins it, and stopping a stopped
+// (or starting a running) machine succeeds.
 func (p *Provider) lifecycle(ctx context.Context, project, machineID, action string, transient model.MachineState) (*model.Machine, error) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	m, ok := p.machines[project][machineID]
+	if !ok {
+		p.mu.Unlock()
+		return nil, provider.ErrNotFound
+	}
+	cur, started := p.beginOpLocked(machineID, action)
+	if !started {
+		p.mu.Unlock()
+		if cur != action {
+			return nil, fmt.Errorf("%w: machine is busy with %s; wait for it to finish (krytonctl get %s)", provider.ErrConflict, cur, machineID)
+		}
+		return p.joinOp(ctx, project, machineID)
+	}
+	m.State, m.UpdatedAt = transient, time.Now().UTC()
+	if action == "stop" {
+		m.Message = "Stopping: waiting for Windows to shut down (up to 2 minutes)"
+	} else {
+		m.Message = "Starting the container"
+	}
+	p.machines[project][machineID] = m
+	_ = p.saveStateLocked()
+	p.mu.Unlock()
+	dir := p.machineDir(project, machineID)
+
+	err := p.runDetached(ctx, func(opCtx context.Context) error {
+		cerr := p.compose(opCtx, dir, action)
+		p.finishLifecycle(opCtx, project, machineID, action, cerr)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	cur2, ok := p.machines[project][machineID]
 	if !ok {
 		return nil, provider.ErrNotFound
 	}
-	m.State, m.UpdatedAt = transient, time.Now().UTC()
-	dir := p.machineDir(project, machineID)
-	if err := p.compose(ctx, dir, action); err != nil {
-		m.State = model.StateFailed
-		m.Message = err.Error()
-		p.machines[project][machineID] = m
-		_ = p.saveStateLocked()
-		return nil, err
+	if cur2.State == model.StateFailed {
+		return nil, fmt.Errorf("%s: %s", action, cur2.Message)
 	}
-	if action == "stop" {
+	return clone(cur2), nil
+}
+
+// joinOp waits for the in-flight operation on a machine, then returns it.
+func (p *Provider) joinOp(ctx context.Context, project, machineID string) (*model.Machine, error) {
+	for {
+		p.mu.Lock()
+		m, ok := p.machines[project][machineID]
+		_, inFlight := p.busy[machineID]
+		p.mu.Unlock()
+		if !ok {
+			return nil, provider.ErrNotFound
+		}
+		if !inFlight {
+			return clone(m), nil
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(p.pollEvery):
+		}
+	}
+}
+
+// finishLifecycle records the result of a detached start/stop. On a compose
+// error the container's real status wins: a stop that errored but left the
+// container down is a success, and only a genuine mismatch marks failed.
+func (p *Provider) finishLifecycle(ctx context.Context, project, machineID, action string, cerr error) {
+	running, known := false, false
+	if cerr != nil {
+		running, known = p.containerRunning(context.WithoutCancel(ctx), p.machineDir(project, machineID))
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	defer p.endOpLocked(machineID)
+	m, ok := p.machines[project][machineID]
+	if !ok {
+		return
+	}
+	ok2 := cerr == nil || (known && ((action == "stop" && !running) || (action == "start" && running)))
+	switch {
+	case !ok2:
+		m.State = model.StateFailed
+		m.Message = cerr.Error()
+	case action == "stop":
 		m.State = model.StateStopped
 		m.Message = "Container stopped"
 		m.ProgressPercent = nil
-	} else {
+	default:
 		// Running is reached once RDP answers (refreshLocked / Ready).
 		m.State = model.StateStarting
 		m.Message = "Container started; waiting for the guest to answer on RDP"
@@ -396,29 +610,60 @@ func (p *Provider) lifecycle(ctx context.Context, project, machineID, action str
 	m.UpdatedAt = time.Now().UTC()
 	p.machines[project][machineID] = m
 	_ = p.saveStateLocked()
-	return clone(m), nil
 }
 
+// Delete tears the compose stack down on a context detached from the
+// request: a client that gives up during the slow, graceful shutdown must
+// not leave a running container behind after the record and its data are
+// gone. If the teardown itself fails the machine is kept so the delete can
+// be retried; a repeated delete joins one already in flight.
 func (p *Provider) Delete(ctx context.Context, project, machineID string) error {
 	p.mu.Lock()
-	defer p.mu.Unlock()
-	if _, ok := p.machines[project][machineID]; !ok {
+	m, ok := p.machines[project][machineID]
+	if !ok {
+		p.mu.Unlock()
 		return provider.ErrNotFound
 	}
-	dir := p.machineDir(project, machineID)
-	// Tear the guest down on a context detached from the request: a client that
-	// gives up during the (slow, graceful) shutdown must not leave a running
-	// container behind after the record and its data are gone. If the teardown
-	// itself fails, keep the machine so the delete can be retried.
-	if _, err := os.Stat(filepath.Join(dir, "compose.yml")); err == nil {
-		if err := p.compose(context.WithoutCancel(ctx), dir, "down", "--remove-orphans"); err != nil {
-			return fmt.Errorf("dockur: tearing down %s: %w", machineID, err)
+	cur, started := p.beginOpLocked(machineID, "delete")
+	if !started {
+		p.mu.Unlock()
+		if cur != "delete" {
+			return fmt.Errorf("%w: machine is busy with %s; wait for it to finish (krytonctl get %s)", provider.ErrConflict, cur, machineID)
 		}
+		if _, err := p.joinOp(ctx, project, machineID); err != nil && !errors.Is(err, provider.ErrNotFound) {
+			return err
+		}
+		return nil // the joined delete finished (or the machine is gone)
 	}
-	_ = os.RemoveAll(dir)
-	delete(p.machines[project], machineID)
-	delete(p.ports, machineID)
-	return p.saveStateLocked()
+	m.State, m.Message, m.UpdatedAt = model.StateDeleting, "Deleting: stopping and removing the container", time.Now().UTC()
+	p.machines[project][machineID] = m
+	_ = p.saveStateLocked()
+	p.mu.Unlock()
+	dir := p.machineDir(project, machineID)
+
+	return p.runDetached(ctx, func(opCtx context.Context) error {
+		var derr error
+		if _, err := os.Stat(filepath.Join(dir, "compose.yml")); err == nil {
+			if err := p.compose(opCtx, dir, "down", "--remove-orphans"); err != nil {
+				derr = fmt.Errorf("dockur: tearing down %s: %w", machineID, err)
+			}
+		}
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		defer p.endOpLocked(machineID)
+		if derr != nil {
+			if cm, ok := p.machines[project][machineID]; ok {
+				cm.State, cm.Message, cm.UpdatedAt = model.StateFailed, derr.Error(), time.Now().UTC()
+				p.machines[project][machineID] = cm
+				_ = p.saveStateLocked()
+			}
+			return derr
+		}
+		_ = os.RemoveAll(dir)
+		delete(p.machines[project], machineID)
+		delete(p.ports, machineID)
+		return p.saveStateLocked()
+	})
 }
 
 func (p *Provider) Snapshot(context.Context, string, string, string) (*model.Snapshot, error) {
@@ -561,8 +806,11 @@ func (p *Provider) refreshLocked(ctx context.Context, m *model.Machine) {
 		}
 		return
 	}
-	if m.State == model.StateProvisioning {
+	if m.State == model.StateProvisioning && p.busy[m.ID] != "create" {
 		pct := 35
+		if m.ProgressPercent != nil && *m.ProgressPercent > pct {
+			pct = *m.ProgressPercent // progress never goes backwards
+		}
 		m.ProgressPercent = &pct
 		m.Message = "Waiting for Windows setup to finish (ISO download / unattended install)"
 		m.UpdatedAt = time.Now().UTC()

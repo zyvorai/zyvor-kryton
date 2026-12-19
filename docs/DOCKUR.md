@@ -20,9 +20,44 @@ Use this provider for labs, demos, and developer workstations. For production es
 | `/dev/kvm` | KVM device accessible to your user |
 | Docker or Podman | With Compose v2 (`docker compose` / `podman-compose`) |
 | Disk space | ~32–64 GiB+ per Windows image |
-| Network | Outbound HTTPS for dockur to fetch ISOs |
+| Network | Outbound HTTPS (443) to `docker.io` / `registry-1.docker.io` (the `dockurr/windows` image), `ghcr.io` and Microsoft's download hosts (the ISO) |
+| Go 1.27.1+ | Only to build from source; see [Install Go](../README.md#install-go-only-to-build-from-source) (Ubuntu 24.04 needs the official tarball) or use a release binary |
 
 Run `krytonctl doctor` to validate all of the above before creating machines.
+
+### Host egress (FluxVM and other locked-down hosts)
+
+If the host cannot reach the internet, `compose up` hangs on the image pull and the ISO download never starts. A FluxVM guest whose default egress mode is `loopback` is exactly that case. Open egress for that guest only:
+
+```bash
+fluxctl network egress-set <id> --mode allowlist \
+  --allow 0.0.0.0/0:tcp/443 --allow 0.0.0.0/0:tcp/80 --allow 0.0.0.0/0:udp/53
+```
+
+Then check from the host: `curl -sI https://registry-1.docker.io/v2/` and `curl -sI https://www.microsoft.com`.
+
+### How long the first install takes
+
+The first Windows install is slow. Budget **60-90 minutes** on a nested-virtualisation host or one with a slow disk (measured: about 3 minutes for the Windows Server 2022 evaluation ISO download, then roughly 70 minutes of first boot and "Getting ready" with mostly idle vCPUs and 15-25% iowait, about 87 minutes from `create` to ready). Bare-metal NVMe is far faster. Optional speedup: `docker pull dockurr/windows` before the first `create` takes the image pull out of the create call.
+
+Progress while it runs (`progressPercent` is monotonic: it never decreases within one install):
+
+| `progressPercent` | Message | Meaning |
+|---|---|---|
+| 5 | Pulling the dockurr/windows image and creating the container | `compose up --pull missing` is running (first run only) |
+| 10 | Windows image download / unattended install in progress | Container created |
+| 5-45 | `Downloading ...` | dockur is fetching the ISO (percent from the log) |
+| 50 / 60 | `Extracting ...` / `Building image` | Preparing the unattended install media |
+| 70 | Windows is booting / running its unattended setup | The VM is up. Firmware lines (`BdsDxe: starting Boot0005 ...`) and the whole Windows setup land here. It legitimately stays at 70 for most of the wait; use the web viewer for the real stage |
+| 100 | Guest is answering on RDP | Done (`/ready` returns 200) |
+
+Check readiness with `krytonctl ready <id> --wait --timeout 5400` or `GET /machines/{id}/ready`, **not** with `nc -z host rdp-port`: the container runtime listens on the RDP port from the moment the container starts, so `nc` succeeds immediately, long before Windows is up.
+
+### CLI timeouts and long operations
+
+`krytonctl` has no global HTTP timeout. Reads (`get`, `list`, `doctor`, ...) give up after 30 s; `create`, `start`, `stop`, `restart`, `delete`, `bulk` and snapshot actions wait up to 30 minutes and print `working…` to stderr every 30 s. Override with `--timeout` (seconds or a duration such as `45m`) or `KRYTON_TIMEOUT`. On a client timeout it exits **124** and says the server may still be working; check with `krytonctl get <id>`.
+
+The server does not abort an operation because its client went away: `compose up/stop/start/down` run on a detached context with their own 30 minute limit, and the result is recorded in the machine state. A `stop` whose client timed out therefore ends in `stopped`, never `failed` with the container still up. A repeated `start`/`stop`/`restart`/`delete` joins the one in flight; a different action meanwhile gets `409`. `GET /machines/{id}` also reconciles a `failed` or `stopping` machine with the container's real status. If a create's client disconnects before it finishes, the generated password is lost with the response: pass `--dockur-password` when scripting.
 
 ### Secure lab (recommended on shared hosts)
 
@@ -220,11 +255,24 @@ krytonctl ready <id> --wait --timeout 3600     # install takes a while
 
 krytonctl shared-put <id> ./src.zip work/src.zip
 krytonctl job-run <id> --wait --timeout 1800 --shell powershell --name build \
-  --file ./build.ps1                           # streams output, exit code mirrors the job
+  --file ./build.ps1                           # streams output, exit status mirrors the job
 krytonctl jobs <id>
 krytonctl job-artifacts <id> <jobId>
 krytonctl job-artifact <id> <jobId> out/app.zip -o app.zip
 ```
+
+**`job-run --wait` exit status** mirrors the job, so `krytonctl job-run <id> --wait 'cmd /c exit 7'; echo $?` prints `7`:
+
+| Job result | krytonctl exit status |
+|---|---|
+| succeeded | `0` |
+| failed with exit code 1..125 | that code (the API returns it as `exitCode`, and the job message reads `script exited with code 7`) |
+| failed with any other code (above 125, or a negative Windows code such as `3010` or `0xC0000005`) | `126` (the real value is printed) |
+| job timed out, or krytonctl stopped waiting (job timeout + 15 min, or `KRYTON_TIMEOUT`) | `124` (a job that itself exits 124 is indistinguishable: read the printed state) |
+| canceled | `130` |
+| failed without an exit code (agent could not run it, nothing picked it up) | `1` |
+
+On any non-zero status it prints the job's state and exit code and the last 20 lines of the job output (stdout and stderr are one combined log, `job-logs`) to stderr. `--timeout` on `job-run` is the job's own timeout in seconds.
 
 ### Shared folder
 

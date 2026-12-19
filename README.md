@@ -94,7 +94,7 @@ Full walkthroughs: **[docs/USER-GUIDE.md](docs/USER-GUIDE.md)**.
 
 ## Quickstart
 
-Requires **Go 1.27.1+**.
+Requires **Go 1.27.1+** (not packaged by Ubuntu 24.04: [install it from the official tarball](#install-go-only-to-build-from-source), or [download a release binary](#install-go-only-to-build-from-source) instead).
 
 ```bash
 git clone https://github.com/zyvorai/zyvor-kryton.git && cd zyvor-kryton
@@ -112,6 +112,22 @@ go run ./cmd/krytonctl doctor
 New here? [`docs/FAQ.md`](docs/FAQ.md) · troubleshooting in [USER-GUIDE](docs/USER-GUIDE.md#troubleshooting), [AUTH](docs/AUTH.md#troubleshooting), [KUBEVIRT](docs/KUBEVIRT.md#troubleshooting)
 
 ## Install
+
+### Install Go (only to build from source)
+
+Kryton needs **Go 1.27.1 or newer**. Ubuntu 24.04's `golang-go` package is far older, so use the official tarball (any 1.27.x at or above 1.27.1; pick the current one from <https://go.dev/dl/>):
+
+```bash
+GOVER=1.27.5
+curl -fsSLO "https://go.dev/dl/go${GOVER}.linux-amd64.tar.gz"
+sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf "go${GOVER}.linux-amd64.tar.gz"
+echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.profile && . ~/.profile
+go version            # go version go1.27.5 linux/amd64
+```
+
+Use `linux-arm64` on ARM hosts (the dockur provider itself needs x86_64). Prefer not to build? Download the `krytond` and `krytonctl` binaries for your platform from the [GitHub Releases](https://github.com/zyvorai/zyvor-kryton/releases) page and `sudo install -m755 krytond krytonctl /usr/local/bin/`; Go is not needed then.
+
+Build and install:
 
 ```bash
 make build

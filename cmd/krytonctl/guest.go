@@ -5,6 +5,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -56,7 +57,7 @@ func (c client) raw(method, path string, body io.Reader, size int64, out io.Writ
 	if c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}
-	hc := &http.Client{} // transfers can outlast the 30s API timeout
+	hc := &http.Client{} // transfers can outlast the API call limit; no overall timeout
 	// #nosec G704 -- request built above for the operator-configured Kryton URL
 	res, err := hc.Do(req)
 	if err != nil {
@@ -81,7 +82,10 @@ func (c client) raw(method, path string, body io.Reader, size int64, out io.Writ
 
 func (c client) getJSON(path string, v any) int {
 	// #nosec G704 -- operator-configured Kryton URL
-	req, err := http.NewRequest("GET", c.base+path, nil)
+	limit := c.effective()
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "GET", c.base+path, nil)
 	if err != nil {
 		fatal(err)
 	}
@@ -91,6 +95,10 @@ func (c client) getJSON(path string, v any) int {
 	// #nosec G704 -- request built above for the operator-configured Kryton URL
 	res, err := c.http.Do(req)
 	if err != nil {
+		if timedOut(err) {
+			fmt.Fprintln(os.Stderr, timeoutMessage("GET", path, limit))
+			os.Exit(exitTimeout)
+		}
 		fatal(err)
 	}
 	defer func() { _ = res.Body.Close() }()
@@ -102,7 +110,7 @@ func guestCommand(c client, cmd string, args []string) {
 	f := flag.NewFlagSet(cmd, flag.ExitOnError)
 	project := f.String("project", c.project, "project")
 	wait := f.Bool("wait", false, "ready/job-run: wait for the guest / job to finish")
-	timeout := f.Int("timeout", 0, "seconds (ready --wait, restart, job timeout)")
+	timeout := f.Int("timeout", 0, "seconds: ready --wait / restart wait limit; job-run: the job's own timeout (KRYTON_TIMEOUT caps how long krytonctl waits)")
 	force := f.Bool("force", false, "restart: kill instead of ACPI shutdown")
 	noWait := f.Bool("no-wait", false, "restart: do not wait for RDP")
 	tail := f.Int("tail", 200, "logs: lines")
@@ -151,16 +159,16 @@ func guestCommand(c client, cmd string, args []string) {
 				t = 120
 			}
 			path += "&wait=true&timeoutSeconds=" + strconv.Itoa(t)
-			c.http = &http.Client{Timeout: time.Duration(t+30) * time.Second}
+			c.def = time.Duration(t+30) * time.Second
 		}
 		c.do("GET", path, nil) // exits 1 on 503, so scripts can gate on it
 	case "restart":
 		body := map[string]any{"force": *force, "wait": !*noWait}
 		if *timeout > 0 {
 			body["timeoutSeconds"] = *timeout
-			c.http = &http.Client{Timeout: time.Duration(*timeout+60) * time.Second}
+			c.def = time.Duration(*timeout+60) * time.Second
 		} else {
-			c.http = &http.Client{Timeout: 35 * time.Minute}
+			c.def = longTimeout + 5*time.Minute
 		}
 		c.do("POST", base+"/restart"+q, body)
 	case "logs":
@@ -262,11 +270,65 @@ func guestCommand(c client, cmd string, args []string) {
 	}
 }
 
+// Exit statuses of job-run --wait.
+const (
+	exitJobOutOfRange = 126 // the job exited with a code outside 1..125 (printed)
+	exitJobCanceled   = 130
+)
+
+// jobExitStatus maps a finished job to krytonctl's exit status: 0 on
+// success, the job's own exit code when it is 1..125, 124 on timeout, 130
+// when canceled, 126 for any other non-zero code (Windows codes such as
+// 3010 or 0xC0000005 do not fit a shell status; the real value is printed)
+// and 1 when the job failed without an exit code (agent or infrastructure).
+func jobExitStatus(state string, code *int) int {
+	switch state {
+	case "succeeded":
+		return 0
+	case "timed_out":
+		return exitTimeout
+	case "canceled":
+		return exitJobCanceled
+	}
+	switch {
+	case code == nil || *code == 0:
+		return 1
+	case *code >= 1 && *code <= 125:
+		return *code
+	}
+	return exitJobOutOfRange
+}
+
+// lastLines returns the last n non-empty lines of s.
+func lastLines(s string, n int) string {
+	lines := strings.Split(strings.TrimRight(s, "\r\n "), "\n")
+	if len(lines) > n {
+		lines = lines[len(lines)-n:]
+	}
+	return strings.TrimRight(strings.Join(lines, "\n"), "\r\n ")
+}
+
 // runAndWait submits a job, polls it to completion, streams its output and
-// exits 0 on success, 124 on timeout, 1 otherwise.
-func runAndWait(c client, base, q string, spec map[string]any, timeout int) {
+// exits with jobExitStatus. jobTimeout is the job's own timeout in seconds
+// (0: the server default of 600); krytonctl gives up waiting a queue
+// timeout plus a margin after that, or after KRYTON_TIMEOUT when set.
+func runAndWait(c client, base, q string, spec map[string]any, jobTimeout int) {
+	if jobTimeout <= 0 {
+		jobTimeout = 600
+	}
+	wait := time.Duration(jobTimeout)*time.Second + 15*time.Minute
+	if c.timeout > 0 {
+		wait = c.timeout
+	}
+	deadline := time.Now().Add(wait)
 	b, _ := json.Marshal(spec)
-	req, err := http.NewRequest("POST", c.base+base+"/jobs"+q, bytes.NewReader(b)) // #nosec G704 -- operator-configured URL
+	submitLimit := c.effective()
+	if c.timeout > 0 || submitLimit > readTimeout {
+		submitLimit = readTimeout // submitting only queues the job
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), submitLimit)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "POST", c.base+base+"/jobs"+q, bytes.NewReader(b)) // #nosec G704 -- operator-configured URL
 	if err != nil {
 		fatal(err)
 	}
@@ -276,6 +338,10 @@ func runAndWait(c client, base, q string, spec map[string]any, timeout int) {
 	}
 	res, err := c.http.Do(req) // #nosec G704 -- request built above
 	if err != nil {
+		if timedOut(err) {
+			fmt.Fprintln(os.Stderr, timeoutMessage("POST", base+"/jobs", submitLimit))
+			os.Exit(exitTimeout)
+		}
 		fatal(err)
 	}
 	body, _ := io.ReadAll(res.Body)
@@ -292,33 +358,52 @@ func runAndWait(c client, base, q string, spec map[string]any, timeout int) {
 	}
 	fmt.Fprintln(os.Stderr, "job", job.ID)
 	var offset int64
+	var output strings.Builder // everything streamed, for the failure tail
+	emit := func(b []byte) {
+		_, _ = os.Stdout.Write(b)
+		output.Write(b)
+	}
+	poll := c
+	poll.timeout, poll.def = 0, readTimeout
 	for {
 		time.Sleep(2 * time.Second)
 		var sink bytes.Buffer
 		code := c.raw("GET", fmt.Sprintf("%s/jobs/%s/logs%s&offset=%d", base, job.ID, q, offset), nil, 0, &sink)
 		if code < 400 {
 			offset += int64(sink.Len())
-			_, _ = os.Stdout.Write(sink.Bytes())
+			emit(sink.Bytes())
 		}
-		if c.getJSON(base+"/jobs/"+job.ID+q, &job) >= 400 {
+		if poll.getJSON(base+"/jobs/"+job.ID+q, &job) >= 400 {
 			os.Exit(1)
 		}
 		if job.State == "succeeded" || job.State == "failed" || job.State == "timed_out" || job.State == "canceled" {
 			break
 		}
+		if time.Now().After(deadline) {
+			fmt.Fprintf(os.Stderr, "krytonctl: stopped waiting for job %s after %s (state %s). The job may still be running in the guest: krytonctl job-get MACHINE_ID %s\n",
+				job.ID, wait.Round(time.Second), job.State, job.ID)
+			os.Exit(exitTimeout)
+		}
 	}
 	var sink bytes.Buffer // final drain
 	if c.raw("GET", fmt.Sprintf("%s/jobs/%s/logs%s&offset=%d", base, job.ID, q, offset), nil, 0, &sink) < 400 {
-		_, _ = os.Stdout.Write(sink.Bytes())
+		emit(sink.Bytes())
 	}
-	fmt.Fprintf(os.Stderr, "job %s: %s %s\n", job.ID, job.State, job.Message)
-	switch job.State {
-	case "succeeded":
-		os.Exit(0)
-	case "timed_out":
-		os.Exit(124)
+	status := jobExitStatus(job.State, job.ExitCode)
+	exit := "none"
+	if job.ExitCode != nil {
+		exit = strconv.Itoa(*job.ExitCode)
 	}
-	os.Exit(1)
+	fmt.Fprintf(os.Stderr, "job %s: %s (job exit code %s) %s\n", job.ID, job.State, exit, job.Message)
+	if status != 0 {
+		if tail := lastLines(output.String(), 20); tail != "" {
+			fmt.Fprintf(os.Stderr, "--- last lines of job output (stdout and stderr, combined) ---\n%s\n---\n", tail)
+		}
+		if job.ExitCode != nil && status == exitJobOutOfRange {
+			fmt.Fprintf(os.Stderr, "krytonctl: job exit code %d is outside 1..125; exiting %d\n", *job.ExitCode, status)
+		}
+	}
+	os.Exit(status)
 }
 
 // dockurExtras collects the unattended-workflow create options.
