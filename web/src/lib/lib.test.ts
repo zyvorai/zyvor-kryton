@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { ago, eventDescription, eventTitle, fmtMemory, healthPercent, stateTone } from './format';
-import { availability, availabilityLabel, defaultImageId, pickableImages, sortImages, storageFoot, supportsProvider } from './images';
+import { availability, availabilityLabel, defaultImageId, isPublicCloud, pickableImages, sortImages, storageFoot, supportsProvider } from './images';
 import {
   consoleTicketEndpoint,
   goldenStepIndex,
@@ -279,5 +279,37 @@ describe('machines filter', () => {
     expect(matchesFilter(labelled, 'all', 'team=core')).toBe(true);
     expect(matchesFilter(labelled, 'all', 'env=prod')).toBe(false);
     expect(matchesFilter(m, 'all', 'env=ci')).toBe(false);
+  });
+});
+
+describe('public cloud providers', () => {
+  const linuxImg = img({ id: 'ubuntu-22.04', os: 'linux', providers: ['libvirt', 'kubevirt', 'aws', 'gcp', 'azure'], ready: true, availability: 'on-demand', storageSource: 'cloud' });
+  const winImg = img({ id: 'windows-11-pro', os: 'windows', providers: undefined, ready: false });
+
+  it('recognises aws, gcp and azure only', () => {
+    expect(['aws', 'gcp', 'azure'].every((p) => isPublicCloud(p))).toBe(true);
+    expect(['kubevirt', 'dockur', 'libvirt', 'demo', '', undefined].some((p) => isPublicCloud(p))).toBe(false);
+  });
+
+  it('hides Windows templates and offers mapped Linux ones', () => {
+    for (const p of ['aws', 'gcp', 'azure']) {
+      expect(supportsProvider(winImg, p)).toBe(false);
+      expect(supportsProvider(linuxImg, p)).toBe(true);
+      const { items } = pickableImages([winImg, linuxImg], p);
+      expect(items.map((i) => i.id)).toEqual(['ubuntu-22.04']);
+    }
+  });
+
+  it('labels cloud images and unmapped templates truthfully', () => {
+    expect(availabilityLabel(linuxImg, 'aws')).toBe('Cloud image');
+    expect(availabilityLabel(img({ os: 'linux', availability: 'catalog' }), 'gcp')).toBe('Needs an image mapping');
+    expect(storageFoot(linuxImg)).toContain('Public cloud image');
+  });
+
+  it('requires a TTL on public clouds only', () => {
+    const f: CreateForm = { name: 'web', project: 'lab', image: 'ubuntu-22.04', cpu: 2, memory: 4096, disk: 30, storageClass: '', ttl: 0, network: '', linuxUsername: '', linuxSSHKeys: '', dockur: { username: 'Docker', password: '' } };
+    expect(validateCreate(f, linuxImg, 'aws')).toMatch(/TTL/);
+    expect(validateCreate({ ...f, ttl: 60 }, linuxImg, 'aws')).toBeNull();
+    expect(validateCreate(f, linuxImg, 'libvirt')).toBeNull();
   });
 });

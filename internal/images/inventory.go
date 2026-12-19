@@ -28,6 +28,9 @@ type Inventory struct {
 	KubeClient    *kubeapi.Client
 	Golden        *golden.Manager
 	ProjectRoot   string
+	// CloudImage reports whether a template has an image mapping on the
+	// active public cloud (aws, gcp, azure); nil for every other provider.
+	CloudImage func(templateID string) bool
 }
 
 // Enrich returns every catalog image with Ready/Availability/StorageSource
@@ -58,6 +61,14 @@ func (inv *Inventory) apply(img model.Image, stored map[string]string, goldenRea
 	img.PassportBuildID = ""
 
 	if !img.SupportsProvider(inv.Provider) {
+		return img
+	}
+	if inv.CloudImage != nil {
+		if inv.CloudImage(img.ID) {
+			img.Ready = true
+			img.Availability = "on-demand"
+			img.StorageSource = "cloud"
+		}
 		return img
 	}
 	if inv.Provider == "libvirt" {

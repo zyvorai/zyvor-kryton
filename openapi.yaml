@@ -90,6 +90,12 @@ paths:
       operationId: runDoctor
       tags: [meta]
       summary: Environment diagnostics
+      parameters:
+        - name: probe
+          in: query
+          required: false
+          description: 'Set to 1 or true to let cloud providers (aws, gcp, azure) make one harmless read-only call to the cloud API. Offline checks always run; other providers ignore it.'
+          schema: {type: string, enum: ['1', 'true']}
       responses:
         '200': {description: Healthy}
         '503': {description: One or more checks failed}
@@ -338,7 +344,7 @@ paths:
         '403':
           description: 'Forbidden, or code QUOTA_EXCEEDED when this single machine is larger than a project quota limit'
         '409':
-          description: 'Name conflict, IDEMPOTENCY_IN_PROGRESS, or code QUOTA_EXCEEDED when the project would exceed its quota (delete something or raise the quota)'
+          description: 'Name conflict, IDEMPOTENCY_IN_PROGRESS, code QUOTA_EXCEEDED when the project would exceed its quota (delete something or raise the quota), or code BUDGET_EXCEEDED when a cloud provider guardrail (maxMachines, maxVcpu, maxHourlyCostUsd) refuses the create'
         '429': {description: Rate limited}
   /api/v1/machines/actions:
     post:

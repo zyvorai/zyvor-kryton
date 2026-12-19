@@ -29,6 +29,7 @@ import (
 type Config struct {
 	Addr               string
 	Provider           string
+	CloudConfigFile    string // KRYTON_CLOUD_CONFIG_FILE: JSON config for the aws, gcp and azure providers
 	Projects           []string
 	DefaultProject     string
 	ImageNamespace     string
@@ -153,7 +154,8 @@ func Load() (Config, error) {
 		LinuxImageDir:      getenv("KRYTON_LINUX_IMAGE_DIR", "/var/lib/kryton/images"),
 		LibvirtNetwork:     getenv("KRYTON_LIBVIRT_NETWORK", "default"),
 		Addr:               getenv("KRYTON_ADDR", ":8080"),
-		Provider:           strings.ToLower(getenv("KRYTON_PROVIDER", "demo")),
+		Provider:           normalizeProvider(getenv("KRYTON_PROVIDER", "demo")),
+		CloudConfigFile:    strings.TrimSpace(os.Getenv("KRYTON_CLOUD_CONFIG_FILE")),
 		Projects:           projects,
 		DefaultProject:     getenv("KRYTON_DEFAULT_PROJECT", first(projects, "default")),
 		ImageNamespace:     getenv("KRYTON_IMAGE_NAMESPACE", "kryton-images"),
@@ -257,8 +259,12 @@ func Load() (Config, error) {
 func (c Config) Validate() error {
 	switch c.Provider {
 	case "demo", "kubevirt", "dockur", "libvirt":
+	case "aws", "gcp", "azure":
+		if c.CloudConfigFile == "" {
+			return fmt.Errorf("KRYTON_CLOUD_CONFIG_FILE is required for KRYTON_PROVIDER=%s", c.Provider)
+		}
 	default:
-		return fmt.Errorf("unsupported KRYTON_PROVIDER %q (demo|kubevirt|dockur|libvirt)", c.Provider)
+		return fmt.Errorf("unsupported KRYTON_PROVIDER %q (demo|kubevirt|dockur|libvirt|aws|gcp|azure)", c.Provider)
 	}
 	if len(c.Projects) == 0 {
 		return errors.New("at least one KRYTON_PROJECTS entry is required")
@@ -513,4 +519,14 @@ func loadOIDC(allowInsecure bool) (oidc.Config, bool, error) {
 		c.SessionKey = []byte(key)
 	}
 	return c, generated, nil
+}
+
+// normalizeProvider lowercases KRYTON_PROVIDER and accepts cloud:<driver> as
+// an alias of the bare driver name (aws, gcp, azure).
+func normalizeProvider(v string) string {
+	v = strings.ToLower(strings.TrimSpace(v))
+	if d, ok := strings.CutPrefix(v, "cloud:"); ok {
+		return d
+	}
+	return v
 }

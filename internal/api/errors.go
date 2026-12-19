@@ -42,6 +42,8 @@ func classifyError(err error) classifiedError {
 		return classifiedError{Status: http.StatusRequestEntityTooLarge, Code: "PAYLOAD_TOO_LARGE", Message: sentinelDetail(err, provider.ErrTooLarge, "payload too large"), Hint: "Upload a smaller file or raise KRYTON_DOCKUR_MAX_UPLOAD_MIB."}
 	case errors.Is(err, provider.ErrPrecondition):
 		return classifiedError{Status: http.StatusConflict, Code: "PRECONDITION_FAILED", Message: sentinelDetail(err, provider.ErrPrecondition, "precondition failed"), Hint: "Check the machine was created with the required dockur option (shared, jobAgent)."}
+	case errors.Is(err, provider.ErrBudget):
+		return classifiedError{Status: http.StatusConflict, Code: "BUDGET_EXCEEDED", Message: sentinelDetail(err, provider.ErrBudget, "budget exceeded"), Hint: "Delete machines or ask an operator to raise the cloud guardrails (maxMachines, maxVcpu, maxHourlyCostUsd)."}
 	case errors.Is(err, provider.ErrUnsupported):
 		return classifiedError{
 			Status:  http.StatusNotImplemented,

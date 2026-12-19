@@ -79,7 +79,13 @@ func main() {
 	case "capabilities":
 		c.do("GET", "/api/v1/capabilities", nil)
 	case "doctor":
-		c.do("GET", "/api/v1/doctor", nil)
+		path := "/api/v1/doctor"
+		for _, a := range os.Args[2:] {
+			if a == "--probe" {
+				path += "?probe=1"
+			}
+		}
+		c.do("GET", path, nil)
 	case "storage":
 		c.do("GET", "/api/v1/storage", nil)
 	case "set-storage":
@@ -443,7 +449,7 @@ func usage() {
   images
   events
   capabilities
-  doctor
+  doctor [--probe]   (--probe makes one harmless read-only call to the cloud provider)
   storage
   set-storage STORAGE_CLASS
   generate-token

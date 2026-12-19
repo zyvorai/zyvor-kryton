@@ -27,6 +27,9 @@ var (
 	// ErrPrecondition marks a request the machine's current setup cannot
 	// satisfy (e.g. no guest agent installed); maps to 409.
 	ErrPrecondition = errors.New("precondition failed")
+	// ErrBudget marks a create refused by a spending or capacity guardrail
+	// (cloud providers: machine, vCPU or cost ceilings); maps to 409 BUDGET_EXCEEDED.
+	ErrBudget = errors.New("budget exceeded")
 )
 
 // Provider is the machine lifecycle contract every backend (demo, dockur,

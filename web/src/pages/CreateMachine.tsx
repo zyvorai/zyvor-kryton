@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { useApp } from '../state';
 import { applyImageMinimums, buildCreateBody, OEM_SCRIPT_MAX, validateCreate, type CreateForm } from '../lib/create';
-import { defaultImageId, pickableImages, suggestName } from '../lib/images';
+import { defaultImageId, isPublicCloud, pickableImages, suggestName, WINDOWS_ON_CLOUD_NOTE } from '../lib/images';
 import Icon from '../components/Icon';
 import Overlay from '../components/Overlay';
 import { ImageOption } from '../components/ImageCard';
@@ -67,7 +67,7 @@ export default function CreateMachine() {
         memory: 2048,
         disk: 20,
         storageClass: '',
-        ttl: 0,
+        ttl: isPublicCloud(provider) ? 60 : 0,
         network: '',
         linuxUsername: '',
         linuxSSHKeys: '',
@@ -116,7 +116,7 @@ export default function CreateMachine() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const problem = validateCreate(form, img);
+    const problem = validateCreate(form, img, provider);
     if (problem) {
       setError(problem);
       return;
@@ -191,12 +191,13 @@ export default function CreateMachine() {
           {visible.length ? (
             <div className="image-picker" role="radiogroup" aria-label="Operating system image">
               {visible.map((i) => (
-                <ImageOption key={i.id} img={i} selected={i.id === form.image} disabled={!i.ready && anyReady} onSelect={selectImage} />
+                <ImageOption key={i.id} img={i} selected={i.id === form.image} disabled={!i.ready && anyReady} provider={provider} onSelect={selectImage} />
               ))}
             </div>
           ) : (
             <p className="muted">{items.length ? `No template matches “${query}”.` : `No images are available for ${provider}.`}</p>
           )}
+          {isPublicCloud(provider) && <p className="muted">{WINDOWS_ON_CLOUD_NOTE}</p>}
           {!anyReady && (
             <p className="hint-warn">
               No image is ready on this host yet.{' '}
@@ -279,9 +280,9 @@ export default function CreateMachine() {
             {app.caps?.ttl && (
               <label className="field">
                 <span>
-                  TTL (minutes) <em>0 = keep</em>
+                  TTL (minutes) <em>{isPublicCloud(provider) ? 'required' : '0 = keep'}</em>
                 </span>
-                <input className="input-field" name="ttl" type="number" min={0} value={form.ttl} onChange={(e) => set('ttl', Number(e.target.value))} />
+                <input className="input-field" name="ttl" type="number" min={isPublicCloud(provider) ? 1 : 0} value={form.ttl} onChange={(e) => set('ttl', Number(e.target.value))} />
               </label>
             )}
             {storageClasses.length > 0 && (

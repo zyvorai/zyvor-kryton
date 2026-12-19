@@ -37,6 +37,14 @@ type Input struct {
 	ImageNamespace  string
 	NamespacePrefix string
 	StorageClass    string
+	// Probe asks providers that support it to make one harmless live call.
+	Probe bool
+}
+
+// providerChecks is implemented by providers that bring their own doctor
+// findings (the cloud providers).
+type providerChecks interface {
+	DoctorFindings(ctx context.Context, probe bool) []model.DoctorFinding
 }
 
 // Run executes the common checks (auth, projects, catalog, provider
@@ -70,6 +78,12 @@ func Run(ctx context.Context, in Input) model.DoctorReport {
 		add(checkKubeVirtNamespaces(ctx, in.KubeClient, in.NamespacePrefix, in.Projects))
 		add(checkKubeVirtSnapshots(ctx, in.KubeClient))
 		add(checkKubeVirtStorage(ctx, in.KubeClient, in.StorageClass))
+	case "aws", "gcp", "azure":
+		if pc, ok := in.Provider.(providerChecks); ok {
+			for _, f := range pc.DoctorFindings(ctx, in.Probe) {
+				add(f)
+			}
+		}
 	case "demo":
 		add(model.DoctorFinding{Check: "demo-provider", Status: "pass", Message: "In-memory demo provider is active (no real Windows guests)"})
 	}

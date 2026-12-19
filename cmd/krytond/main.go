@@ -29,6 +29,7 @@ import (
 	"github.com/zyvorai/kryton/internal/audit"
 	"github.com/zyvorai/kryton/internal/auth"
 	"github.com/zyvorai/kryton/internal/catalog"
+	"github.com/zyvorai/kryton/internal/cloud"
 	"github.com/zyvorai/kryton/internal/config"
 	"github.com/zyvorai/kryton/internal/demo"
 	"github.com/zyvorai/kryton/internal/dockur"
@@ -99,6 +100,7 @@ func main() {
 
 	var p provider.Provider
 	var kubeClient *kubeapi.Client
+	var cloudProvider *cloud.Provider
 	storagePath := cfg.StorageConfigFile
 	if storagePath == "" {
 		home, _ := os.UserHomeDir()
@@ -156,6 +158,19 @@ func main() {
 		if err := kubevirt.EnsureNamespaces(context.Background(), kc, cfg.NamespacePrefix, cfg.Projects); err != nil {
 			log.Warn("project namespace bootstrap failed", "error", err)
 		}
+	case "aws", "gcp", "azure":
+		ccfg, err := cloud.LoadConfig(cfg.CloudConfigFile, cfg.Provider)
+		if err != nil {
+			log.Error("cloud config failed", "error", err)
+			os.Exit(2)
+		}
+		cp, err := cloud.Open(ccfg, cloud.OpenOptions{Catalog: cat, Log: log, Projects: cfg.Projects})
+		if err != nil {
+			log.Error("cloud provider failed", "error", err)
+			os.Exit(2)
+		}
+		cloudProvider = cp
+		p = cp
 	case "libvirt":
 		lp, err := libvirt.New(libvirt.Config{URI: cfg.LibvirtURI, DataDir: cfg.LibvirtDataDir, ImageDir: cfg.LinuxImageDir, Network: cfg.LibvirtNetwork, Catalog: cat})
 		if err != nil {
@@ -270,6 +285,10 @@ func main() {
 			})
 		}
 	}
+	var cloudImageFn func(string) bool
+	if cloudProvider != nil {
+		cloudImageFn = cloudProvider.HasImage
+	}
 	scheduleRunner := &schedule.Runner{
 		Store: scheduleStore, Provider: p, Events: bus, Audit: auditStore, Log: log,
 		OnRun: func(action, outcome string) {
@@ -295,7 +314,7 @@ func main() {
 		},
 		Inventory: &images.Inventory{
 			LinuxImageDir: cfg.LinuxImageDir, Provider: p.Name(), ImageNS: effectiveImageNS, KubeClient: kubeClient,
-			Golden: goldenMgr, ProjectRoot: projectRoot,
+			Golden: goldenMgr, ProjectRoot: projectRoot, CloudImage: cloudImageFn,
 		},
 		Audit: auditStore, Quotas: quotaStore, Webhooks: hooks, Schedules: scheduleStore,
 		Protections: protectionStore, ScheduleRunner: scheduleRunner,
@@ -314,6 +333,9 @@ func main() {
 		},
 	}.Run(ctx)
 	go scheduleRunner.Run(ctx)
+	if cloudProvider != nil {
+		go cloudProvider.RunReaper(ctx)
+	}
 	go hooks.Start(ctx)
 	if dp, ok := p.(*dockur.Provider); ok {
 		// Guest job submission/completion become CloudEvents even when nobody polls.

@@ -571,6 +571,13 @@ func (s *Server) createMachine(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !img.SupportsProvider(s.p.Name()) {
+		switch s.p.Name() {
+		case "aws", "gcp", "azure":
+			if img.OS != "linux" {
+				s.badRequest(w, r, "Windows machines are not supported on public clouds yet; use the kubevirt or dockur provider")
+				return
+			}
+		}
 		s.badRequest(w, r, "image does not support this provider")
 		return
 	}

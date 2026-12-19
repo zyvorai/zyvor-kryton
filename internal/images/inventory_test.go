@@ -166,3 +166,24 @@ func TestCDIReadinessRequiresReadyCondition(t *testing.T) {
 		t.Fatalf("non-ready datasource became deployable: %v", ready)
 	}
 }
+
+func TestCloudProviderReadinessFollowsImageMappings(t *testing.T) {
+	cat, err := catalog.Load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	inv := &Inventory{Provider: "aws", CloudImage: func(id string) bool { return id == "ubuntu-22.04" || id == "windows-11-pro" }}
+	got := map[string]model.Image{}
+	for _, img := range inv.Enrich(context.Background(), cat) {
+		got[img.ID] = img
+	}
+	if u := got["ubuntu-22.04"]; !u.Ready || u.Availability != "on-demand" || u.StorageSource != "cloud" {
+		t.Errorf("mapped Linux template = %+v", u)
+	}
+	if r := got["rocky-9"]; r.Ready || r.Availability != "catalog" {
+		t.Errorf("unmapped Linux template must not be ready: %+v", r)
+	}
+	if w := got["windows-11-pro"]; w.Ready {
+		t.Errorf("Windows must never be ready on a public cloud, even if someone maps it: %+v", w)
+	}
+}

@@ -250,6 +250,7 @@ func (s *Server) runDoctor(r *http.Request) model.DoctorReport {
 		ImageNamespace:  firstNonEmptyStr(s.currentRuntimeSettings().ImageNamespace, s.imageNamespace),
 		NamespacePrefix: s.namespacePrefix,
 		StorageClass:    s.currentStorageConfig().StorageClass,
+		Probe:           r.URL.Query().Get("probe") == "1" || r.URL.Query().Get("probe") == "true",
 	})
 }
 

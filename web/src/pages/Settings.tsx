@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { api, apiReport, token } from '../api';
 import { useApp } from '../state';
 import { fmtDateTime, methodLabel } from '../lib/format';
+import { isPublicCloud, WINDOWS_ON_CLOUD_NOTE } from '../lib/images';
 import { Card, Chip, DefList, FindingRow, ListEmpty, PageHero } from '../components/kit';
 import { AgentCard } from '../components/AgentCard';
 import JobConsole from '../components/JobConsole';
@@ -48,6 +49,11 @@ export default function SettingsPage({ onSignOut }: { onSignOut: () => void }) {
               ['Golden images', yes(caps?.goldenImages)],
             ]}
           />
+          {isPublicCloud(caps?.provider) && (
+            <p className="muted">
+              Every machine here is a real cloud VM with a mandatory TTL. {WINDOWS_ON_CLOUD_NOTE} Snapshots cover the root disk; restoring one in place is not supported.
+            </p>
+          )}
         </Card>
         <Card eyebrow="API access" title="Bearer token">
           {!token() && (
