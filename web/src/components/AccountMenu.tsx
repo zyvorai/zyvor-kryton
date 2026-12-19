@@ -42,7 +42,10 @@ export default function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
       className="account"
       ref={box}
       onBlur={(e) => {
-        if (open && !box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+        // relatedTarget is null when focus goes nowhere (Safari does not focus buttons on click), which must not
+        // close the menu before the click lands; Escape, an outside mousedown and Tab out of the menu still close it.
+        const to = e.relatedTarget as Node | null;
+        if (open && to && !box.current?.contains(to)) setOpen(false);
       }}
     >
       <button type="button" ref={button} className="theme-toggle" aria-label={label} title={label} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen((o) => !o)}>
@@ -82,7 +85,11 @@ export default function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
               </div>
             )}
           </dl>
-          <button type="button" className="btn-secondary account-signout" onClick={onSignOut}>
+          <button type="button" className="btn-secondary account-signout" onClick={() => {
+              setOpen(false);
+              onSignOut();
+            }}
+          >
             <Icon name="logout" size={14} />
             <span>Sign out</span>
           </button>

@@ -4,7 +4,7 @@
 
 // Account menu, SSO-only sign-in, login notice and provider sign-out.
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Login from './Login';
 import AccountMenu from '../components/AccountMenu';
@@ -112,6 +112,43 @@ describe('account menu', () => {
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(out).toHaveBeenCalled();
+  });
+
+  it('Sign out works with a plain click event, even when focus never reached the button, and closes the menu', () => {
+    me = { name: 'ci', role: 'viewer', projects: ['p'], method: 'apikey' };
+    const out = vi.fn();
+    render(<AccountMenu onSignOut={out} />);
+    const trigger = screen.getByRole('button', { name: 'Account: ci' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const btn = screen.getByRole('button', { name: 'Sign out' });
+    // Safari and synthetic clicks: focus leaves the trigger for nowhere (relatedTarget null) before the click lands.
+    fireEvent.blur(trigger, { relatedTarget: null });
+    expect(screen.getByRole('group', { name: 'Account' })).toBeTruthy();
+    act(() => btn.click()); // element.click(): no pointer or mouse events at all
+    expect(out).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('group', { name: 'Account' })).toBeNull();
+  });
+
+  it('Sign out is a real button: focusable, and a click (what Enter and Space produce) is all it needs', () => {
+    me = { name: 'ci', role: 'viewer', projects: ['p'], method: 'apikey' };
+    const out = vi.fn();
+    render(<AccountMenu onSignOut={out} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Account: ci' }));
+    const btn = screen.getByRole('button', { name: 'Sign out' }) as HTMLButtonElement;
+    btn.focus();
+    expect(document.activeElement).toBe(btn);
+    expect(btn.type).toBe('button');
+    act(() => btn.click());
+    expect(out).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes when focus moves outside the menu', () => {
+    me = { name: 'ci', role: 'viewer', projects: ['p'], method: 'apikey' };
+    render(<><AccountMenu onSignOut={() => {}} /><button type="button">elsewhere</button></>);
+    fireEvent.click(screen.getByRole('button', { name: 'Account: ci' }));
+    fireEvent.blur(screen.getByRole('button', { name: 'Sign out' }), { relatedTarget: screen.getByRole('button', { name: 'elsewhere' }) });
+    expect(screen.queryByRole('group', { name: 'Account' })).toBeNull();
   });
 
   it('an API key session has no expiry line', () => {

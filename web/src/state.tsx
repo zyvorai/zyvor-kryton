@@ -129,6 +129,8 @@ export function AppProvider({ children, onFatal }: { children: ReactNode; onFata
   const [createFor, setCreateFor] = useState<{ imageId?: string } | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const projectRef = useRef('');
+  const pageRef = useRef(page);
+  pageRef.current = page;
   const toastSeq = useRef(0);
 
   const toast = useCallback((message: string) => {
@@ -156,12 +158,19 @@ export function AppProvider({ children, onFatal }: { children: ReactNode; onFata
 
   const go = useCallback((p: Page) => {
     if (window.location.hash !== `#/${p}`) window.location.hash = `/${p}`;
+    pageRef.current = p;
     setPage(p);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   useEffect(() => {
-    const onHash = () => setPage(pageFromHash());
+    // A hash change that lands on another page (typed URL, link, back/forward) starts at the top, like go() does.
+    // Hash changes that keep the same page (or are not a console page) leave the scroll position alone.
+    const onHash = () => {
+      const next = pageFromHash();
+      if (next !== pageRef.current) window.scrollTo({ top: 0, behavior: "instant" });
+      setPage(next);
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
