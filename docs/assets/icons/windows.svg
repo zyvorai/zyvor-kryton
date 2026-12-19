@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#d9480f" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#0071e3" role="img" aria-labelledby="t">
 <title id="t">windows</title>
-<style>@media (prefers-color-scheme:dark){svg{stroke:#ff8a4c}}</style>
+<style>@media (prefers-color-scheme:dark){svg{stroke:#2997ff}}</style>
 <path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z"/>
 </svg>

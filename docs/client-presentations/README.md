@@ -4,7 +4,7 @@ hero:
   title: tt/kryton client presentations
 ---
 
-H2kvm-format HTML decks (A4 portrait, purple cover, #ff8f3f accent).
+H2kvm-format HTML decks (A4 portrait, purple cover, #2997ff accent).
 
 | File | Topic |
 | --- | --- |

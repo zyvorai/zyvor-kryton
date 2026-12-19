@@ -136,7 +136,7 @@ html,body{margin:0;height:100%%;background:#111;color:#e8ecf2;font-family:"Sourc
 #err.show{display:grid}#err strong{display:block;color:#fff;font-size:16px;margin-bottom:8px}
 button{border:0;border-radius:8px;padding:6px 12px;background:#2a2a30;color:#fff;cursor:pointer;font:inherit}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.primary{background:#cc420a}
+button.primary{background:#006edb}
 </style>
 <script type="application/json" id="console-config">%s</script>
 <script type="module" src="/console-viewer.js"></script>

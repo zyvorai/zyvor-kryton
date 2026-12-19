@@ -2,12 +2,12 @@
   <title>Kryton</title>
   <defs>
     <linearGradient id="kg" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff7a2e"/>
-      <stop offset="1" stop-color="#d9480f"/>
+      <stop offset="0" stop-color="#0a84ff"/>
+      <stop offset="1" stop-color="#0071e3"/>
     </linearGradient>
     <radialGradient id="glow" cx="1020" cy="120" r="620" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ff6a1f" stop-opacity=".32"/>
-      <stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/>
+      <stop offset="0" stop-color="#0071e3" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#0071e3" stop-opacity="0"/>
     </radialGradient>
     <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="translate(10 6)">
       <path d="M28 0 56 16v32L28 64 0 48V16zM0 64l28 16 28-16" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1.5"/>
@@ -26,7 +26,7 @@
   </g>
   <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" fill="#f5f5f7">
     <text x="84" y="350" font-size="68" font-weight="700" letter-spacing="-1.5">One stable machine API.</text>
-    <text x="84" y="428" font-size="68" font-weight="700" letter-spacing="-1.5" fill="#ff8a4c">Real Windows and Linux behind it.</text>
+    <text x="84" y="428" font-size="68" font-weight="700" letter-spacing="-1.5" fill="#2997ff">Real Windows and Linux behind it.</text>
     <text x="84" y="500" font-size="28" fill="#a1a1a6">REST, CloudEvents and OpenAPI over demo, dockur, libvirt and KubeVirt.</text>
     <text x="84" y="566" font-size="22" fill="#86868b" letter-spacing="3">KRYTON  ·  BY ZYVOR</text>
   </g>

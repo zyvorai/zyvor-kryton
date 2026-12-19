@@ -1,7 +1,7 @@
 /* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
  * SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
  *
- * Kryton brand layer: hexagon motif, orange accent details, refined sign-in,
+ * Kryton brand layer: hexagon motif, Apple-blue accent details, refined sign-in,
  * empty states, command palette and the create dialog's presets. Loaded last.
  */
 
@@ -26,13 +26,11 @@
 .card { transition: border-color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple); }
 .card:hover { border-color: var(--border); }
 .card-head h2 { letter-spacing: -0.02em; }
-.primary, button.primary { background: linear-gradient(180deg, var(--brand) -40%, var(--apple-blue) 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
-.primary:hover, button.primary:hover { background: linear-gradient(180deg, var(--brand) -40%, var(--apple-blue-hover) 100%); filter: none; }
 .navlinks button::after { background: var(--brand); }
 .footer-link { border: 0; min-height: 0; padding: 0; background: none; color: var(--apple-link); font-size: inherit; text-decoration: underline; text-underline-offset: 2px; display: inline; }
 .footer-link:hover { background: none; }
 
-/* Focus: one consistent orange ring everywhere, including custom controls */
+/* Focus: one consistent blue ring everywhere, including custom controls */
 :focus-visible { outline-color: var(--brand-deep); }
 [data-theme="dark"] :focus-visible { outline-color: var(--apple-link); }
 .table-wrap tbody tr:focus-visible { outline-offset: -2px; background: var(--brand-soft); }
@@ -73,11 +71,11 @@
   mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000, transparent 75%);
 }
 .login-head { gap: 12px; }
-.login-logo { width: 72px; height: 72px; border-radius: 0; filter: drop-shadow(0 12px 22px rgba(217, 72, 15, 0.35)); }
+.login-logo { width: 72px; height: 72px; border-radius: 0; filter: drop-shadow(0 12px 22px rgba(0,113,227, 0.35)); }
 .login-brand { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
 .login-brand span { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary); }
 .login-card { max-width: 420px; padding: 32px; border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); border-color: var(--hairline-1); overflow: hidden; }
-.login-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--brand), #ffb020); }
+.login-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--brand), #64b5ff); }
 .login-intro h1 { font-size: 24px; letter-spacing: -0.025em; }
 .login-sso { min-height: 48px; font-weight: 600; }
 .login-sso::before { content: ""; width: 14px; height: 15px; background: currentColor; opacity: 0.9; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#d9480f" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#0071e3" role="img" aria-labelledby="t">
 <title id="t">api</title>
-<style>@media (prefers-color-scheme:dark){svg{stroke:#ff8a4c}}</style>
+<style>@media (prefers-color-scheme:dark){svg{stroke:#2997ff}}</style>
 <path d="M8 4C6 4 5 5 5 7v2c0 1.5-1 3-2.5 3C4 12 5 13.5 5 15v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2.5 3-1.5 0-2.5 1.5-2.5 3v2c0 2-1 3-3 3"/>
 </svg>

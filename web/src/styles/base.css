@@ -60,9 +60,10 @@ button.compact, .buttonlike.compact { min-height: 34px; padding: 6px 14px; font-
   background: var(--apple-blue);
   color: #fff;
   border-color: transparent;
+  border-radius: var(--radius-pill);
 }
-.primary:hover, button.primary:hover { background: var(--apple-blue-hover); filter: brightness(1.06); }
-[data-theme="dark"] .primary:hover { box-shadow: 0 8px 24px rgba(232, 89, 12, 0.4); }
+.primary:hover, button.primary:hover { background: var(--apple-blue-hover); }
+.primary:active, button.primary:active { background: var(--apple-blue-active); }
 
 .btn-secondary, .btn-refresh {
   background: var(--fill-tertiary);

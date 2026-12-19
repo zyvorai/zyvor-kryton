@@ -377,7 +377,7 @@ func banner(f *os.File) string {
 	if fi, err := f.Stat(); err != nil || fi.Mode()&os.ModeCharDevice == 0 || os.Getenv("NO_COLOR") != "" || os.Getenv("TERM") == "dumb" {
 		return mark + " " + name + " by Zyvor\n"
 	}
-	return "\x1b[38;2;255;106;31m" + mark + "\x1b[0m \x1b[1m" + name + "\x1b[0m \x1b[2mby Zyvor\x1b[0m\n"
+	return "\x1b[38;2;41;151;255m" + mark + "\x1b[0m \x1b[1m" + name + "\x1b[0m \x1b[2mby Zyvor\x1b[0m\n"
 }
 
 func usage() {

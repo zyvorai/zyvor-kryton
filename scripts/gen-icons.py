@@ -6,7 +6,7 @@
     python3 scripts/gen-icons.py
 
 Outputs, all committed:
-  docs/assets/icons/<name>.svg      one 24px stroke icon each, orange, light and dark aware
+  docs/assets/icons/<name>.svg      one 24px stroke icon each, Apple blue, light and dark aware
   docs/assets/icons/sprite.svg      every icon as a <symbol id="i-<name>"> for inline use (currentColor)
   site/icons.svg                    the same sprite, served next to the landing page
   web/src/components/iconPaths.ts   path data used by the console's <Icon>
@@ -82,8 +82,8 @@ def title(name):
 
 def one(name, d):
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" %s stroke="#d9480f" role="img" aria-labelledby="t">\n'
-        '<title id="t">%s</title>\n<style>@media (prefers-color-scheme:dark){svg{stroke:#ff8a4c}}</style>\n<path d="%s"/>\n</svg>\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" %s stroke="#0071e3" role="img" aria-labelledby="t">\n'
+        '<title id="t">%s</title>\n<style>@media (prefers-color-scheme:dark){svg{stroke:#2997ff}}</style>\n<path d="%s"/>\n</svg>\n'
     ) % (ATTR, title(name), d)
 
 

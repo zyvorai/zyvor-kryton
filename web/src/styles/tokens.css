@@ -21,14 +21,15 @@
   --nav-bg: rgba(251, 251, 253, 0.8);
   --nav-link: rgba(0, 0, 0, 0.8);
   --nav-link-active: #1d1d1f;
-  /* Kryton brand: a warm orange accent. --apple-* names are kept so every component picks it up. */
-  --apple-blue: #d9480f; /* 4.9:1 under white text */
-  --apple-blue-hover: #c2410c;
-  --apple-link: #b83c0a; /* 6.0:1 on white */
-  --brand: #ff6a1f;
-  --brand-deep: #d9480f;
-  --brand-soft: rgba(217, 72, 15, 0.09);
-  --brand-line: rgba(217, 72, 15, 0.28);
+  /* Kryton brand: the apple.com blue. #0071e3 fill (white text 4.6:1), #0066cc links on light (5.6:1), #2997ff links on dark (7.3:1). */
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #006edb;
+  --apple-blue-active: #0062c4;
+  --apple-link: #0066cc;
+  --brand: #0071e3;
+  --brand-deep: #0071e3;
+  --brand-soft: rgba(0, 113, 227, 0.09);
+  --brand-line: rgba(0, 113, 227, 0.28);
   --danger: #ff3b30;
   --danger-bg: #fff1f0;
   --accent-cyan: #32ade6;
@@ -60,8 +61,8 @@
   --terminal-text: #f5f5f7;
   --terminal-text-dim: #86868b;
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --hero-glow-a: rgba(255, 106, 31, 0.13);
-  --hero-glow-b: rgba(255, 159, 10, 0.1);
+  --hero-glow-a: rgba(0, 113, 227, 0.13);
+  --hero-glow-b: rgba(90, 200, 250, 0.1);
   --theme-color: #ffffff;
   --surface-1: #ffffff;
   --surface-hover: #f5f5f7;
@@ -71,7 +72,7 @@
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08);
   --shadow-3: 0 12px 40px rgba(0, 0, 0, 0.14);
-  --focus-ring: 0 0 0 4px rgba(217, 72, 15, 0.24);
+  --focus-ring: 0 0 0 4px rgba(0, 113, 227, 0.24);
   --hit-min: 44px;
   --fs-body: 15px;
   --fs-lede: 16px;
@@ -114,13 +115,14 @@
   --nav-bg: rgba(22, 22, 23, 0.8);
   --nav-link: rgba(255, 255, 255, 0.8);
   --nav-link-active: #f5f5f7;
-  --apple-blue: #e8590c;
-  --apple-blue-hover: #f76707;
-  --apple-link: #ff8a4c;
-  --brand: #ff7a2e;
-  --brand-deep: #e8590c;
-  --brand-soft: rgba(255, 122, 46, 0.14);
-  --brand-line: rgba(255, 122, 46, 0.4);
+  --apple-blue: #0071e3;
+  --apple-blue-hover: #006edb;
+  --apple-blue-active: #0062c4;
+  --apple-link: #2997ff;
+  --brand: #2997ff;
+  --brand-deep: #0071e3;
+  --brand-soft: rgba(41, 151, 255, 0.14);
+  --brand-line: rgba(41, 151, 255, 0.4);
   --danger: #ff453a;
   --danger-bg: rgba(255, 69, 58, 0.14);
   --accent-cyan: #64d2ff;
@@ -152,8 +154,8 @@
   --terminal-text: #f5f5f7;
   --terminal-text-dim: #86868b;
   --card-shadow: none;
-  --hero-glow-a: rgba(255, 106, 31, 0.2);
-  --hero-glow-b: rgba(255, 159, 10, 0.1);
+  --hero-glow-a: rgba(0, 113, 227, 0.2);
+  --hero-glow-b: rgba(90, 200, 250, 0.1);
   --theme-color: #000000;
   --surface-1: #1d1d1f;
   --surface-hover: #2c2c2e;
@@ -163,5 +165,5 @@
   --shadow-1: none;
   --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.5);
   --shadow-3: 0 12px 40px rgba(0, 0, 0, 0.6);
-  --focus-ring: 0 0 0 4px rgba(255, 138, 76, 0.38);
+  --focus-ring: 0 0 0 4px rgba(41, 151, 255, 0.38);
 }

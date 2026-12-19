@@ -7,16 +7,16 @@
 :root{
   color-scheme:light;
   --bg:#fff;--bg2:#f5f5f7;--bg3:#ebebef;--text:#1d1d1f;--dim:#5c5c63;--line:rgba(60,60,67,.18);--line2:rgba(60,60,67,.32);--glass:rgba(255,255,255,.82);
-  --accent:#d9480f;--accent-h:#c2410c;--on-accent:#ffffff;--link:#b83c0a;--accent2:#f08c00;
-  --glow:rgba(255,106,31,.14);--glow2:rgba(255,176,32,.12);
+  --accent:#0071e3;--accent-h:#006edb;--btn:#0071e3;--btn-h:#006edb;--on-accent:#ffffff;--link:#0066cc;--accent2:#2997ff;
+  --glow:rgba(0,113,227,.14);--glow2:rgba(100,181,255,.12);
   --ok:#17692c;--ok-bg:#e6f6ea;--warn:#8a4b00;--warn-bg:#fff1dc;
   --code-bg:#0e0f13;--code:#f2f2f5;--code-dim:#9a9aa6;--shadow:0 24px 60px -16px rgba(30,40,80,.28);
   --focus:0 0 0 3px var(--bg),0 0 0 6px var(--link);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#ff7a2e;--accent-h:#ff9552;--on-accent:#260c00;--link:#ff9a63;--accent2:#ffb020;--glow:rgba(255,122,46,.2);--glow2:rgba(255,176,32,.14);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#ff7a2e;--accent-h:#ff9552;--on-accent:#260c00;--link:#ff9a63;--accent2:#ffb020;--glow:rgba(255,122,46,.2);--glow2:rgba(255,176,32,.14);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#2997ff;--accent-h:#64b5ff;--btn:#0071e3;--btn-h:#006edb;--on-accent:#ffffff;--link:#64b5ff;--accent2:#2997ff;--glow:rgba(41,151,255,.2);--glow2:rgba(100,181,255,.14);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#2997ff;--accent-h:#64b5ff;--btn:#0071e3;--btn-h:#006edb;--on-accent:#ffffff;--link:#64b5ff;--accent2:#2997ff;--glow:rgba(41,151,255,.2);--glow2:rgba(100,181,255,.14);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:116px}
 body{margin:0;position:relative;background:var(--bg);color:var(--text);font:16px/1.55 var(--font);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -44,7 +44,7 @@ body::after{content:"";position:absolute;inset:0 0 auto 0;height:620px;z-index:-
 .bar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:99px;border:1px solid var(--line2);color:var(--text);text-decoration:none;font:inherit;font-weight:600;background:var(--bg2);cursor:pointer}
 .btn:hover{background:var(--bg3)}.btn.small{min-height:40px;padding:0 16px;font-size:15px}
-.btn.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}.btn.primary:hover{background:var(--accent-h)}
+.btn.primary{background:var(--btn);border-color:transparent;color:#fff}.btn.primary:hover{background:var(--btn-h)}
 button.icon{width:44px;height:44px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer}
 button.icon:hover{background:var(--bg2)}
 button.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

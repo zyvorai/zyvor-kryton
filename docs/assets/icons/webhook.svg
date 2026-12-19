@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#d9480f" role="img" aria-labelledby="t">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#0071e3" role="img" aria-labelledby="t">
 <title id="t">webhook</title>
-<style>@media (prefers-color-scheme:dark){svg{stroke:#ff8a4c}}</style>
+<style>@media (prefers-color-scheme:dark){svg{stroke:#2997ff}}</style>
 <path d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11 8.5 7.5 15M13 8.5 16.5 15M9 18h6"/>
 </svg>

@@ -6,6 +6,10 @@ For narrative release write-ups (what changed and why, aimed at operators), see 
 
 ## [Unreleased]
 
+### Changed
+
+- The accent is now the apple.com blue (`#0071e3` fills, `#0066cc` links on light, `#2997ff` on dark) instead of orange: console tokens, buttons, focus rings, charts, the hexagon-K mark and favicon, diagrams, marketing art, the landing page, share cards, README screenshots and the `krytonctl` banner. Semantic green, red and amber are unchanged.
+
 ### Fixed
 
 - The container image builds with Go 1.27.5 (was 1.27.4), which closes six HIGH standard-library advisories (CVE-2026-97044, -97047, -97048, -97049, -97050, -97053) the image scan flagged on main.
