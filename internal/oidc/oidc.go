@@ -445,7 +445,7 @@ func (h *Handler) callback(w http.ResponseWriter, r *http.Request) {
 		fail("state")
 		return
 	}
-	p, code2 := h.complete(r.Context(), code, flow)
+	p, idToken, code2 := h.complete(r.Context(), code, flow)
 	if code2 != "" {
 		fail(code2)
 		return
@@ -456,10 +456,14 @@ func (h *Handler) callback(w http.ResponseWriter, r *http.Request) {
 		fail("unavailable")
 		return
 	}
-	sealed, err := h.sessions.seal(sessionData{
+	sd := sessionData{
 		Name: p.Name, Role: p.Role, Projects: p.Projects, Grants: p.Grants,
 		CSRF: csrf, Issued: now.Unix(), Expires: now.Add(h.cfg.SessionTTL).Unix(),
-	})
+	}
+	if h.cfg.IdPLogout {
+		sd.IDToken = idToken // only used as id_token_hint at sign-out; see sealSession for the size cap
+	}
+	sealed, err := h.sealSession(sd)
 	if err != nil {
 		fail("unavailable")
 		return
@@ -472,29 +476,31 @@ func (h *Handler) callback(w http.ResponseWriter, r *http.Request) {
 
 // complete exchanges the code and verifies the ID token. On failure it
 // returns a short error code for the console; details go to the log.
-func (h *Handler) complete(ctx context.Context, code string, flow flowState) (auth.Principal, string) {
+//
+// It also returns the verified raw ID token (never logged) for the logout hint.
+func (h *Handler) complete(ctx context.Context, code string, flow flowState) (auth.Principal, string, string) {
 	d, err := h.discover(ctx)
 	if err != nil {
 		h.log.Error("sso callback: IdP unavailable", "error", err)
-		return auth.Principal{}, "unavailable"
+		return auth.Principal{}, "", "unavailable"
 	}
 	idToken, accessToken, err := h.exchange(ctx, d, code, flow.Verifier)
 	if err != nil {
 		h.log.Warn("sso callback: code exchange failed", "error", err)
-		return auth.Principal{}, "exchange"
+		return auth.Principal{}, "", "exchange"
 	}
 	cl, err := h.verifyIDToken(ctx, d, idToken, flow.Nonce)
 	if err != nil {
 		h.log.Warn("sso callback: ID token rejected", "error", err)
-		return auth.Principal{}, "token"
+		return auth.Principal{}, "", "token"
 	}
 	h.fillGroupsFromUserinfo(ctx, d, cl, accessToken)
 	p, err := h.cfg.mapPrincipal(cl)
 	if err != nil {
 		h.log.Warn("sso callback: no access", "user", displayName(cl))
-		return auth.Principal{}, "no_access"
+		return auth.Principal{}, "", "no_access"
 	}
-	return p, ""
+	return p, idToken, ""
 }
 
 func (h *Handler) exchange(ctx context.Context, d *discovery, code, verifier string) (idToken, accessToken string, err error) {
@@ -635,6 +641,13 @@ func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
 			u, _ := url.Parse(d.EndSession)
 			q := u.Query()
 			q.Set("client_id", h.cfg.ClientID)
+			if s.IDToken != "" {
+				// Lets the IdP end the session without its own "sign out?" confirmation page.
+				q.Set("id_token_hint", s.IDToken)
+			} else if s.Name != "" {
+				// The token did not fit in the cookie (or the session predates this feature).
+				q.Set("logout_hint", s.Name)
+			}
 			if back, err := url.Parse(h.cfg.RedirectURL); err == nil {
 				q.Set("post_logout_redirect_uri", back.Scheme+"://"+back.Host+"/")
 			}
@@ -681,8 +694,29 @@ type sessionData struct {
 	Projects []string             `json:"p,omitempty"`
 	Grants   map[string]auth.Role `json:"g,omitempty"`
 	CSRF     string               `json:"c"`
-	Issued   int64                `json:"i"`
-	Expires  int64                `json:"e"`
+	// IDToken is the raw ID token, kept only to send as id_token_hint on IdP sign-out
+	// (KRYTON_OIDC_IDP_LOGOUT). It is never logged or returned by any API.
+	IDToken string `json:"t,omitempty"`
+	Issued  int64  `json:"i"`
+	Expires int64  `json:"e"`
+}
+
+// maxSessionCookieValue caps the sealed session cookie value. Browsers drop a cookie
+// above about 4096 bytes counting name and attributes, so stay well below that;
+// a normal session is about 0.5 KB and an ES256 Haven ID token adds about 1.3 KB.
+const maxSessionCookieValue = 3600
+
+// sealSession seals the session. When the ID token would push the cookie over
+// maxSessionCookieValue (many groups in the token), it is left out: the session
+// still works and sign-out falls back to client_id + logout_hint.
+func (h *Handler) sealSession(sd sessionData) (string, error) {
+	sealed, err := h.sessions.seal(sd)
+	if err != nil || sd.IDToken == "" || len(sealed) <= maxSessionCookieValue {
+		return sealed, err
+	}
+	h.log.Info("sso sign-in: ID token too large for the session cookie; sign-out will not send id_token_hint", "user", sd.Name, "sealedBytes", len(sealed))
+	sd.IDToken = ""
+	return h.sessions.seal(sd)
 }
 
 func (h *Handler) readSession(r *http.Request) (sessionData, bool) {
