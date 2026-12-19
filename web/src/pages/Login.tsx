@@ -79,6 +79,12 @@ export default function Login({
     })();
   }, []);
 
+  // Focus the first control once we know which ones exist, unless the user already went somewhere.
+  useEffect(() => {
+    if (facts === null || document.activeElement !== document.body) return;
+    (sso.enabled ? document.getElementById('sso-button') : keyRef.current)?.focus();
+  }, [facts, sso.enabled]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const tok = key.trim();
@@ -157,7 +163,6 @@ export default function Login({
               placeholder="kryton_…"
               autoComplete="off"
               autoCapitalize="none"
-              autoFocus={!sso.enabled}
               disabled={busy}
               aria-invalid={Boolean(error) && !ssoError}
               aria-describedby={error ? 'login-error login-help' : 'login-help'}

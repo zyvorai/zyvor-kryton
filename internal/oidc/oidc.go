@@ -294,7 +294,8 @@ func (h *Handler) signingKeys(ctx context.Context, d *discovery, force bool) ([]
 	defer h.mu.Unlock()
 	now := h.now()
 	stale := h.keys == nil || now.Sub(h.keysAt) >= jwksTTL
-	if !stale && !(force && now.Sub(h.keysTry) >= jwksRetryAfter) {
+	canForce := force && now.Sub(h.keysTry) >= jwksRetryAfter
+	if !stale && !canForce {
 		return h.keys, nil
 	}
 	h.keysTry = now
@@ -316,6 +317,7 @@ func (h *Handler) signingKeys(ctx context.Context, d *discovery, force bool) ([]
 // ---- routes ---------------------------------------------------------------
 
 func (h *Handler) cookie(name, value string, maxAge int) *http.Cookie {
+	// #nosec G124 -- Secure follows the redirect URL scheme: http is accepted only for loopback or KRYTON_ALLOW_INSECURE
 	return &http.Cookie{
 		Name: name, Value: value, Path: "/", MaxAge: maxAge,
 		HttpOnly: true, Secure: h.secure, SameSite: http.SameSiteLaxMode,

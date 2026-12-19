@@ -75,11 +75,12 @@ func parseJWKS(raw []byte) ([]keyEntry, error) {
 			}
 			x, err1 := b64(k.X)
 			y, err2 := b64(k.Y)
-			if err1 != nil || err2 != nil {
+			if err1 != nil || err2 != nil || len(x) != 32 || len(y) != 32 {
 				continue
 			}
-			pub := &ecdsa.PublicKey{Curve: elliptic.P256(), X: new(big.Int).SetBytes(x), Y: new(big.Int).SetBytes(y)}
-			if !pub.Curve.IsOnCurve(pub.X, pub.Y) {
+			// ParseUncompressedPublicKey also checks the point is on the curve.
+			pub, err := ecdsa.ParseUncompressedPublicKey(elliptic.P256(), append(append([]byte{4}, x...), y...))
+			if err != nil {
 				continue
 			}
 			out = append(out, keyEntry{kid: k.Kid, alg: k.Alg, pub: pub})

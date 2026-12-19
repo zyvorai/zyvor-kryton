@@ -12,6 +12,8 @@ For narrative release write-ups (what changed and why, aimed at operators), see 
 
 ### Added
 
+- Browser single sign-on (OIDC): set `KRYTON_OIDC_ISSUER` (with `_CLIENT_ID`, `_CLIENT_SECRET[_FILE]`, `_REDIRECT_URL`, `_SCOPES`, `_GROUPS_CLAIM`, `_ROLE_MAP`, `_DEFAULT_ROLE`, `_DEFAULT_PROJECTS`, `_PROVIDER_NAME`, `_SESSION_KEY[_FILE]`, `_SESSION_TTL`) and the console shows "Sign in with SSO" next to the API key. Authorization-code flow with PKCE, state and nonce, ID token verification (RS256/ES256), group-to-role/project mapping (least privilege by default: an unmatched user is refused unless default projects are set), encrypted `HttpOnly` `SameSite=Lax` session cookie (`Secure` on https) with a CSRF header on writes, and sign out. Implemented on the standard library, so there is no new Go dependency (still 2 direct). API keys are untouched and SSO requires `KRYTON_AUTH_MODE=apikey`. New routes `GET /api/v1/auth/sso/{login,callback,session}` and `POST /api/v1/auth/sso/logout` (OpenAPI updated), Helm `oidc.*` values (secrets only by Secret reference), [docs/SSO.md](docs/SSO.md) with a Keycloak/Veyron example and troubleshooting.
+- `make demo-login` and `make demo-sso`: run the demo behind the sign-in screen with a throwaway key (and a fake OIDC provider on loopback), since `make demo` has authentication off and never shows it.
 - Delete protection: `PUT /api/v1/machines/{id}/protection` (`krytonctl protect` / `unprotect`). `DELETE`, bulk delete (including dry runs) and TTL expiry refuse a protected machine (`409 MACHINE_PROTECTED`; `io.kryton.machine.expiry.blocked`). Machines carry `protection` and drop `delete` from `allowedActions`. Stored in `KRYTON_PROTECTIONS_FILE`.
 - Snapshot retention for schedules: `retain: N` keeps the newest N ready snapshots the schedule took and never touches other snapshots; nothing is deleted until N are ready. `krytonctl schedules create|update --retain`.
 - `maxFailures` on schedules disables one after N consecutive failures (`disabledReason`, `io.kryton.schedule.disabled`); `krytonctl schedules update`, `--max-failures`.
@@ -41,6 +43,7 @@ For narrative release write-ups (what changed and why, aimed at operators), see 
 
 ### Changed
 
+- Web console sign-in redesigned to match the Veyron / Zyvor look: centered card on the Zyvor glow (light and dark), "Sign in to Kryton." with a one-line description, a readiness pill, API key field with an inline Show/Hide toggle, a clearer message for a rejected or expired key (the page in the URL hash is still kept), a "Where do I get a key?" link to the user guide, a skip link, labelled controls and an `aria-live` error region. Embedded bundle rebuilt.
 - Build image digests refreshed from the registries: `golang:1.27.4` and `distroless/static-debian13:nonroot`. Linux templates CI uses kubectl v1.37.2. `@types/react` 19.3.1; `jsdom` 31.0.1 and Testing Library added for console component tests.
 - Operator console deps (`web/`): vitest 5.0.3 -> 5.1.1 and @vitejs/plugin-react 6.1.1 -> 6.3.0; embedded bundle in `cmd/krytond/web` rebuilt (typecheck, 38 tests, build pass).
 - Docs CI: Python pin `3.x` -> `3.14`; `requirements-docs.txt` floors raised to mkdocs>=1.6.1 and mkdocs-material>=9.8.2 (current PyPI releases).

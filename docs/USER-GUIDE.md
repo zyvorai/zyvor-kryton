@@ -104,7 +104,9 @@ cat ~/.kryton/lab.token
 **Browser:** Open `http://<host>:7088/`.
 
 - With **lab auto-auth** (`harden-lab-services.sh`): UI connects without pasting.
-- Without auto-auth: login chapters → **Sign in** → paste the bearer from `lab.token`.
+- Without auto-auth: the sign-in screen → paste the bearer from `lab.token` → **Sign in with API key**. If your administrator enabled single sign-on there is also a **Sign in with SSO** button ([SSO.md](SSO.md)).
+- Expired or revoked key: the console returns to sign-in with a message and keeps the page you were on.
+- Preview the sign-in screen locally: `make demo-login` (or `make demo-sso` with a fake SSO provider).
 
 **CLI / scripts:**
 

@@ -1,12 +1,20 @@
 # Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
-.PHONY: run build test race vet fmt check web web-check vulncheck lint demo image deploy-remote harden-lab bootstrap-kubevirt setup-kubevirt setup-kubevirt-production run-kubevirt-production-remote build-golden enable-kubevirt-snapshots enable-rook-ceph
+.PHONY: run build test race vet fmt check web web-check vulncheck lint demo demo-login demo-sso image deploy-remote harden-lab bootstrap-kubevirt setup-kubevirt setup-kubevirt-production run-kubevirt-production-remote build-golden enable-kubevirt-snapshots enable-rook-ceph
 
 run:
 	go run ./cmd/krytond
 
 demo:
 	KRYTON_PROVIDER=demo KRYTON_AUTH_MODE=disabled go run ./cmd/krytond
+
+# Same demo, but behind API-key sign-in so the console shows its sign-in screen (throwaway key is printed).
+demo-login:
+	./scripts/demo-login.sh
+
+# demo-login plus a fake OIDC provider on loopback, for the "Sign in with SSO" button.
+demo-sso:
+	./scripts/demo-login.sh sso
 
 build:
 	mkdir -p bin

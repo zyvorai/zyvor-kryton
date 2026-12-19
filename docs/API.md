@@ -17,6 +17,7 @@ OpenAPI spec: [`openapi.yaml`](https://github.com/zyvorai/kryton/blob/main/opena
 ```text
 GET    /api/v1                          # discovery catalog (public)
 GET    /api/v1/me
+GET    /api/v1/auth/sso/session         # SSO status + browser session (public; see SSO.md)
 GET    /api/v1/projects
 GET    /api/v1/capabilities
 GET    /api/v1/doctor
@@ -416,3 +417,5 @@ Set `KRYTON_RATE_LIMIT_RPS` (and optionally `KRYTON_RATE_LIMIT_BURST`) to cap re
 - `X-Kryton-Proxy-Secret` (shared secret)
 
 Roles are always intersected with project scope.
+
+**Browser SSO (OIDC)** — when `KRYTON_OIDC_ISSUER` is set, the console signs users in through an identity provider and holds an encrypted session cookie. Requests authenticated by that cookie must send `X-Kryton-CSRF` (value from `GET /api/v1/auth/sso/session`) on anything but `GET`/`HEAD`/`OPTIONS`. A request with an `Authorization` header never uses the cookie. Routes: `GET /api/v1/auth/sso/login`, `GET /api/v1/auth/sso/callback`, `POST /api/v1/auth/sso/logout`, `GET /api/v1/auth/sso/session`. Details: [SSO.md](SSO.md).

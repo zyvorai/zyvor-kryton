@@ -181,6 +181,7 @@ Configuration highlights (defaults from `internal/config/config.go`; the complet
 |---|---|---|
 | `KRYTON_PROVIDER` | `demo` | `demo`, `dockur`, `libvirt` or `kubevirt` |
 | `KRYTON_AUTH_MODE` | `disabled` | `disabled` or `apikey` (see [docs/AUTH.md](docs/AUTH.md)) |
+| `KRYTON_OIDC_ISSUER` (+ `_CLIENT_ID`, `_REDIRECT_URL`, `_ROLE_MAP`, …) | *(off)* | Browser single sign-on next to API keys (needs `apikey` mode); see [docs/SSO.md](docs/SSO.md) |
 | `KRYTON_ADDR` | `:8080` | Listen address |
 | `KRYTON_PROJECTS` / `KRYTON_DEFAULT_PROJECT` | `default` | Projects (namespaces on KubeVirt) |
 | `KRYTON_KUBECONFIG` / `KRYTON_KUBERNETES_ENDPOINT` | *(none)* | Kubernetes credentials for `kubevirt` |

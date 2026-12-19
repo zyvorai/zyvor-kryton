@@ -84,7 +84,7 @@ func NewAt(addr, clientID, clientSecret, redirectURI string) *Provider {
 		panic(err)
 	}
 	p.Server = httptest.NewUnstartedServer(mux)
-	p.Server.Listener.Close()
+	_ = p.Server.Listener.Close()
 	p.Server.Listener = l
 	p.Server.Start()
 	p.Issuer = p.Server.URL
@@ -131,8 +131,9 @@ func (p *Provider) jwks(w http.ResponseWriter, _ *http.Request) {
 	p.mu.Unlock()
 	var k map[string]string
 	if es {
+		pub, _ := p.ecKey.PublicKey.Bytes()
 		k = map[string]string{"kty": "EC", "crv": "P-256", "kid": "k1", "use": "sig", "alg": "ES256",
-			"x": b64(p.ecKey.X.FillBytes(make([]byte, 32))), "y": b64(p.ecKey.Y.FillBytes(make([]byte, 32)))}
+			"x": b64(pub[1:33]), "y": b64(pub[33:])}
 	} else {
 		k = map[string]string{"kty": "RSA", "kid": "k1", "use": "sig", "alg": "RS256",
 			"n": b64(p.rsaKey.N.Bytes()), "e": b64(big.NewInt(int64(p.rsaKey.E)).Bytes())}

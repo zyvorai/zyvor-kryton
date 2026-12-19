@@ -33,6 +33,7 @@ func init() {
 		"/api/v1/settings", "/api/v1/settings/test", "/api/v1/integrations/atlas/test",
 		"/api/v1/images", "/api/v1/golden", "/api/v1/golden/{id}", "/api/v1/golden/{id}/passport", "/api/v1/golden/{id}/bootstrap",
 		"/api/v1/jobs", "/api/v1/jobs/{id}", "/api/v1/summary", "/api/v1/lab/bootstrap",
+		"/api/v1/auth/sso/session", "/api/v1/auth/sso/login", "/api/v1/auth/sso/callback", "/api/v1/auth/sso/logout",
 		"/api/v1/machines", "/api/v1/machines/{id}", "/api/v1/machines/{id}/start", "/api/v1/machines/{id}/stop",
 		"/api/v1/machines/{id}/snapshot", "/api/v1/machines/{id}/snapshots", "/api/v1/machines/{id}/snapshots/{sid}",
 		"/api/v1/machines/{id}/snapshots/{sid}/restore", "/api/v1/machines/{id}/console-ticket",

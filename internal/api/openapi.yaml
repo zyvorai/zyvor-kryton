@@ -6,7 +6,8 @@ info:
   version: 1.1.0
   description: |
     Kryton Windows virtualization control plane. All machine operations are project-scoped.
-    Authenticate with `Authorization: Bearer <token>` (apikey mode) or trusted proxy headers.
+    Authenticate with `Authorization: Bearer <token>` (apikey mode), trusted proxy headers, or, when
+    OIDC single sign-on is configured, the browser session cookie (writes also send `X-Kryton-CSRF`).
     OpenAPI is served at `/openapi.yaml` and discovery at `GET /api/v1`.
   contact:
     name: Zyvor
@@ -33,6 +34,8 @@ tags:
   - name: webhooks
   - name: schedules
   - name: quotas
+  - name: auth
+    description: Browser single sign-on (OIDC); present when KRYTON_OIDC_ISSUER is set
   - name: health
 paths:
   /api/v1:
@@ -1179,6 +1182,71 @@ paths:
           content:
             text/event-stream:
               schema: {type: string}
+  /api/v1/auth/sso/session:
+    get:
+      tags: [auth]
+      summary: Single sign-on status and browser session
+      description: |
+        Public. Tells the console whether OIDC single sign-on is configured and whether this
+        browser holds a valid session cookie. `csrfToken` is returned only to an authenticated
+        session and must be echoed in `X-Kryton-CSRF` on every unsafe request the cookie authenticates.
+        Always `200`; with SSO off the body is `{"enabled":false,"authenticated":false}`.
+      security: []
+      responses:
+        '200':
+          description: SSO and session status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, authenticated]
+                properties:
+                  enabled: {type: boolean}
+                  providerName: {type: string, description: Label for the "Sign in with ..." button}
+                  loginUrl: {type: string}
+                  authenticated: {type: boolean}
+                  name: {type: string, description: "Signed-in user, prefixed `sso:`"}
+                  expiresAt: {type: string, format: date-time}
+                  csrfToken: {type: string}
+  /api/v1/auth/sso/login:
+    get:
+      tags: [auth]
+      summary: Start OIDC sign-in
+      description: |
+        Browser navigation, not an API call. Redirects (302) to the identity provider with an
+        authorization-code + PKCE (S256) request carrying fresh `state` and `nonce`, and sets a
+        short-lived encrypted `kryton_oidc` cookie. Only present when `KRYTON_OIDC_ISSUER` is set.
+      security: []
+      parameters:
+        - {name: return, in: query, required: false, schema: {type: string}, description: "Same-origin path to open afterwards (default `/`); anything else is ignored"}
+      responses:
+        '302': {description: Redirect to the identity provider}
+  /api/v1/auth/sso/callback:
+    get:
+      tags: [auth]
+      summary: OIDC redirect URI
+      description: |
+        Where the identity provider sends the browser back. Validates `state` against the login
+        cookie, exchanges the code (with the PKCE verifier), verifies the ID token (signature,
+        issuer, audience, expiry, nonce), maps groups to a role, sets the `kryton_session` cookie
+        (HttpOnly, SameSite=Lax, Secure on https) and redirects (302). On failure it redirects to
+        `/?sso_error=<denied|state|exchange|token|no_access|unavailable>`.
+      security: []
+      parameters:
+        - {name: code, in: query, schema: {type: string}}
+        - {name: state, in: query, schema: {type: string}}
+        - {name: error, in: query, schema: {type: string}}
+      responses:
+        '302': {description: Redirect to the console}
+  /api/v1/auth/sso/logout:
+    post:
+      tags: [auth]
+      summary: End the browser session
+      description: Clears the session cookie. Does not end the session at the identity provider.
+      security: []
+      responses:
+        '204': {description: Session cookie cleared}
+        '403': {description: Cross-site request refused}
   /healthz:
     get:
       tags: [health]

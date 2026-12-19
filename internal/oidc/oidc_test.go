@@ -4,7 +4,6 @@
 package oidc
 
 import (
-	"bytes"
 	"context"
 	"io"
 	"log/slog"
@@ -12,7 +11,6 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
-	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -639,25 +637,4 @@ func TestKeyRotationRefetchesJWKS(t *testing.T) {
 	if e.idp.JWKSFetches == before || e.idp.Discoveries != 2 {
 		t.Errorf("stale caches not refreshed: jwks=%d discovery=%d", e.idp.JWKSFetches, e.idp.Discoveries)
 	}
-}
-
-func TestRunFakeIdPForE2E(t *testing.T) {
-	// Not a test: with KRYTON_FAKE_IDP_ADDR set it serves the fake IdP until
-	// killed, so a real krytond can be driven by hand (see docs/SSO.md).
-	addr := os.Getenv("KRYTON_FAKE_IDP_ADDR")
-	if addr == "" {
-		t.Skip("set KRYTON_FAKE_IDP_ADDR to run the fake IdP")
-	}
-	idp := oidctest.NewAt(addr, os.Getenv("KRYTON_FAKE_IDP_CLIENT_ID"), os.Getenv("KRYTON_FAKE_IDP_CLIENT_SECRET"), os.Getenv("KRYTON_FAKE_IDP_REDIRECT_URI"))
-	groups := []any{}
-	for _, g := range strings.Split(os.Getenv("KRYTON_FAKE_IDP_GROUPS"), ",") {
-		if g != "" {
-			groups = append(groups, g)
-		}
-	}
-	idp.With(map[string]any{"groups": groups})
-	var buf bytes.Buffer
-	buf.WriteString("fake IdP listening on " + idp.Issuer + "\n")
-	_, _ = os.Stderr.Write(buf.Bytes())
-	select {}
 }

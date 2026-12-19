@@ -12,6 +12,8 @@ Kryton uses **bearer API keys** for lab and production (`KRYTON_AUTH_MODE=apikey
 | `apikey` | Shared lab + production | `Authorization: Bearer <token>` |
 | `proxy` | Behind SSO / reverse proxy | Trusted `X-Kryton-*` headers |
 
+Browser single sign-on through an OIDC identity provider (for example the one Veyron uses) is available **in addition to** API keys when `KRYTON_AUTH_MODE=apikey`: see [SSO.md](SSO.md). It adds a **Sign in with SSO** button to the console; keys and `krytonctl` are unchanged.
+
 ---
 
 ## Lab: create the key (recommended)
@@ -61,7 +63,7 @@ That enables **apikey** auth and usually **`KRYTON_LAB_AUTO_AUTH=true`**, so the
 ### Browser (Apple Store chapter login)
 
 1. Open `http://<host>:<port>/` (demo unit often `:8080` or `:18080`; dockur lab often `:7088`).
-2. If auto-auth is **off**, the login chapters appear → **Sign in** → paste the bearer token → **Sign in to Kryton**.
+2. If auto-auth is **off**, the sign-in screen appears: paste the bearer token → **Sign in with API key**. If an administrator configured [SSO](SSO.md), **Sign in with SSO** is shown above the key field. **Where do I get a key?** links back to this page.
 3. If auto-auth is **on**, the UI loads the token from `GET /api/v1/lab/bootstrap` (lab-only; requires `KRYTON_ALLOW_INSECURE=true`).
 4. Settings → **Set session token** reopens the login gate to replace the token for this tab.
 5. **Sign out** (top bar, or Settings → API access) clears this tab’s token and returns to the login chapters. With lab auto-auth, Sign out also skips auto-connect until you paste a key again (or clear `sessionStorage`).
