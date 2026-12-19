@@ -118,7 +118,7 @@ const GLYPHS: Record<OsKey, Glyph> = {
   winserver: { shape: 'squircle', mark: 'S', tint: '#475569', name: 'Windows Server' },
   windows: { shape: 'squircle', mark: 'W', tint: '#0a6b99', name: 'Windows' },
   tiny: { shape: 'small', mark: 'T', tint: '#0f766e', name: 'Tiny11' },
-  ubuntu: { shape: 'circle', mark: 'U', tint: '#c2410c', name: 'Ubuntu' },
+  ubuntu: { shape: 'circle', mark: 'U', tint: '#0077ed', name: 'Ubuntu' },
   debian: { shape: 'diamond', mark: 'D', tint: '#b42318', name: 'Debian' },
   alma: { shape: 'octagon', mark: 'A', tint: '#0e7490', name: 'AlmaLinux' },
   rocky: { shape: 'shield', mark: 'R', tint: '#1e7b34', name: 'Rocky Linux' },

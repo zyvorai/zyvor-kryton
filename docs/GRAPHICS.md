@@ -9,7 +9,7 @@ third-party artwork. Files are plain text, scale to any size, and are licensed l
 ([Zyvor Production Licence v2.0](https://github.com/zyvorai/zyvor-kryton/blob/main/LICENSE)).
 
 **Conventions.** Each SVG carries `role="img"`, a `<title>` and a `<desc>`, uses the system font stack, keeps text at AA contrast, and is
-under 20 KB. Diagrams and the icon set follow `prefers-color-scheme` from inside the file (a `<style>` block with a dark `@media` rule), so
+under 20 KB. The accent is the apple.com blue: `#0071e3` fills and strokes (hover `#006edb`, active `#0062c4`; Apple's own `#0077ed` hover is 4.3:1 under white text, so it is darkened to stay AA), `#0066cc` for text and links on light, `#2997ff` on dark; the hexagon-K mark runs `#0a84ff` to `#0071e3` with a white K. Green, red and amber stay semantic. Diagrams and the icon set follow `prefers-color-scheme` from inside the file (a `<style>` block with a dark `@media` rule), so
 one file serves both themes when it is shown as an image. The README banners come as `-light` and `-dark` pairs chosen with `<picture>`,
 because GitHub follows the reader's GitHub theme rather than the operating system. The console and the landing page paint from their own
 theme tokens instead, so the toggle there always wins.
@@ -57,7 +57,7 @@ Source of truth: the `ICONS` table in [`scripts/gen-icons.py`](https://github.co
 python3 scripts/gen-icons.py
 ```
 
-writes `docs/assets/icons/<name>.svg` (orange, light and dark aware), `docs/assets/icons/sprite.svg` and `site/icons.svg` (every icon as a
+writes `docs/assets/icons/<name>.svg` (Apple blue, light and dark aware), `docs/assets/icons/sprite.svg` and `site/icons.svg` (every icon as a
 `<symbol id="i-<name>">` that takes `currentColor`), and `web/src/components/iconPaths.ts`, which the console's `<Icon>` reads. Edit the
 table, run the script, commit the output.
 

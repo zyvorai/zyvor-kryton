@@ -33,16 +33,14 @@ instead of introducing a separate brand:
 - **Background / surfaces:** white `#ffffff`, hairline `#d2d2d7`.
 - **Text:** ink `#1d1d1f` (headings/body), secondary `#6e6e73` (subheads,
   footers).
-- **Brand orange (dominant color):** gradient `#d9480f` → `#ff7a2e` (Kryton accent) — used for
+- **Apple blue (dominant color):** gradient `#0071e3` → `#2997ff` (Kryton accent) — used for
   the accent bar, the Zyvor mark, the emphasized headline phrase, chips, and
   step/lane accents.
-- **Small accent `#ff6a2a`:** the footer dot, never a background.
+- **Small accent `#2997ff`:** the footer dot, never a background.
 - **Kryton mark:** `../assets/brand/mark.svg` (the hexagonal K from the brand kit, see
   `docs/assets/brand/`). It replaces the old shared Zyvor "Z" in the top-left lockup.
 - **Type:** Helvetica Neue (sans) for copy, SF Mono/Menlo (mono) for
   labels/footers — unchanged.
 
-Previously the cards used a near-black/warm-cream/orange palette
-(`--ink:#0d0d0c`, `--soft:#5a544c`, `--signal:#ff5a15`, `--deep:#cc420a`,
-`--warm:#fbf7f2`, plus stray green/blue chip colors on the 16:9 card). That
-has been fully replaced by the palette above.
+Earlier cards used a near-black/warm-cream palette with an orange accent, plus stray
+green/blue chip colors on the 16:9 card. That has been fully replaced by the palette above.
