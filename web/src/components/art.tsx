@@ -197,13 +197,15 @@ export function CapacityRing({
   limit?: number;
   format?: (n: number) => string;
 }) {
-  const f = ringFractions(alloc, limit);
+  const quota = limit > 0;
+  // Without a quota there is nothing to measure against, so draw only the empty track: a filled arc would read as 100% used.
+  const f = quota ? ringFractions(alloc, limit) : { running: 0, idle: 0, over: false };
   const r = 38;
   const c = 2 * Math.PI * r;
   const idleStart = f.running * c;
-  const summary = `${label}: ${format(alloc.running)} running, ${format(alloc.total)} allocated${limit > 0 ? ` of a ${format(limit)} limit` : ''}${f.over ? ' (over the limit)' : ''}`;
+  const summary = `${label}: ${format(alloc.running)} running, ${format(alloc.total)} allocated${quota ? ` of a ${format(limit)} limit` : ', no quota set'}${f.over ? ' (over the limit)' : ''}`;
   return (
-    <figure className="ring" role="img" aria-label={summary}>
+    <figure className={`ring${quota ? '' : ' no-quota'}`} role="img" aria-label={summary}>
       <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         <circle className="ring-track" cx="50" cy="50" r={r} />
         {f.idle > 0 && (
@@ -216,7 +218,7 @@ export function CapacityRing({
           {format(alloc.total)}
         </text>
         <text className="ring-sub" x="50" y="67" textAnchor="middle">
-          {limit > 0 ? `of ${format(limit)}` : 'allocated'}
+          {quota ? `of ${format(limit)}` : 'no quota set'}
         </text>
       </svg>
       <figcaption>
