@@ -220,6 +220,20 @@ describe('console usability', () => {
     expect(scroll).not.toHaveBeenCalled();
   });
 
+  it('titles an unknown route Not found and highlights no nav item', async () => {
+    await open('overview');
+    await screen.findByText(/running smoothly/);
+    expect(document.querySelector('nav [aria-current="page"]')?.textContent).toContain('Overview');
+    window.location.hash = '/nope';
+    await screen.findByText('That page does not exist.');
+    await waitFor(() => expect(document.title).toBe('Not found · Kryton · Zyvor'));
+    expect(document.querySelector('nav [aria-current]')).toBeNull();
+    expect(document.querySelector('nav .navlinks .active')).toBeNull();
+    window.location.hash = '/jobs';
+    await waitFor(() => expect(document.title).toBe('Jobs · Kryton · Zyvor'));
+    expect(document.querySelector('nav [aria-current="page"]')?.textContent).toContain('Jobs');
+  });
+
   it('requires the machine name before a delete is sent', async () => {
     await open('machines');
     await click((await screen.findByText('web')).closest('tr')!);

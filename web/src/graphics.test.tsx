@@ -147,6 +147,23 @@ describe('graphics components', () => {
     expect(screen.getByRole('img', { name: 'vCPU: 4 running, 6 allocated of a 16 limit' })).toBeTruthy();
   });
 
+  it('draws no filled arc when there is no quota to measure against', () => {
+    const { container } = render(<CapacityRing label="vCPU" alloc={{ running: 2, total: 2 }} />);
+    expect(container.querySelector('.ring-run')).toBeNull();
+    expect(container.querySelector('.ring-idle')).toBeNull();
+    expect(container.querySelector('.ring-track')).not.toBeNull();
+    expect(container.querySelector('.ring-num')?.textContent).toBe('2');
+    expect(container.querySelector('.ring-sub')?.textContent).toBe('no quota set');
+    expect(screen.getByRole('img').getAttribute('aria-label')).toBe('vCPU: 2 running, 2 allocated, no quota set');
+  });
+
+  it('still fills the ring against a quota', () => {
+    const { container } = render(<CapacityRing label="vCPU" alloc={{ running: 4, total: 6 }} limit={16} />);
+    expect(container.querySelector('.ring-run')).not.toBeNull();
+    expect(container.querySelector('.ring-idle')).not.toBeNull();
+    expect(container.querySelector('.ring-sub')?.textContent).toBe('of 16');
+  });
+
   it('flags a ring that is over its limit in text, not only colour', () => {
     render(<CapacityRing label="Memory" alloc={{ running: 8, total: 20 }} limit={16} />);
     expect(screen.getByRole('img').getAttribute('aria-label')).toContain('over the limit');

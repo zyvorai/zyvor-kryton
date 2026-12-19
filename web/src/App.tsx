@@ -184,13 +184,13 @@ function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleThem
   // Each page has its own tab title, and moving between pages moves focus to the new content
   // (so keyboard and screen-reader users are not left on the nav button they just pressed).
   useEffect(() => {
-    document.title = `${PAGE_TITLES[app.page]} · Kryton · Zyvor`;
+    document.title = `${missing ? 'Not found' : PAGE_TITLES[app.page]} · Kryton · Zyvor`;
     if (first.current) {
       first.current = false;
       return;
     }
     main.current?.focus({ preventScroll: true });
-  }, [app.page]);
+  }, [app.page, missing]);
 
   // Keyboard shortcuts: / search, n new machine, g then o m f i j a s to jump.
   const { go, openCreate, canOperate, ready, createFor, detailId, confirmReq } = app;
@@ -246,7 +246,7 @@ function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleThem
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>
         Skip to content
       </a>
-      <Nav theme={theme} onToggleTheme={onToggleTheme} onSignOut={onSignOut} />
+      <Nav theme={theme} onToggleTheme={onToggleTheme} onSignOut={onSignOut} lost={!!missing} />
       <main id="main" tabIndex={-1} ref={main}>
         {!app.ready ? (
           <PageSkeleton />

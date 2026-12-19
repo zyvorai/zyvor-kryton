@@ -17,14 +17,14 @@ const LINKS: { page: Page; label: string }[] = [
   { page: 'settings', label: 'Settings' },
 ];
 
-export default function Nav({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleTheme: () => void; onSignOut: () => void }) {
+export default function Nav({ theme, onToggleTheme, onSignOut, lost = false }: { theme: Theme; onToggleTheme: () => void; onSignOut: () => void; lost?: boolean }) {
   const app = useApp();
   const running = app.jobs.filter((j) => j.state === 'running').length;
   const links = useRef<HTMLDivElement | null>(null);
   // On phones the link row scrolls sideways; keep the current page's tab in view.
   useEffect(() => {
     links.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
-  }, [app.page]);
+  }, [app.page, lost]);
   return (
     <nav className="nav" aria-label="Global">
       <div className="nav-inner">
@@ -37,8 +37,8 @@ export default function Nav({ theme, onToggleTheme, onSignOut }: { theme: Theme;
             <button
               key={l.page}
               type="button"
-              className={app.page === l.page ? 'active' : ''}
-              aria-current={app.page === l.page ? 'page' : undefined}
+              className={!lost && app.page === l.page ? 'active' : ''}
+              aria-current={!lost && app.page === l.page ? 'page' : undefined}
               onClick={() => app.go(l.page)}
             >
               {l.label}
