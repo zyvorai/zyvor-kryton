@@ -8,6 +8,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/kryton.css';
 import './styles/brand.css';
+import './styles/graphics.css';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

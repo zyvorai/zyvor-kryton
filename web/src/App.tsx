@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AUTH_REQUIRED, clearToken, ensureAuth, openAccess, restoreSsoReturn, setUnauthorizedHandler, ssoSession, ssoSignOut, token } from './api';
-import { AppProvider, useApp, type Page } from './state';
+import { AppProvider, PAGES, useApp, type Page } from './state';
 import { shortcutFor } from './lib/shortcuts';
 import { CommandPalette, ShortcutHelp } from './components/CommandPalette';
 import Nav from './components/Nav';
@@ -20,6 +20,9 @@ import SettingsPage from './pages/Settings';
 import CreateMachine from './pages/CreateMachine';
 import MachineDetail from './pages/MachineDetail';
 import { currentTheme, applyTheme, type Theme } from './theme';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { ConnectingMark, StatusPage } from './components/art';
+import { unknownRoute } from './lib/viz';
 
 type Gate = 'checking' | 'login' | 'app';
 
@@ -99,7 +102,12 @@ export default function App() {
     toLogin('');
   };
 
-  if (gate === 'checking') return <div className="boot-splash" aria-busy="true" />;
+  if (gate === 'checking')
+    return (
+      <div className="boot-splash">
+        <ConnectingMark />
+      </div>
+    );
   if (gate === 'login')
     return (
       <Login
@@ -120,9 +128,50 @@ export default function App() {
         else toLogin(msg);
       }}
     >
-      <Shell theme={theme} onToggleTheme={toggleTheme} onSignOut={signOut} />
+      <ErrorBoundary>
+        <Shell theme={theme} onToggleTheme={toggleTheme} onSignOut={signOut} />
+      </ErrorBoundary>
     </AppProvider>
   );
+}
+
+/** Catches a render crash so the operator sees a page with a way out instead of a blank screen. */
+export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('console render error', error, info.componentStack);
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <main id="main" tabIndex={-1}>
+        <StatusPage
+          kind="error"
+          title="Something went wrong in the console."
+          actions={
+            <button type="button" className="primary" onClick={() => window.location.reload()}>
+              Reload
+            </button>
+          }
+        >
+          The page hit an unexpected error. Your machines are not affected. Reloading usually clears it; if it keeps happening, the browser console has the details.
+        </StatusPage>
+      </main>
+    );
+  }
+}
+
+function useRouteMiss(): string {
+  const [miss, setMiss] = useState(() => unknownRoute(window.location.hash, PAGES));
+  useEffect(() => {
+    const on = () => setMiss(unknownRoute(window.location.hash, PAGES));
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return miss;
 }
 
 function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleTheme: () => void; onSignOut: () => void }) {
@@ -130,6 +179,7 @@ function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleThem
   const main = useRef<HTMLElement | null>(null);
   const first = useRef(true);
   const [overlay, setOverlay] = useState<'palette' | 'help' | null>(null);
+  const missing = useRouteMiss();
 
   // Each page has its own tab title, and moving between pages moves focus to the new content
   // (so keyboard and screen-reader users are not left on the nav button they just pressed).
@@ -200,6 +250,18 @@ function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleThem
       <main id="main" tabIndex={-1} ref={main}>
         {!app.ready ? (
           <PageSkeleton />
+        ) : missing ? (
+          <StatusPage
+            kind="lost"
+            title="That page does not exist."
+            actions={
+              <button type="button" className="primary" onClick={() => app.go('overview')}>
+                Back to Overview
+              </button>
+            }
+          >
+            Nothing lives at <code>#/{missing}</code>. Use the navigation above, or press <kbd>g</kbd> then <kbd>o</kbd> for Overview.
+          </StatusPage>
         ) : (
           <>
             {app.page === 'overview' && <Overview />}

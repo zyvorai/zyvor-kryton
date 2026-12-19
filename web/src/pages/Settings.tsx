@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useEffect, useState } from 'react';
-import { api, apiReport } from '../api';
+import { api, apiReport, token } from '../api';
 import { useApp } from '../state';
 import { fmtDateTime, methodLabel } from '../lib/format';
-import { Card, Chip, DefList, FindingRow, PageHero } from '../components/kit';
+import { Card, Chip, DefList, FindingRow, ListEmpty, PageHero } from '../components/kit';
 import { AgentCard } from '../components/AgentCard';
 import JobConsole from '../components/JobConsole';
 import type { AtlasTest, ConnectionTest, Settings, StorageInventory } from '../types';
@@ -50,6 +50,11 @@ export default function SettingsPage({ onSignOut }: { onSignOut: () => void }) {
           />
         </Card>
         <Card eyebrow="API access" title="Bearer token">
+          {!token() && (
+            <ListEmpty art="keys" title="No API key in this tab">
+              You are signed in without one (single sign-on or an open lab). Scripts and CI should use their own project-scoped key.
+            </ListEmpty>
+          )}
           <p>This tab keeps its API key in session storage only. Services should use their own project-scoped key.</p>
           <div className="card-footer-actions">
             <button type="button" className="btn-secondary" onClick={onSignOut}>

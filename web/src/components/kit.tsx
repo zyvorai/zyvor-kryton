@@ -3,6 +3,7 @@
 
 import type { ReactNode } from 'react';
 import { stateTone } from '../lib/format';
+import { EmptyArt, type ArtKind } from './art';
 
 export type HeroTint = 'green' | 'amber' | 'purple' | 'red';
 
@@ -39,9 +40,10 @@ export function Chip({ tone, children }: { tone?: 'good' | 'warn' | 'bad' | 'inf
   return <span className={`chip chip-${tone || 'neutral'}`}>{children}</span>;
 }
 
-export function ListEmpty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function ListEmpty({ title, children, action, art }: { title: string; children?: ReactNode; action?: ReactNode; art?: ArtKind }) {
   return (
-    <div className="list-empty">
+    <div className={art ? 'list-empty has-art' : 'list-empty'}>
+      {art && <EmptyArt kind={art} />}
       <h2>{title}</h2>
       {children && <p>{children}</p>}
       {action}

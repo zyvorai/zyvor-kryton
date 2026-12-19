@@ -247,6 +247,7 @@ export default function Machines() {
           <div className="skeleton skeleton-card" aria-busy="true" />
         ) : app.machines.length ? (
           <ListEmpty
+            art="images"
             title="No matches"
             action={
               <button type="button" className="btn-secondary" onClick={clearAll}>
@@ -258,6 +259,7 @@ export default function Machines() {
           </ListEmpty>
         ) : (
           <ListEmpty
+            art="machines"
             title="No machines yet"
             action={
               app.canOperate && (

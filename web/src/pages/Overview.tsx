@@ -1,18 +1,43 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state';
+import { api } from '../api';
 import { fmtMemory, healthPercent, plural } from '../lib/format';
 import { Card, ListEmpty, PageHero, StatePill } from '../components/kit';
+import { CapacityRing, ConnectingMark, OsGlyph, StatusStrip, fmtMem } from '../components/art';
+import { allocation } from '../lib/viz';
 import JobConsole from '../components/JobConsole';
 import Timeline from '../components/Timeline';
 import DoctorBanner from '../components/DoctorBanner';
+
+type QuotaLimits = { maxVCPU?: number; maxMemoryMiB?: number };
+
+// The API reports no host totals, so the rings measure against the project's quota when one is set.
+// A viewer or an older server may not be allowed to read it; the rings then show allocation alone.
+function useProjectLimits(project: string): QuotaLimits {
+  const [limits, setLimits] = useState<QuotaLimits>({});
+  useEffect(() => {
+    let alive = true;
+    if (!project) return;
+    api<{ limits?: QuotaLimits }>(`/api/v1/quotas/${encodeURIComponent(project)}`)
+      .then((q) => alive && setLimits(q?.limits || {}))
+      .catch(() => alive && setLimits({}));
+    return () => {
+      alive = false;
+    };
+  }, [project]);
+  return limits;
+}
 
 export default function Overview() {
   const app = useApp();
   const s = app.summary;
   const provider = app.caps?.provider || s?.provider || '';
   const running = app.jobs.filter((j) => j.state === 'running');
+  const alloc = useMemo(() => allocation(app.machines), [app.machines]);
+  const limits = useProjectLimits(app.project);
   const health = s ? healthPercent(s.machines, s.running) : 100;
   const title = !s
     ? 'Connecting to Kryton…'
@@ -94,6 +119,17 @@ export default function Overview() {
         </div>
       </div>
 
+      {!s && <ConnectingMark />}
+      {s && app.machines.length > 0 && (
+        <Card eyebrow="Estate" title="Capacity and status" lede="Allocated against the project quota when one is set." className="estate-card">
+          <div className="estate">
+            <CapacityRing label="vCPU" alloc={alloc.cpu} limit={limits.maxVCPU} />
+            <CapacityRing label="Memory" alloc={alloc.memoryMiB} limit={limits.maxMemoryMiB} format={fmtMem} />
+            <StatusStrip machines={app.machines} />
+          </div>
+        </Card>
+      )}
+
       {running[0] && (
         <Card
           eyebrow="Active job"
@@ -124,6 +160,7 @@ export default function Overview() {
               {app.machines.slice(0, 6).map((m) => (
                 <li key={m.id}>
                   <button type="button" className="mini-row" onClick={() => app.openDetail(m.id)}>
+                    <OsGlyph id={m.spec.image} size={26} />
                     <span className="mini-name">
                       <strong>{m.spec.name}</strong>
                       <span>{m.spec.image}</span>
@@ -136,6 +173,7 @@ export default function Overview() {
             </ul>
           ) : (
             <ListEmpty
+              art="machines"
               title="No machines yet"
               action={
                 app.canOperate && (

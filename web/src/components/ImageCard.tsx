@@ -3,13 +3,8 @@
 
 import { availability, availabilityLabel, isLinux, osLabel, storageFoot, supportsProvider } from '../lib/images';
 import type { Image } from '../types';
-import Icon from './Icon';
+import { OsGlyph } from './art';
 import { Chip } from './kit';
-
-export function osIcon(img: Image): string {
-  if (isLinux(img)) return 'linux';
-  return img.family === 'windows-server' ? 'server' : 'windows';
-}
 
 export default function ImageCard({
   img,
@@ -26,7 +21,7 @@ export default function ImageCard({
     <article className={`image-card os-${isLinux(img) ? 'linux' : 'windows'}${compatible ? '' : ' incompatible'}`}>
       <div className="image-card-top">
         <span className="image-card-icon">
-          <Icon name={osIcon(img)} size={18} />
+          <OsGlyph id={img.id} family={img.family} size={30} />
         </span>
         <span className="image-card-kicker">{osLabel(img)}</span>
       </div>
@@ -76,7 +71,7 @@ export function ImageOption({
       onClick={() => onSelect(img.id)}
     >
       <span className={`image-card-icon small${isLinux(img) ? ' linux' : ''}`}>
-        <Icon name={osIcon(img)} size={16} />
+        <OsGlyph id={img.id} family={img.family} size={26} />
       </span>
       <span className="image-option-copy">
         <strong>{img.name}</strong>

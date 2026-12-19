@@ -15,7 +15,7 @@ function eventTone(type: string): string {
 
 export default function Timeline({ items, compact }: { items: CloudEvent[]; compact?: boolean }) {
   if (!items.length)
-    return <ListEmpty title="No activity yet">Lifecycle events appear here as soon as a machine is created, started or stopped.</ListEmpty>;
+    return <ListEmpty art="activity" title="No activity yet">Lifecycle events appear here as soon as a machine is created, started or stopped.</ListEmpty>;
   return (
     <ol className={`timeline${compact ? ' compact' : ''}`}>
       {items.map((e) => (

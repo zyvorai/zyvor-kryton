@@ -6,6 +6,8 @@ import { useApp } from '../state';
 import { jobConsoleEmbed, jobConsoleOpen } from '../lib/console';
 import { Card, ListEmpty, PageHero, Segmented, StatePill } from '../components/kit';
 import JobConsole from '../components/JobConsole';
+import { InstallStepper } from '../components/art';
+import { isInstallJob, stepHint } from '../lib/viz';
 import Icon from '../components/Icon';
 import { useTicketedConsole } from '../lib/useTicketedConsole';
 import type { Job } from '../types';
@@ -69,12 +71,13 @@ export default function Jobs() {
         </div>
       )}
       {app.jobs.length > 0 && !ordered.length && (
-        <ListEmpty title={view === 'running' ? 'Nothing is running' : 'No failed jobs'}>
+        <ListEmpty art="jobs" title={view === 'running' ? 'Nothing is running' : 'No failed jobs'}>
           {view === 'running' ? 'Every job has finished. Switch to All to review their logs.' : 'Every job in the list succeeded.'}
         </ListEmpty>
       )}
       {app.jobsLoaded && !app.jobs.length && !app.jobsError && (
         <ListEmpty
+          art="jobs"
           title="No jobs yet"
           action={
             app.canOperate && (
@@ -96,6 +99,15 @@ export default function Jobs() {
             lede={job.message}
             actions={<StatePill state={job.state === 'running' ? 'provisioning' : job.state} />}
           >
+            {isInstallJob(job) && (
+              <InstallStepper
+                steps={(job.steps || []).map((s) => ({
+                  label: s.label,
+                  state: s.state === 'done' || s.state === 'active' || s.state === 'failed' ? s.state : 'pending',
+                  hint: stepHint(s.label),
+                }))}
+              />
+            )}
             <JobConsole job={job} project={app.project} />
             {job.state === 'running' && <JobViewer job={job} project={app.project} />}
           </Card>
