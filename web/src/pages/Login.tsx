@@ -131,8 +131,10 @@ export default function Login({
         Skip to sign in
       </a>
       <header className="login-head">
-        <img src="/zyvor-mark.svg" alt="" className="login-logo" />
-        <p className="eyebrow">Kryton · Zyvor</p>
+        <img src="/mark.svg" alt="" className="login-logo" />
+        <p className="login-brand">
+          Kryton <span>by Zyvor</span>
+        </p>
         <p className={`login-pill login-pill--${state}`} role="status">
           <span className="login-pill-dot" aria-hidden="true" />
           {pill}

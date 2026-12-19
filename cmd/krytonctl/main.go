@@ -369,7 +369,19 @@ func env(k, d string) string {
 	return d
 }
 func fatal(err error) { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+
+// banner is the one-line brand header for --help. It is coloured only on a terminal and
+// never when NO_COLOR is set, so pipes and logs stay plain text.
+func banner(f *os.File) string {
+	const mark, name = "\u2b22", "Kryton"
+	if fi, err := f.Stat(); err != nil || fi.Mode()&os.ModeCharDevice == 0 || os.Getenv("NO_COLOR") != "" || os.Getenv("TERM") == "dumb" {
+		return mark + " " + name + " by Zyvor\n"
+	}
+	return "\x1b[38;2;255;106;31m" + mark + "\x1b[0m \x1b[1m" + name + "\x1b[0m \x1b[2mby Zyvor\x1b[0m\n"
+}
+
 func usage() {
+	fmt.Print(banner(os.Stdout))
 	fmt.Println(`krytonctl commands:
   mcp serve [--allow-write --allow-destructive --read-only ...]   MCP server for AI agents (see docs/MCP.md)
   list [--selector 'env=ci,tier!=db'] [--state running,stopped] [--name SUBSTR]

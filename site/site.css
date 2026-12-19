@@ -7,16 +7,16 @@
 :root{
   color-scheme:light;
   --bg:#fff;--bg2:#f5f5f7;--bg3:#ebebef;--text:#1d1d1f;--dim:#5c5c63;--line:rgba(60,60,67,.18);--line2:rgba(60,60,67,.32);--glass:rgba(255,255,255,.82);
-  --accent:#0071e3;--accent-h:#0062c4;--on-accent:#ffffff;--link:#0062c4;--accent2:#9b4de0;
-  --glow:rgba(0,113,227,.13);--glow2:rgba(155,77,224,.12);
+  --accent:#d9480f;--accent-h:#c2410c;--on-accent:#ffffff;--link:#b83c0a;--accent2:#f08c00;
+  --glow:rgba(255,106,31,.14);--glow2:rgba(255,176,32,.12);
   --ok:#17692c;--ok-bg:#e6f6ea;--warn:#8a4b00;--warn-bg:#fff1dc;
   --code-bg:#0e0f13;--code:#f2f2f5;--code-dim:#9a9aa6;--shadow:0 24px 60px -16px rgba(30,40,80,.28);
   --focus:0 0 0 3px var(--bg),0 0 0 6px var(--link);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#0a84ff;--accent-h:#3395ff;--on-accent:#001a38;--link:#64b0ff;--accent2:#bf5af2;--glow:rgba(10,132,255,.2);--glow2:rgba(191,90,242,.16);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#0a84ff;--accent-h:#3395ff;--on-accent:#001a38;--link:#64b0ff;--accent2:#bf5af2;--glow:rgba(10,132,255,.2);--glow2:rgba(191,90,242,.16);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#ff7a2e;--accent-h:#ff9552;--on-accent:#260c00;--link:#ff9a63;--accent2:#ffb020;--glow:rgba(255,122,46,.2);--glow2:rgba(255,176,32,.14);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--bg2:#14161c;--bg3:#1e2128;--text:#f5f5f7;--dim:#a6a6b0;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.26);--glass:rgba(11,12,16,.82);--accent:#ff7a2e;--accent-h:#ff9552;--on-accent:#260c00;--link:#ff9a63;--accent2:#ffb020;--glow:rgba(255,122,46,.2);--glow2:rgba(255,176,32,.14);--ok:#4ade80;--ok-bg:rgba(74,222,128,.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);--code-bg:#06070a;--code-dim:#8f8f9c;--shadow:0 30px 80px -14px rgba(0,0,0,.7);}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:116px}
 body{margin:0;position:relative;background:var(--bg);color:var(--text);font:16px/1.55 var(--font);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -35,7 +35,7 @@ body::after{content:"";position:absolute;inset:0 0 auto 0;height:620px;z-index:-
 
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:8px max(20px,calc((100% - 1120px)/2));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:700;letter-spacing:.12em;border-radius:10px}
-.logo{width:30px;height:30px;border-radius:8px;flex:none}
+.logo{width:30px;height:30px;border-radius:0;flex:none}
 #sections{display:flex;gap:2px;margin-left:6px;overflow-x:auto;scrollbar-width:none;flex:1}
 #sections::-webkit-scrollbar{display:none}
 #sections a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--dim);text-decoration:none;border-radius:99px;white-space:nowrap;font-size:15px}

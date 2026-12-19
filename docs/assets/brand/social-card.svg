@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Kryton: one stable machine API. Real Windows and Linux behind it.">
+  <title>Kryton</title>
+  <defs>
+    <linearGradient id="kg" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7a2e"/>
+      <stop offset="1" stop-color="#d9480f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="1020" cy="120" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff6a1f" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ff6a1f" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hex" width="56" height="97" patternUnits="userSpaceOnUse" patternTransform="translate(10 6)">
+      <path d="M28 0 56 16v32L28 64 0 48V16zM0 64l28 16 28-16" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0b0b0d"/>
+  <rect width="1200" height="630" fill="url(#hex)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <g transform="translate(84 84) scale(1.5)">
+    <path d="M32 5 56 18.5v27L32 59 8 45.5v-27z" fill="url(#kg)" stroke="url(#kg)" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="18" y="18" width="8.5" height="28" rx="2.6" fill="#fff"/>
+    <path d="M46 18 33 32l13 14" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="none" stroke="#f5f5f7" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(206 84) scale(1.6)">
+    <path d="M5 4v30M19 14 6 26M10 22l10 12"/><path d="M28 14v20M28 23c0-6 4-9 10-9"/><path d="M43 14l8 18M59 14 49 37l-5 3"/><path d="M67 7v21q0 6 6 6h3M62 14h14"/><circle cx="89" cy="24" r="10"/><path d="M104 14v20M104 24c0-6 4-10 9-10s7 3 7 10v10"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" fill="#f5f5f7">
+    <text x="84" y="350" font-size="68" font-weight="700" letter-spacing="-1.5">One stable machine API.</text>
+    <text x="84" y="428" font-size="68" font-weight="700" letter-spacing="-1.5" fill="#ff8a4c">Real Windows and Linux behind it.</text>
+    <text x="84" y="500" font-size="28" fill="#a1a1a6">REST, CloudEvents and OpenAPI over demo, dockur, libvirt and KubeVirt.</text>
+    <text x="84" y="566" font-size="22" fill="#86868b" letter-spacing="3">KRYTON  ·  BY ZYVOR</text>
+  </g>
+</svg>

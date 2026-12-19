@@ -4,6 +4,9 @@
 import { describe, expect, it } from 'vitest';
 import { ariaSort, nextSort, sortMachines } from './sort';
 import { shortcutFor } from './shortcuts';
+import { suggestName } from './images';
+import { matchCommands } from '../components/CommandPalette';
+import type { Image } from '../types';
 import type { Machine } from '../types';
 
 const m = (name: string, over: Partial<Machine> = {}): Machine =>
@@ -46,5 +49,29 @@ describe('keyboard shortcuts', () => {
     expect(shortcutFor({ key: 'n', targetTag: 'INPUT' }, false)).toBeNull();
     expect(shortcutFor({ key: 'n', editable: true }, false)).toBeNull();
     expect(shortcutFor({ key: 'n', metaKey: true }, false)).toBeNull();
+  });
+});
+
+describe('default machine name', () => {
+  const img = (id: string, os: string) => ({ id, os }) as unknown as Image;
+  it('follows the chosen template', () => {
+    expect(suggestName(img('ubuntu-24.04', 'linux'))).toBe('linux-01');
+    expect(suggestName(img('windows-tiny11', 'windows'))).toBe('tiny11-01');
+    expect(suggestName(img('windows-tiny11-core', 'windows'))).toBe('tiny11-core-01');
+    expect(suggestName(img('windows-11-pro', 'windows'))).toBe('win11-01');
+    expect(suggestName(img('windows-server-2022', 'windows'))).toBe('winsrv-01');
+    expect(suggestName(undefined)).toBe('linux-01');
+  });
+  it('skips names already taken', () => {
+    expect(suggestName(img('windows-tiny11', 'windows'), ['tiny11-01', 'tiny11-02'])).toBe('tiny11-03');
+  });
+});
+
+describe('command palette matching', () => {
+  const cmds = [{ label: 'New machine' }, { label: 'Go to Machines' }, { label: 'Go to Jobs' }];
+  it('requires every word, ignoring case', () => {
+    expect(matchCommands(cmds, 'go MACH').map((c) => c.label)).toEqual(['Go to Machines']);
+    expect(matchCommands(cmds, '')).toHaveLength(3);
+    expect(matchCommands(cmds, 'zzz')).toHaveLength(0);
   });
 });

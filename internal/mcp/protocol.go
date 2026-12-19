@@ -236,7 +236,10 @@ func (s *Server) dispatch(ctx context.Context, req request) (any, *rpcError) {
 				"resources": map[string]any{"subscribe": false, "listChanged": false},
 				"prompts":   map[string]any{"listChanged": false},
 			},
-			"serverInfo": map[string]any{"name": s.Name, "version": s.Version},
+			"serverInfo": map[string]any{
+				"name": s.Name, "title": "Kryton", "version": s.Version,
+				"icons": []map[string]any{{"src": "https://zyvorai.github.io/zyvor-kryton/favicon.svg", "mimeType": "image/svg+xml", "sizes": []string{"any"}}},
+			},
 		}
 		if s.Instructions != "" {
 			res["instructions"] = s.Instructions

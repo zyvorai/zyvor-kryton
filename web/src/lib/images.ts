@@ -61,3 +61,28 @@ export function defaultImageId(images: Image[], provider: string | undefined, pr
   if (previous && items.some((i) => i.id === previous)) return previous;
   return items.find((i) => i.ready)?.id || items[0]?.id || '';
 }
+
+/**
+ * Default machine name for a template: `linux-01` for any Linux image, a short family name for
+ * Windows (`tiny11-01`, `win11-01`, `winsrv-01`). The counter skips names already taken.
+ */
+export function suggestName(img: Image | undefined, taken: Iterable<string> = []): string {
+  let base = 'win';
+  if (!img) base = 'linux';
+  else if (isLinux(img)) base = 'linux';
+  else {
+    const rest = img.id.replace(/^windows-/, '');
+    if (/^(tiny|core)/.test(rest)) base = rest;
+    else if (rest.startsWith('server')) base = 'winsrv';
+    else {
+      const major = /^(\d+)/.exec(rest)?.[1];
+      base = major ? `win${major}` : 'win';
+    }
+  }
+  const used = new Set(taken);
+  for (let n = 1; n < 100; n++) {
+    const name = `${base}-${String(n).padStart(2, '0')}`;
+    if (!used.has(name)) return name;
+  }
+  return `${base}-01`;
+}

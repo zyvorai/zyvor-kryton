@@ -9,7 +9,7 @@ see [`build-social-card.sh`](build-social-card.sh).
 | `kryton-hero-dark.html` → `kryton-hero-dark.jpg` | 2400×1260 | README hero and GitHub social preview (`build-hero-dark.sh`) |
 | `kryton-share-card.html` → `kryton-share-card.png` | 1200×630 | Open Graph share card |
 | `kryton-social-card.html` → `kryton-social-card.jpg` | 1600×900 | Wide social card (X/Twitter, LinkedIn) |
-| `zyvor-mark.svg` | — | Zyvor "Z" mark used in both cards' top-left lockup |
+| `../assets/brand/mark.svg` | — | Kryton mark used in the cards' top-left lockup (see the brand kit) |
 
 Regenerate after any edit:
 
@@ -33,16 +33,12 @@ instead of introducing a separate brand:
 - **Background / surfaces:** white `#ffffff`, hairline `#d2d2d7`.
 - **Text:** ink `#1d1d1f` (headings/body), secondary `#6e6e73` (subheads,
   footers).
-- **Brand blue (dominant color):** gradient `#0071e3` → `#2997ff` — used for
+- **Brand orange (dominant color):** gradient `#d9480f` → `#ff7a2e` (Kryton accent) — used for
   the accent bar, the Zyvor mark, the emphasized headline phrase, chips, and
   step/lane accents.
-- **Orange accent `#ff6a2a`:** used exactly once per image, as a small dot
-  next to the footer's version line — never as a background or primary
-  color.
-- **Zyvor "Z" mark:** `zyvor-mark.svg`, blue gradient (`#0071e3` →
-  `#2997ff`), matching the brand blue above. This is a dedicated copy for
-  the social cards; it does not affect the sitewide logo/favicon in
-  `docs/assets/readme/zyvor-logo.svg`, which still uses the legacy mark.
+- **Small accent `#ff6a2a`:** the footer dot, never a background.
+- **Kryton mark:** `../assets/brand/mark.svg` (the hexagonal K from the brand kit, see
+  `docs/assets/brand/`). It replaces the old shared Zyvor "Z" in the top-left lockup.
 - **Type:** Helvetica Neue (sans) for copy, SF Mono/Menlo (mono) for
   labels/footers — unchanged.
 
