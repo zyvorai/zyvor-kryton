@@ -52,7 +52,81 @@ export function authHeaders(extra: Record<string, string> = {}): Record<string, 
   const h: Record<string, string> = { Accept: 'application/json', ...extra };
   const t = token();
   if (t) h.Authorization = 'Bearer ' + t;
+  else if (csrfToken) h[CSRF_HEADER] = csrfToken;
   return h;
+}
+
+// —— Single sign-on (OIDC). The browser holds an HttpOnly session cookie; the only thing script sees
+// is the CSRF token, which must accompany writes. An API key in this tab always wins over the cookie. ——
+const CSRF_HEADER = 'X-Kryton-CSRF';
+const SSO_RETURN_KEY = 'kryton.ssoReturn';
+let csrfToken = '';
+let ssoOn = false;
+
+export type SsoSession = {
+  enabled: boolean;
+  providerName?: string;
+  loginUrl?: string;
+  authenticated: boolean;
+  name?: string;
+  /** Hide the API key field on the sign-in screen (the server still accepts keys). */
+  ssoOnly?: boolean;
+  /** Plain-text notice for the sign-in screen. */
+  notice?: string;
+};
+
+/** Whether SSO is configured and whether this browser already has a session. Never throws. */
+export async function ssoSession(): Promise<SsoSession> {
+  try {
+    const res = await fetch('/api/v1/auth/sso/session', { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) return { enabled: false, authenticated: false };
+    const b = (await res.json()) as SsoSession & { csrfToken?: string };
+    ssoOn = !!b.enabled;
+    csrfToken = b.authenticated && b.csrfToken ? b.csrfToken : '';
+    return { enabled: !!b.enabled, providerName: b.providerName, loginUrl: b.loginUrl, authenticated: !!b.authenticated, name: b.name, ssoOnly: !!b.ssoOnly, notice: b.notice || undefined };
+  } catch {
+    return { enabled: false, authenticated: false };
+  }
+}
+
+/** Leave for the identity provider. The page in the URL hash survives the round trip via session storage. */
+export function startSso(loginUrl = '/api/v1/auth/sso/login') {
+  try {
+    storage()?.setItem(SSO_RETURN_KEY, window.location.hash);
+  } catch {
+    /* storage unavailable: sign-in still works, the page is just not restored */
+  }
+  window.location.assign(loginUrl + '?return=' + encodeURIComponent('/'));
+}
+
+/** Put back the page that was open before the redirect to the identity provider. */
+export function restoreSsoReturn() {
+  const s = storage();
+  const h = s?.getItem(SSO_RETURN_KEY);
+  if (h === null || h === undefined) return;
+  s?.removeItem(SSO_RETURN_KEY);
+  if (h && !window.location.hash) window.location.hash = h;
+}
+
+/**
+ * End the cookie session (a no-op when there is none). Resolves to the identity provider's logout URL when
+ * krytond asks the browser to end the provider session too (KRYTON_OIDC_IDP_LOGOUT); the caller navigates there.
+ */
+export async function ssoSignOut(): Promise<string | undefined> {
+  csrfToken = '';
+  if (!ssoOn) await ssoSession(); // learn whether SSO exists at all (a key user may also hold a cookie)
+  csrfToken = '';
+  if (!ssoOn) return undefined;
+  try {
+    const res = await fetch('/api/v1/auth/sso/logout', { method: 'POST', credentials: 'same-origin' });
+    if (res.status === 200 && (res.headers.get('content-type') || '').includes('application/json')) {
+      const url = ((await res.json()) as { redirectUrl?: string }).redirectUrl;
+      if (url && /^https?:\/\//i.test(url)) return url;
+    }
+  } catch {
+    /* the cookie expires on its own */
+  }
+  return undefined;
 }
 
 /** Lab hosts can hand out a token without a prompt (KRYTON_LAB_AUTO_AUTH). */
@@ -112,6 +186,7 @@ export async function api<T = unknown>(path: string, opts: RequestInit = {}): Pr
     if (opts.body) headers.set('Content-Type', 'application/json');
     const t = token();
     if (t) headers.set('Authorization', 'Bearer ' + t);
+    else if (csrfToken) headers.set(CSRF_HEADER, csrfToken);
     return fetch(path, { ...opts, headers });
   };
   let res: Response;
@@ -144,6 +219,7 @@ export async function apiFetch(path: string, opts: RequestInit = {}): Promise<Re
   const headers = new Headers(opts.headers || {});
   const t = token();
   if (t) headers.set('Authorization', 'Bearer ' + t);
+  else if (csrfToken) headers.set(CSRF_HEADER, csrfToken);
   const res = await fetch(path, { ...opts, headers });
   if (res.status === 401) {
     onUnauthorized();

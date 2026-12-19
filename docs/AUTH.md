@@ -12,6 +12,8 @@ Kryton uses **bearer API keys** for lab and production (`KRYTON_AUTH_MODE=apikey
 | `apikey` | Shared lab + production | `Authorization: Bearer <token>` |
 | `proxy` | Behind SSO / reverse proxy | Trusted `X-Kryton-*` headers |
 
+Browser single sign-on through an OIDC identity provider (for example the one Veyron uses) is available **in addition to** API keys when `KRYTON_AUTH_MODE=apikey`: see [SSO.md](SSO.md). It adds a **Sign in with SSO** button to the console; keys and `krytonctl` are unchanged.
+
 ---
 
 ## Lab: create the key (recommended)
@@ -61,7 +63,7 @@ That enables **apikey** auth and usually **`KRYTON_LAB_AUTO_AUTH=true`**, so the
 ### Browser (Apple Store chapter login)
 
 1. Open `http://<host>:<port>/` (demo unit often `:8080` or `:18080`; dockur lab often `:7088`).
-2. If auto-auth is **off**, the login chapters appear → **Sign in** → paste the bearer token → **Sign in to Kryton**.
+2. If auto-auth is **off**, the sign-in screen appears: paste the bearer token → **Sign in with API key**. If an administrator configured [SSO](SSO.md), **Sign in with SSO** is shown above the key field. **Where do I get a key?** links back to this page.
 3. If auto-auth is **on**, the UI loads the token from `GET /api/v1/lab/bootstrap` (lab-only; requires `KRYTON_ALLOW_INSECURE=true`).
 4. Settings → **Set session token** reopens the login gate to replace the token for this tab.
 5. **Sign out** (top bar, or Settings → API access) clears this tab’s token and returns to the login chapters. With lab auto-auth, Sign out also skips auto-connect until you paste a key again (or clear `sessionStorage`).
@@ -154,6 +156,26 @@ helm upgrade --install kryton ./deploy/helm/kryton \
 Use `export KRYTON_TOKEN=<saved raw token>` for `krytonctl` / CI. Chart details: [deploy/helm/kryton/README.md](https://github.com/zyvorai/kryton/blob/main/deploy/helm/kryton/README.md) · [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
+
+## Sign-in protection and audit
+
+**Audit.** Sign-in is recorded in the [audit log](OBSERVABILITY.md#audit-log) next to mutating calls. Global admins read it with `GET /api/v1/audit` (filter `action=auth.login` and so on). Every record has the actor, result and source address, and never a key or token.
+
+| Action | When |
+|---|---|
+| `auth.login` | A browser signed in with SSO (actor `sso:<user>`) |
+| `auth.login.failed` | The SSO flow ended without a session; the detail holds the reason (`denied`, `state`, `exchange`, `token`, `no_access`, `unavailable`) |
+| `auth.logout` | A user ended an SSO session |
+| `auth.key.rejected` | A read presented a bearer key that matches nothing (failed writes are audited as the write itself) |
+| `auth.key.lockout` | An address reached the failure limit below |
+
+Successful API key calls are not logged one by one; mutating ones are audited under the key's name as before.
+
+**Failed-key guard.** After `KRYTON_AUTH_MAX_FAILURES` (default `10`) different wrong keys from one address within `KRYTON_AUTH_FAILURE_WINDOW` (`5m`), that address gets `429 TOO_MANY_FAILED_ATTEMPTS` with `Retry-After` for `KRYTON_AUTH_LOCKOUT` (`5m`) on every request that carries a bearer key, even a valid one. The same wrong key sent again counts once, so a console holding a revoked key does not lock its user out. Requests without a bearer key (browser sessions) and other addresses are not affected. Set `KRYTON_AUTH_MAX_FAILURES=0` to turn the guard off. State is in memory, per replica, and restarts clear it.
+
+The address is the TCP peer. Behind a reverse proxy or ingress that is the proxy itself, so one attacker would lock everyone out. If every request comes through a proxy you control, set `KRYTON_AUTH_CLIENT_IP_HEADER` to the header it fills in (for example `X-Forwarded-For`; the right-most entry is used). Never set it when clients can reach Kryton directly: they could choose their own address.
+
+`KRYTON_LOGIN_NOTICE` (up to 1000 characters, plain text) is shown on the sign-in screen, for example an acceptable-use notice. The console shows who you are, your role, how you signed in and when an SSO session ends under the person icon in the top bar; `GET /api/v1/me` returns the same as `method` and `expiresAt`.
 
 ## Roles and projects
 

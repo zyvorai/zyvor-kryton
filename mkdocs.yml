@@ -47,6 +47,8 @@ nav:
   - Guides:
       - User guide: USER-GUIDE.md
       - Authentication: AUTH.md
+      - Single sign-on (OIDC): SSO.md
+      - Sign-in gaps and next steps: ux-auth-gaps.md
       - User readiness: USER.md
       - AI agents (MCP): MCP.md
       - Agent guide: AGENTS.md

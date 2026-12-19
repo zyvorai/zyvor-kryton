@@ -66,6 +66,7 @@ func allAPIEndpoints() []apiEndpoint {
 	return []apiEndpoint{
 		{Method: "GET", Path: "/api/v1", Group: "meta", Description: "API discovery"},
 		{Method: "GET", Path: "/api/v1/me", Group: "meta", Description: "Current identity"},
+		{Method: "GET", Path: "/api/v1/auth/sso/session", Group: "auth", Description: "Single sign-on status and browser session"},
 		{Method: "GET", Path: "/api/v1/projects", Group: "meta", Description: "Accessible projects"},
 		{Method: "GET", Path: "/api/v1/capabilities", Group: "meta", Description: "Provider capabilities"},
 		{Method: "GET", Path: "/api/v1/doctor", Group: "meta", Description: "Environment diagnostics"},

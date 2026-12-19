@@ -133,10 +133,70 @@ spec:
             {{- if eq .Values.auth.mode "apikey" }}
             - name: KRYTON_API_KEYS_FILE
               value: /etc/kryton/auth/keys.json
+            - name: KRYTON_AUTH_MAX_FAILURES
+              value: {{ .Values.auth.maxFailures | int | quote }}
+            - name: KRYTON_AUTH_FAILURE_WINDOW
+              value: {{ .Values.auth.failureWindow | quote }}
+            - name: KRYTON_AUTH_LOCKOUT
+              value: {{ .Values.auth.lockout | quote }}
+            {{- if .Values.auth.clientIPHeader }}
+            - name: KRYTON_AUTH_CLIENT_IP_HEADER
+              value: {{ .Values.auth.clientIPHeader | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.auth.loginNotice }}
+            - name: KRYTON_LOGIN_NOTICE
+              value: {{ .Values.auth.loginNotice | quote }}
             {{- end }}
             {{- if eq .Values.auth.mode "proxy" }}
             - name: KRYTON_PROXY_SECRET_FILE
               value: /etc/kryton/auth/proxy-secret
+            {{- end }}
+            {{- if .Values.oidc.enabled }}
+            {{- if ne .Values.auth.mode "apikey" }}
+            {{- fail "oidc.enabled requires auth.mode=apikey (SSO sits next to API keys)" }}
+            {{- end }}
+            - name: KRYTON_OIDC_ISSUER
+              value: {{ required "oidc.issuer is required when oidc.enabled" .Values.oidc.issuer | quote }}
+            - name: KRYTON_OIDC_CLIENT_ID
+              value: {{ required "oidc.clientId is required when oidc.enabled" .Values.oidc.clientId | quote }}
+            - name: KRYTON_OIDC_REDIRECT_URL
+              value: {{ required "oidc.redirectURL is required when oidc.enabled" .Values.oidc.redirectURL | quote }}
+            - name: KRYTON_OIDC_SCOPES
+              value: {{ .Values.oidc.scopes | quote }}
+            - name: KRYTON_OIDC_PROVIDER_NAME
+              value: {{ .Values.oidc.providerName | quote }}
+            - name: KRYTON_OIDC_GROUPS_CLAIM
+              value: {{ .Values.oidc.groupsClaim | quote }}
+            - name: KRYTON_OIDC_ROLE_MAP
+              value: {{ .Values.oidc.roleMap | toJson | quote }}
+            - name: KRYTON_OIDC_DEFAULT_ROLE
+              value: {{ .Values.oidc.defaultRole | quote }}
+            {{- if .Values.oidc.defaultProjects }}
+            - name: KRYTON_OIDC_DEFAULT_PROJECTS
+              value: {{ join "," .Values.oidc.defaultProjects | quote }}
+            {{- end }}
+            - name: KRYTON_OIDC_SESSION_TTL
+              value: {{ .Values.oidc.sessionTTL | quote }}
+            {{- if .Values.oidc.ssoOnly }}
+            - name: KRYTON_OIDC_SSO_ONLY
+              value: "true"
+            {{- end }}
+            {{- if .Values.oidc.idpLogout }}
+            - name: KRYTON_OIDC_IDP_LOGOUT
+              value: "true"
+            {{- end }}
+            - name: KRYTON_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "oidc.existingSecret is required when oidc.enabled" .Values.oidc.existingSecret }}
+                  key: {{ .Values.oidc.clientSecretKey }}
+                  optional: true
+            - name: KRYTON_OIDC_SESSION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.oidc.existingSecret }}
+                  key: {{ .Values.oidc.sessionKeyKey }}
             {{- end }}
           volumeMounts:
             - name: catalog

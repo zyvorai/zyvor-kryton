@@ -40,6 +40,7 @@ import (
 	"github.com/zyvorai/kryton/internal/kubevirt"
 	"github.com/zyvorai/kryton/internal/libvirt"
 	"github.com/zyvorai/kryton/internal/metrics"
+	"github.com/zyvorai/kryton/internal/oidc"
 	"github.com/zyvorai/kryton/internal/protect"
 	"github.com/zyvorai/kryton/internal/provider"
 	"github.com/zyvorai/kryton/internal/quota"
@@ -69,6 +70,31 @@ func main() {
 	if err != nil {
 		log.Error("authentication configuration failed", "error", err)
 		os.Exit(2)
+	}
+
+	authn.SetGuard(auth.NewGuard(auth.GuardConfig{MaxFailures: cfg.AuthMaxFailures, Window: cfg.AuthFailureWindow, Lockout: cfg.AuthLockout}), cfg.AuthClientIPHeader)
+	var sso *oidc.Handler
+	if cfg.OIDC.Enabled() {
+		cfg.OIDC.Log = log
+		cfg.OIDC.LoginNotice = cfg.LoginNotice
+		cfg.OIDC.ClientIPHeader = cfg.AuthClientIPHeader
+		sso, err = oidc.New(cfg.OIDC)
+		if err != nil {
+			log.Error("OIDC configuration failed", "error", err)
+			os.Exit(2)
+		}
+		authn.SetSessionResolver(sso)
+		if cfg.OIDCKeyGenerated {
+			log.Warn("KRYTON_OIDC_SESSION_KEY is not set: using a random key, so SSO sessions end when krytond restarts and cannot be shared between replicas")
+		}
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			if err := sso.Warm(ctx); err != nil {
+				log.Warn("OIDC discovery failed (retried at first sign-in)", "error", err)
+			}
+		}()
+		log.Info("OIDC single sign-on enabled", "issuer", cfg.OIDC.Issuer)
 	}
 
 	var p provider.Provider
@@ -251,7 +277,7 @@ func main() {
 		},
 	}
 	h := api.New(api.Config{
-		Provider: p, Catalog: cat, Events: bus, Auth: authn, Metrics: m, Web: web,
+		Provider: p, Catalog: cat, Events: bus, Auth: authn, SSO: sso, LoginNotice: cfg.LoginNotice, Metrics: m, Web: web,
 		Projects: cfg.Projects, DefaultProject: effectiveDefault, AuthMode: cfg.AuthMode,
 		DockurDataDir: cfg.Dockur.DataDir, DockurRuntime: cfg.Dockur.Runtime,
 		ImageNamespace: effectiveImageNS, NamespacePrefix: cfg.NamespacePrefix, StorageClass: effectiveSC,

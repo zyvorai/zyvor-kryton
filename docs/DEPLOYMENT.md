@@ -119,7 +119,9 @@ HASH=$(krytonctl hash-token "$TOKEN")
 kubectl -n kryton create secret generic kryton-auth --from-file=keys.json
 ```
 
-For browser SSO, place Kryton behind an authenticated reverse proxy and use `KRYTON_AUTH_MODE=proxy`. The proxy must strip inbound `X-Kryton-*` headers, set trusted identity headers itself, and send the shared `X-Kryton-Proxy-Secret` value loaded by Kryton from `KRYTON_PROXY_SECRET_FILE`. Do not expose the Kryton service directly when proxy auth is enabled.
+For browser sign-in through an OIDC identity provider (such as the one Veyron uses), keep `KRYTON_AUTH_MODE=apikey` and enable `oidc.*` in the Helm values: see **[SSO.md](SSO.md)**. API keys keep working next to it.
+
+For browser SSO through your own gateway instead, place Kryton behind an authenticated reverse proxy and use `KRYTON_AUTH_MODE=proxy`. The proxy must strip inbound `X-Kryton-*` headers, set trusted identity headers itself, and send the shared `X-Kryton-Proxy-Secret` value loaded by Kryton from `KRYTON_PROXY_SECRET_FILE`. Do not expose the Kryton service directly when proxy auth is enabled.
 
 ---
 

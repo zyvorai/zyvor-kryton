@@ -18,7 +18,9 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // Role is a Kryton access level; Can and rank treat these as a strict
@@ -43,6 +45,10 @@ type Principal struct {
 	// Role/Projects; the highest matching role wins. It lets one key be
 	// viewer on "prod" and operator on "lab".
 	Grants map[string]Role `json:"grants,omitempty"`
+	// Method is how the caller signed in: "apikey", "sso", "proxy" or
+	// "disabled". ExpiresAt (RFC 3339) is set for browser sessions only.
+	Method    string `json:"method,omitempty"`
+	ExpiresAt string `json:"expiresAt,omitempty"`
 }
 
 // Config selects and configures an auth Mode ("disabled", "apikey", or "proxy") for New.
@@ -80,7 +86,61 @@ type Authenticator struct {
 	keys            []keyRecord
 	proxySecretHash [32]byte
 	hasProxySecret  bool
+	sessions        SessionResolver
+	guard           *Guard
+	clientIPHeader  string
+	observer        func(Event)
+	onThrottle      func(w http.ResponseWriter, r *http.Request, retryAfter time.Duration)
 }
+
+// Event kinds reported to the observer set by SetObserver.
+const (
+	// EventKeyRejected: a bearer key matched no configured key.
+	EventKeyRejected = "key_rejected"
+	// EventKeyLockout: the client address reached the failure limit and is now locked out.
+	EventKeyLockout = "key_lockout"
+)
+
+// Event is a sign-in related occurrence worth auditing. It never carries the key.
+type Event struct {
+	Kind   string
+	Remote string
+	// Method is the HTTP method of the request that triggered the event.
+	Method string
+	Detail string
+}
+
+// SetGuard turns on failed-key throttling. clientIPHeader is optional; see
+// ClientIP. Call it before the Authenticator serves requests.
+func (a *Authenticator) SetGuard(g *Guard, clientIPHeader string) {
+	a.guard, a.clientIPHeader = g, clientIPHeader
+}
+
+// SetObserver receives key_rejected and key_lockout events (for the audit
+// log). Call it before the Authenticator serves requests.
+func (a *Authenticator) SetObserver(f func(Event)) { a.observer = f }
+
+// SetThrottleWriter customises the 429 sent to a locked-out client.
+func (a *Authenticator) SetThrottleWriter(f func(w http.ResponseWriter, r *http.Request, retryAfter time.Duration)) {
+	a.onThrottle = f
+}
+
+type throttledError struct{ retry time.Duration }
+
+func (e *throttledError) Error() string { return "too many failed sign-in attempts" }
+
+// SessionResolver authenticates a browser request by means other than a
+// bearer token (the OIDC session cookie). ok is false when the request
+// carries no valid session; a non-nil err rejects it outright.
+type SessionResolver interface {
+	Resolve(r *http.Request) (p Principal, ok bool, err error)
+}
+
+// SetSessionResolver lets apikey mode also accept browser sessions. It must
+// be called before the Authenticator serves requests. A request that carries
+// an Authorization header is always judged on that header alone, so API keys
+// behave exactly as without a resolver.
+func (a *Authenticator) SetSessionResolver(s SessionResolver) { a.sessions = s }
 
 type contextKey struct{}
 
@@ -168,6 +228,16 @@ func (a *Authenticator) MiddlewareWith(next http.Handler, deny func(http.Respons
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p, err := a.authenticate(r)
 		if err != nil {
+			var te *throttledError
+			if errors.As(err, &te) {
+				w.Header().Set("Retry-After", strconv.Itoa(int(te.retry.Seconds())+1))
+				if a.onThrottle != nil {
+					a.onThrottle(w, r, te.retry)
+				} else {
+					http.Error(w, "too many failed sign-in attempts", http.StatusTooManyRequests)
+				}
+				return
+			}
 			w.Header().Set("WWW-Authenticate", `Bearer realm="kryton"`)
 			if deny != nil {
 				deny(w, r)
@@ -187,7 +257,7 @@ func (a *Authenticator) Authenticate(r *http.Request) (Principal, error) { retur
 func (a *Authenticator) authenticate(r *http.Request) (Principal, error) {
 	switch a.mode {
 	case "disabled":
-		return Principal{Name: "local-demo", Role: Admin, Projects: []string{"*"}}, nil
+		return Principal{Name: "local-demo", Role: Admin, Projects: []string{"*"}, Method: "disabled"}, nil
 	case "proxy":
 		if !a.trustProxy || !a.hasProxySecret {
 			return Principal{}, errors.New("proxy is not trusted")
@@ -206,16 +276,37 @@ func (a *Authenticator) authenticate(r *http.Request) (Principal, error) {
 		if name == "" || (len(projects) > 0 && !validRole(role)) || len(projects)+len(grants) == 0 {
 			return Principal{}, errors.New("missing trusted proxy identity headers")
 		}
-		return Principal{Name: name, Role: role, Projects: projects, Grants: grants}, nil
+		return Principal{Name: name, Role: role, Projects: projects, Grants: grants, Method: "proxy"}, nil
 	case "apikey":
 		h := r.Header.Get("Authorization")
+		if h == "" && a.sessions != nil {
+			p, ok, err := a.sessions.Resolve(r)
+			if err != nil {
+				return Principal{}, err
+			}
+			if ok {
+				return p, nil
+			}
+		}
 		if !strings.HasPrefix(h, "Bearer ") {
 			return Principal{}, errors.New("missing bearer token")
 		}
-		tokenHash := sha256.Sum256([]byte(strings.TrimSpace(strings.TrimPrefix(h, "Bearer "))))
+		client := ClientIP(r, a.clientIPHeader)
+		if wait, blocked := a.guard.Blocked(client); blocked {
+			return Principal{}, &throttledError{retry: wait}
+		}
+		token := strings.TrimSpace(strings.TrimPrefix(h, "Bearer "))
+		tokenHash := sha256.Sum256([]byte(token))
 		for _, k := range a.keys {
 			if subtle.ConstantTimeCompare(tokenHash[:], k.hash[:]) == 1 {
-				return Principal{Name: k.Name, Role: k.Role, Projects: append([]string(nil), k.Projects...), Grants: copyGrants(k.Grants)}, nil
+				return Principal{Name: k.Name, Role: k.Role, Projects: append([]string(nil), k.Projects...), Grants: copyGrants(k.Grants), Method: "apikey"}, nil
+			}
+		}
+		locked := a.guard.Fail(client, token)
+		if a.observer != nil {
+			a.observer(Event{Kind: EventKeyRejected, Remote: client, Method: r.Method, Detail: "unknown API key"})
+			if locked {
+				a.observer(Event{Kind: EventKeyLockout, Remote: client, Method: r.Method, Detail: "locked out after repeated failed API keys"})
 			}
 		}
 		return Principal{}, errors.New("invalid bearer token")

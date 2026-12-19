@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api, AUTH_REQUIRED, clearToken, ensureAuth, errorMessage, openAccess, setToken, setUnauthorizedHandler, token, UNREACHABLE } from './api';
+import { api, AUTH_REQUIRED, clearToken, ensureAuth, errorMessage, openAccess, setToken, setUnauthorizedHandler, ssoSession, ssoSignOut, token, UNREACHABLE } from './api';
 
 class MemStorage {
   private m = new Map<string, string>();
@@ -99,5 +99,63 @@ describe('network failures', () => {
   it('turns a failed fetch into a readable error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
     await expect(api('/api/v1/machines')).rejects.toThrow(UNREACHABLE);
+  });
+});
+
+describe('single sign-on session', () => {
+  it('learns the CSRF token from the session endpoint and sends it on API calls, never an Authorization header', async () => {
+    const seen: Headers[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === '/api/v1/auth/sso/session') return json(200, { enabled: true, providerName: 'Veyron', authenticated: true, name: 'sso:alice', csrfToken: 'csrf-1' });
+        seen.push(new Headers(init?.headers));
+        return json(200, {});
+      }),
+    );
+    const s = await ssoSession();
+    expect(s).toMatchObject({ enabled: true, authenticated: true, providerName: 'Veyron' });
+    await api('/api/v1/machines/actions', { method: 'POST', body: '{}' });
+    expect(seen[0].get('X-Kryton-CSRF')).toBe('csrf-1');
+    expect(seen[0].get('Authorization')).toBeNull();
+  });
+
+  it('an API key in the tab wins over the cookie session', async () => {
+    const seen: Headers[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === '/api/v1/auth/sso/session') return json(200, { enabled: true, authenticated: true, csrfToken: 'csrf-2' });
+        seen.push(new Headers(init?.headers));
+        return json(200, {});
+      }),
+    );
+    await ssoSession();
+    setToken('kryton_key');
+    await api('/api/v1/me');
+    expect(seen[0].get('Authorization')).toBe('Bearer kryton_key');
+    expect(seen[0].get('X-Kryton-CSRF')).toBeNull();
+  });
+
+  it('treats a missing or broken endpoint as SSO off', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>', { status: 200, headers: { 'Content-Type': 'text/html' } })));
+    expect(await ssoSession()).toEqual({ enabled: false, authenticated: false });
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    expect(await ssoSession()).toEqual({ enabled: false, authenticated: false });
+  });
+
+  it('sign-out posts to the logout route and forgets the CSRF token', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push((init?.method || 'GET') + ' ' + url);
+        if (url === '/api/v1/auth/sso/session') return json(200, { enabled: true, authenticated: true, csrfToken: 'c' });
+        return new Response(null, { status: 204 });
+      }),
+    );
+    await ssoSession();
+    await ssoSignOut();
+    expect(calls).toContain('POST /api/v1/auth/sso/logout');
   });
 });
