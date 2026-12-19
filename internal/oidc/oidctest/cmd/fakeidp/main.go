@@ -25,6 +25,8 @@ func main() {
 	redirect := flag.String("redirect-uri", "http://127.0.0.1:8080/api/v1/auth/sso/callback", "registered redirect URI")
 	groups := flag.String("groups", "kryton-admins", "comma-separated groups of the fake user")
 	user := flag.String("user", "alice", "preferred_username of the fake user")
+	inUserinfo := flag.Bool("groups-in-userinfo", false, "serve the groups claim from /userinfo instead of the ID token")
+	endSession := flag.Bool("end-session", false, "advertise an end_session_endpoint (RP-initiated logout)")
 	flag.Parse()
 
 	host, _, err := net.SplitHostPort(*addr)
@@ -40,6 +42,7 @@ func main() {
 		}
 	}
 	idp.With(map[string]any{"preferred_username": *user, "email": *user + "@example.test", "groups": g})
+	idp.Set(func(p *oidctest.Provider) { p.GroupsInUserinfo, p.EndSession = *inUserinfo, *endSession })
 	fmt.Printf("fake OIDC provider (NOT a real IdP) on %s, signing in %q with groups %v\n", idp.Issuer, *user, g)
 	c := make(chan os.Signal, 1)
 	signal.Notify(c, os.Interrupt)

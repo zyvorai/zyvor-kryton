@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { api, apiReport } from '../api';
 import { useApp } from '../state';
+import { fmtDateTime, methodLabel } from '../lib/format';
 import { Card, Chip, DefList, FindingRow, PageHero } from '../components/kit';
 import JobConsole from '../components/JobConsole';
 import type { AtlasTest, ConnectionTest, Settings, StorageInventory } from '../types';
@@ -30,6 +31,8 @@ export default function SettingsPage({ onSignOut }: { onSignOut: () => void }) {
             rows={[
               ['Role', app.me?.role || '—'],
               ['Projects', (app.me?.projects || app.projects).join(', ')],
+              ['Signed in with', methodLabel(app.me?.method)],
+              ...(app.me?.expiresAt ? [['Session ends', fmtDateTime(app.me.expiresAt)] as [string, string]] : []),
             ]}
           />
         </Card>

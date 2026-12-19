@@ -35,6 +35,17 @@ auth:
   existingSecret: kryton-auth
   trustProxy: false
   allowInsecure: false
+  # Failed API-key guard (apikey mode): this many DIFFERENT wrong keys from one client
+  # address within failureWindow lock that address out (429) for lockout. 0 turns it off.
+  maxFailures: 10
+  failureWindow: 5m
+  lockout: 5m
+  # Header a TRUSTED reverse proxy sets to the client address (for example X-Forwarded-For;
+  # the right-most entry is used). Leave empty unless every request comes through that proxy,
+  # otherwise everyone behind the ingress shares one address and one lockout.
+  clientIPHeader: ""
+  # Plain-text notice shown on the sign-in screen (legal or acceptable-use text).
+  loginNotice: ""
 
 # Browser single sign-on (OIDC) next to API keys, for example through the same
 # identity provider Veyron uses. Needs auth.mode=apikey; API keys keep working.
@@ -59,6 +70,10 @@ oidc:
   defaultRole: viewer
   defaultProjects: []
   sessionTTL: 8h
+  # Hide the API key field on the sign-in screen (keys still work for CI; "Use an API key instead" brings it back).
+  ssoOnly: false
+  # Also end the session at the IdP on sign-out (needs end_session_endpoint; register the console root as a post-logout redirect URI).
+  idpLogout: false
   existingSecret: ""         # Secret holding the two keys below
   clientSecretKey: clientSecret   # omit/empty value for a public client
   sessionKeyKey: sessionKey       # >= 32 bytes; keeps sessions valid across restarts

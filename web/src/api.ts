@@ -69,6 +69,10 @@ export type SsoSession = {
   loginUrl?: string;
   authenticated: boolean;
   name?: string;
+  /** Hide the API key field on the sign-in screen (the server still accepts keys). */
+  ssoOnly?: boolean;
+  /** Plain-text notice for the sign-in screen. */
+  notice?: string;
 };
 
 /** Whether SSO is configured and whether this browser already has a session. Never throws. */
@@ -79,7 +83,7 @@ export async function ssoSession(): Promise<SsoSession> {
     const b = (await res.json()) as SsoSession & { csrfToken?: string };
     ssoOn = !!b.enabled;
     csrfToken = b.authenticated && b.csrfToken ? b.csrfToken : '';
-    return { enabled: !!b.enabled, providerName: b.providerName, loginUrl: b.loginUrl, authenticated: !!b.authenticated, name: b.name };
+    return { enabled: !!b.enabled, providerName: b.providerName, loginUrl: b.loginUrl, authenticated: !!b.authenticated, name: b.name, ssoOnly: !!b.ssoOnly, notice: b.notice || undefined };
   } catch {
     return { enabled: false, authenticated: false };
   }
@@ -104,17 +108,25 @@ export function restoreSsoReturn() {
   if (h && !window.location.hash) window.location.hash = h;
 }
 
-/** End the cookie session (a no-op when there is none). */
-export async function ssoSignOut() {
+/**
+ * End the cookie session (a no-op when there is none). Resolves to the identity provider's logout URL when
+ * krytond asks the browser to end the provider session too (KRYTON_OIDC_IDP_LOGOUT); the caller navigates there.
+ */
+export async function ssoSignOut(): Promise<string | undefined> {
   csrfToken = '';
   if (!ssoOn) await ssoSession(); // learn whether SSO exists at all (a key user may also hold a cookie)
   csrfToken = '';
-  if (!ssoOn) return;
+  if (!ssoOn) return undefined;
   try {
-    await fetch('/api/v1/auth/sso/logout', { method: 'POST', credentials: 'same-origin' });
+    const res = await fetch('/api/v1/auth/sso/logout', { method: 'POST', credentials: 'same-origin' });
+    if (res.status === 200 && (res.headers.get('content-type') || '').includes('application/json')) {
+      const url = ((await res.json()) as { redirectUrl?: string }).redirectUrl;
+      if (url && /^https?:\/\//i.test(url)) return url;
+    }
   } catch {
     /* the cookie expires on its own */
   }
+  return undefined;
 }
 
 /** Lab hosts can hand out a token without a prompt (KRYTON_LAB_AUTO_AUTH). */

@@ -9,10 +9,11 @@ type HostFacts = { auth?: string; provider?: string; ready?: string };
 export const KEY_HELP_URL = 'https://zyvorai.github.io/zyvor-kryton/docs/USER-GUIDE/#authenticate';
 
 /** Probe the key against a JSON endpoint: 401 means rejected, HTML means wrong URL. */
-async function probe(tok: string): Promise<'ok' | 'unauthorized' | 'unreachable'> {
+async function probe(tok: string): Promise<'ok' | 'unauthorized' | 'locked' | 'unreachable'> {
   try {
     const r = await fetch('/api/v1/me', { headers: { Authorization: `Bearer ${tok}`, Accept: 'application/json' } });
     if (r.status === 401 || r.status === 403) return 'unauthorized';
+    if (r.status === 429) return 'locked';
     const ct = r.headers.get('content-type') || '';
     if (!r.ok || !ct.includes('application/json')) return 'unreachable';
     return 'ok';
@@ -53,6 +54,9 @@ export default function Login({
   const [reveal, setReveal] = useState(false);
   const [facts, setFacts] = useState<HostFacts | null>(null);
   const [sso, setSso] = useState<SsoSession>({ enabled: false, authenticated: false });
+  // SSO-only hides the key field; ?method=key or "Use an API key instead" brings it back for break-glass use.
+  const [keyForm, setKeyForm] = useState(() => new URLSearchParams(window.location.search).get('method') === 'key');
+  const ssoOnly = sso.enabled && !!sso.ssoOnly && !keyForm;
   const keyRef = useRef<HTMLInputElement>(null);
   const host = window.location.hostname || 'localhost';
   const port = window.location.port || (window.location.protocol === 'https:' ? '443' : '80');
@@ -103,9 +107,18 @@ export default function Login({
       onLogin();
       return;
     }
+    if (result === 'locked') {
+      setError('Too many failed sign-in attempts from this address. Wait a few minutes, then try again.');
+      keyRef.current?.focus();
+      return;
+    }
     setError(result === 'unauthorized' ? 'That API key was not accepted. Check it was copied in full, or that it has not been rotated.' : 'Could not reach Kryton. Check the URL and try again.');
     keyRef.current?.focus();
   }
+
+  useEffect(() => {
+    if (keyForm && sso.ssoOnly) keyRef.current?.focus();
+  }, [keyForm, sso.ssoOnly]);
 
   const up = facts?.ready === 'ok' || facts?.ready === 'ready';
   const state = facts === null ? 'checking' : up ? 'ok' : facts.ready ? 'warn' : 'down';
@@ -138,53 +151,68 @@ export default function Login({
               </p>
             ) : null}
           </div>
+          {sso.notice ? (
+            <p className="login-notice" role="note">
+              {sso.notice}
+            </p>
+          ) : null}
           {sso.enabled ? (
             <>
               <button type="button" id="sso-button" className="primary login-sso" disabled={busy} onClick={() => startSso(sso.loginUrl)}>
                 Sign in with {sso.providerName || 'SSO'}
               </button>
-              <p className="login-or" aria-hidden="true">
-                <span>or use an API key</span>
-              </p>
+              {ssoOnly ? (
+                <button type="button" className="login-link" onClick={() => setKeyForm(true)}>
+                  Use an API key instead
+                </button>
+              ) : (
+                <p className="login-or" aria-hidden="true">
+                  <span>or use an API key</span>
+                </p>
+              )}
             </>
           ) : null}
-          <label className="field" htmlFor="login-key">
-            <span>API key</span>
-          </label>
-          <div className="login-keyrow">
-            <input
-              id="login-key"
-              ref={keyRef}
-              className="input-field"
-              name="apiKey"
-              type={reveal ? 'text' : 'password'}
-              spellCheck={false}
-              value={key}
-              placeholder="kryton_…"
-              autoComplete="off"
-              autoCapitalize="none"
-              disabled={busy}
-              aria-invalid={Boolean(error) && !ssoError}
-              aria-describedby={error ? 'login-error login-help' : 'login-help'}
-              onChange={(e) => {
-                setKey(e.target.value);
-                if (error) setError('');
-              }}
-            />
-            <button type="button" className="login-reveal" aria-pressed={reveal} aria-controls="login-key" onClick={() => setReveal((r) => !r)}>
-              {reveal ? 'Hide' : 'Show'}
-              <span className="sr-only"> API key</span>
+          {ssoOnly ? null : (
+            <>
+            <label className="field" htmlFor="login-key">
+              <span>API key</span>
+            </label>
+            <div className="login-keyrow">
+              <input
+                id="login-key"
+                ref={keyRef}
+                className="input-field"
+                name="apiKey"
+                type={reveal ? 'text' : 'password'}
+                spellCheck={false}
+                value={key}
+                placeholder="kryton_…"
+                autoComplete="off"
+                autoCapitalize="none"
+                disabled={busy}
+                aria-invalid={Boolean(error) && !ssoError}
+                aria-describedby={error ? 'login-error login-help' : 'login-help'}
+                onChange={(e) => {
+                  setKey(e.target.value);
+                  if (error) setError('');
+                }}
+              />
+              <button type="button" className="login-reveal" aria-pressed={reveal} aria-controls="login-key" onClick={() => setReveal((r) => !r)}>
+                {reveal ? 'Hide' : 'Show'}
+                <span className="sr-only"> API key</span>
+              </button>
+            </div>
+            <button type="submit" className={sso.enabled ? 'btn-secondary login-submit' : 'primary login-submit'} disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in with API key'}
             </button>
-          </div>
-          <button type="submit" className={sso.enabled ? 'btn-secondary login-submit' : 'primary login-submit'} disabled={busy}>
-            {busy ? 'Signing in…' : 'Sign in with API key'}
-          </button>
-          <p className="login-hint" id="login-help">
-            <a href={KEY_HELP_URL} target="_blank" rel="noopener noreferrer">
-              Where do I get a key?
-            </a>
-            <span> The key stays in this tab’s session storage.</span>
-          </p>
+            <p className="login-hint" id="login-help">
+              <a href={KEY_HELP_URL} target="_blank" rel="noopener noreferrer">
+                Where do I get a key?
+              </a>
+              <span> The key stays in this tab’s session storage.</span>
+            </p>
+            </>
+          )}
         </form>
         <p className="login-host">
           Connecting to{' '}

@@ -21,6 +21,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 )
@@ -50,11 +51,21 @@ type Provider struct {
 	NoIDToken bool
 	// WrongKey signs with a key that is not in the JWKS.
 	WrongKey bool
+	// GroupsInUserinfo moves the "groups" claim out of the ID token and
+	// serves it from /userinfo, as some IdPs do.
+	GroupsInUserinfo bool
+	// NoUserinfo hides the userinfo endpoint from discovery.
+	NoUserinfo bool
+	// EndSession advertises an end_session_endpoint (RP-initiated logout).
+	EndSession bool
+	// UserinfoSub overrides the sub /userinfo answers with (fault injection).
+	UserinfoSub string
 
 	rsaKey   *rsa.PrivateKey
 	otherKey *rsa.PrivateKey
 	ecKey    *ecdsa.PrivateKey
 	codes    map[string]codeInfo
+	tokens   map[string]bool
 	// Counters, for assertions.
 	Discoveries, JWKSFetches, TokenCalls int
 }
@@ -70,7 +81,7 @@ func New(clientID, clientSecret, redirectURI string) *Provider {
 
 // NewAt starts a provider listening on addr.
 func NewAt(addr, clientID, clientSecret, redirectURI string) *Provider {
-	p := &Provider{ClientID: clientID, ClientSecret: clientSecret, RedirectURI: redirectURI, codes: map[string]codeInfo{}, Claims: map[string]any{}}
+	p := &Provider{ClientID: clientID, ClientSecret: clientSecret, RedirectURI: redirectURI, codes: map[string]codeInfo{}, tokens: map[string]bool{}, Claims: map[string]any{}}
 	p.rsaKey, _ = rsa.GenerateKey(rand.Reader, 2048)
 	p.otherKey, _ = rsa.GenerateKey(rand.Reader, 2048)
 	p.ecKey, _ = ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -79,6 +90,8 @@ func NewAt(addr, clientID, clientSecret, redirectURI string) *Provider {
 	mux.HandleFunc("/jwks", p.jwks)
 	mux.HandleFunc("/authorize", p.authorize)
 	mux.HandleFunc("/token", p.token)
+	mux.HandleFunc("/userinfo", p.userinfo)
+	mux.HandleFunc("/logout", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("signed out of the fake IdP")) })
 	l, err := net.Listen("tcp", addr)
 	if err != nil {
 		panic(err)
@@ -115,11 +128,19 @@ func (p *Provider) discovery(w http.ResponseWriter, _ *http.Request) {
 	if p.PostAuth {
 		methods = []string{"client_secret_post"}
 	}
+	noUI, endSession := p.NoUserinfo, p.EndSession
 	p.mu.Unlock()
-	_ = json.NewEncoder(w).Encode(map[string]any{
+	doc := map[string]any{
 		"issuer": p.Issuer, "authorization_endpoint": p.Issuer + "/authorize", "token_endpoint": p.Issuer + "/token",
 		"jwks_uri": p.Issuer + "/jwks", "token_endpoint_auth_methods_supported": methods,
-	})
+	}
+	if !noUI {
+		doc["userinfo_endpoint"] = p.Issuer + "/userinfo"
+	}
+	if endSession {
+		doc["end_session_endpoint"] = p.Issuer + "/logout"
+	}
+	_ = json.NewEncoder(w).Encode(doc)
 }
 
 func b64(b []byte) string { return base64.RawURLEncoding.EncodeToString(b) }
@@ -210,12 +231,33 @@ func (p *Provider) token(w http.ResponseWriter, r *http.Request) {
 		fail("invalid_grant")
 		return
 	}
-	resp := map[string]any{"access_token": "at-" + b64(randBytes(8)), "token_type": "Bearer", "expires_in": 300}
+	at := "at-" + b64(randBytes(8))
+	p.mu.Lock()
+	p.tokens[at] = true
+	p.mu.Unlock()
+	resp := map[string]any{"access_token": at, "token_type": "Bearer", "expires_in": 300}
 	if !noID {
 		resp["id_token"] = p.sign(ci.nonce, es, wrong)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(resp)
+}
+
+func (p *Provider) userinfo(w http.ResponseWriter, r *http.Request) {
+	at := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+	p.mu.Lock()
+	ok := p.tokens[at]
+	sub := p.UserinfoSub
+	groups := p.Claims["groups"]
+	p.mu.Unlock()
+	if !ok {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	if sub == "" {
+		sub = "u-1"
+	}
+	_ = json.NewEncoder(w).Encode(map[string]any{"sub": sub, "groups": groups})
 }
 
 func (p *Provider) sign(nonce string, es, wrong bool) string {
@@ -226,6 +268,9 @@ func (p *Provider) sign(nonce string, es, wrong bool) string {
 		c[k] = v
 	}
 	mutate := p.Mutate
+	if p.GroupsInUserinfo {
+		delete(c, "groups")
+	}
 	p.mu.Unlock()
 	c["iss"], c["aud"], c["nonce"] = p.Issuer, p.ClientID, nonce
 	c["iat"], c["exp"] = now.Unix(), now.Add(5*time.Minute).Unix()

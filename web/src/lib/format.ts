@@ -65,3 +65,33 @@ export function fmtDateTime(t?: string): string {
   const d = new Date(t);
   return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
 }
+
+/** "7h 12m", "45m" or "under a minute" until a future time; "ended" once it has passed; "" when unknown. */
+export function until(t?: string, now = Date.now()): string {
+  if (!t) return '';
+  const end = new Date(t).getTime();
+  if (Number.isNaN(end)) return '';
+  const mins = Math.floor((end - now) / 60000);
+  if (end <= now) return 'ended';
+  if (mins < 1) return 'under a minute';
+  const h = Math.floor(mins / 60);
+  const d = Math.floor(h / 24);
+  if (d >= 1) return `${d}d ${h % 24}h`;
+  return h >= 1 ? `${h}h ${mins % 60}m` : `${mins}m`;
+}
+
+/** Plain-language name for Me.method. */
+export function methodLabel(m?: string): string {
+  switch (m) {
+    case 'apikey':
+      return 'API key';
+    case 'sso':
+      return 'Single sign-on';
+    case 'proxy':
+      return 'Trusted proxy';
+    case 'disabled':
+      return 'No authentication (local demo)';
+    default:
+      return '—';
+  }
+}

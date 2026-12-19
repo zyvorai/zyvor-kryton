@@ -101,3 +101,34 @@ func TestOIDCRejectsBadConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadSignInProtectionAndLoginExtras(t *testing.T) {
+	setOIDCEnv(t)
+	t.Setenv("KRYTON_OIDC_SESSION_KEY", strings.Repeat("k", 40))
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.AuthMaxFailures != 10 || cfg.AuthFailureWindow != 5*time.Minute || cfg.AuthLockout != 5*time.Minute || cfg.AuthClientIPHeader != "" || cfg.OIDC.SSOOnly || cfg.OIDC.IdPLogout {
+		t.Fatalf("defaults changed: %+v", cfg)
+	}
+	t.Setenv("KRYTON_AUTH_MAX_FAILURES", "3")
+	t.Setenv("KRYTON_AUTH_FAILURE_WINDOW", "1m")
+	t.Setenv("KRYTON_AUTH_LOCKOUT", "30s")
+	t.Setenv("KRYTON_AUTH_CLIENT_IP_HEADER", " X-Forwarded-For ")
+	t.Setenv("KRYTON_LOGIN_NOTICE", " Authorised use only. ")
+	t.Setenv("KRYTON_OIDC_SSO_ONLY", "true")
+	t.Setenv("KRYTON_OIDC_IDP_LOGOUT", "true")
+	cfg, err = Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.AuthMaxFailures != 3 || cfg.AuthFailureWindow != time.Minute || cfg.AuthLockout != 30*time.Second || cfg.AuthClientIPHeader != "X-Forwarded-For" ||
+		cfg.LoginNotice != "Authorised use only." || !cfg.OIDC.SSOOnly || !cfg.OIDC.IdPLogout {
+		t.Fatalf("not loaded: %+v", cfg)
+	}
+	t.Setenv("KRYTON_LOGIN_NOTICE", strings.Repeat("x", 1001))
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "KRYTON_LOGIN_NOTICE") {
+		t.Fatalf("overlong notice accepted: %v", err)
+	}
+}

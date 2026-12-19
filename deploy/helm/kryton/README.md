@@ -33,6 +33,8 @@ The two storage overlays are meant to be layered on top of `values.yaml` or `val
 | `auth.mode` | `apikey` | `disabled` · `apikey` · `proxy` — chart **requires** `auth.existingSecret` unless `disabled` |
 | `auth.existingSecret` | `kryton-auth` | Secret holding `keys.json` (apikey) or a proxy shared secret; create it before `helm install` (see below) |
 | `auth.trustProxy` / `auth.allowInsecure` | `false` | Proxy-auth mode and lab TLS-skip escape hatches — leave both `false` in production |
+| `auth.maxFailures` / `auth.failureWindow` / `auth.lockout` | `10` / `5m` / `5m` | Failed API-key guard: that many different wrong keys from one address within the window lock it out (429) for the lockout; `0` turns it off. `auth.clientIPHeader` names the header a trusted proxy sets to the client address. `auth.loginNotice` adds text to the sign-in screen. See [docs/AUTH.md](../../../docs/AUTH.md#sign-in-protection-and-audit) |
+| `oidc.ssoOnly` / `oidc.idpLogout` | `false` | Hide the API key field on the sign-in screen; also end the session at the IdP on sign-out |
 | `oidc.enabled` | `false` | Browser single sign-on next to API keys (needs `auth.mode: apikey`). Also set `oidc.issuer`, `oidc.redirectURL`, `oidc.roleMap` and/or `oidc.defaultProjects`, and `oidc.existingSecret` (keys `clientSecret`, `sessionKey`). Full guide: [docs/SSO.md](../../../docs/SSO.md) |
 | `eventWebhookURL` | `""` | Optional CloudEvents webhook sink |
 | `corsOrigins` | `[]` | Browser origins allowed to call the API cross-origin (portals, dashboards) |

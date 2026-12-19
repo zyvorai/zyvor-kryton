@@ -563,3 +563,54 @@ code {
   .toolbar-pill__trailing { margin-left: 0; }
   .login-card { padding: 22px; }
 }
+
+/* —— Account menu (who am I, session, sign out) —— */
+.account { position: relative; display: inline-flex; }
+.account-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: min(300px, calc(100vw - 24px));
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.account-name { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.account-facts { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.account-facts div { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.account-facts dt { color: var(--text-secondary); flex: 0 0 auto; }
+.account-facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-weight: 500; }
+.account-sub { display: block; font-size: 12px; font-weight: 400; color: var(--text-tertiary); }
+.account-signout { width: 100%; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* —— Sign-in extras: notice and SSO-only —— */
+.login-notice, .card p.login-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.login-link {
+  align-self: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--apple-link);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-link:hover { text-decoration: underline; background: transparent; }
