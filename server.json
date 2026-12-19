@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.zyvorai/kryton",
+  "title": "Kryton",
+  "description": "Create and manage Windows and Linux machines through a Kryton control plane from an agent. Read-only by default; created machines are labelled, capped and expire.",
+  "version": "1.4.4",
+  "repository": {
+    "url": "https://github.com/zyvorai/zyvor-kryton",
+    "source": "github"
+  },
+  "websiteUrl": "https://zyvorai.github.io/zyvor-kryton/docs/MCP/",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/zyvorai/kryton-mcp:v1.4.4",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "KRYTON_URL",
+          "description": "Base URL of krytond, e.g. https://kryton.example.com.",
+          "isRequired": true
+        },
+        {
+          "name": "KRYTON_TOKEN",
+          "description": "Kryton API key. Use an operator key limited to one project; a viewer key makes every write fail. Never logged or returned to the model.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "KRYTON_PROJECT",
+          "description": "Default project for tool calls.",
+          "default": "default"
+        },
+        {
+          "name": "KRYTON_MCP_READ_ONLY",
+          "description": "Set to \"true\" to hard-disable every tool that changes state. The server is read-only unless --allow-write is appended to the container arguments; the image never sets it.",
+          "default": "false"
+        }
+      ]
+    }
+  ]
+}

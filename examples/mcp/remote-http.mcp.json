@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kryton": {
+      "type": "http",
+      "url": "https://mcp.kryton.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${KRYTON_MCP_TOKEN}" }
+    }
+  }
+}
