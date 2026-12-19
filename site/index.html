@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#ffffff" />
-  <meta property="og:image" content="https://zyvorai.github.io/zyvor-kryton/social-card.jpg" />
+  <meta property="og:image" content="https://zyvorai.github.io/zyvor-kryton/og-card.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <title>Kryton · One stable machine API for Windows and Linux</title>
   <meta name="description" content="A control plane for Windows and Linux machines: one REST and CloudEvents contract over demo, dockur, libvirt and KubeVirt backends. A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0." />
@@ -47,6 +47,7 @@
       <p class="cta"><a class="btn primary" href="#quickstart">Run the demo</a><a class="btn" href="docs/">Read the docs</a><a class="link" href="https://github.com/zyvorai/zyvor-kryton">Source on GitHub</a></p>
       <ul class="chips" aria-label="Facts"><li class="ok">Zyvor Production Licence</li><li>Go 1.27.1+</li><li>REST + CloudEvents</li><li>OpenAPI</li><li>KubeVirt</li></ul>
     </div>
+    <div class="hero-side">
     <div class="term" role="group" aria-label="Local demo commands">
       <div class="term-head"><i></i><i></i><i></i><span>make demo</span></div>
 <pre><code><span class="c"># demo provider, auth disabled: evaluation only</span>
@@ -55,6 +56,15 @@
 <span class="p">$</span> go run ./cmd/krytonctl list
 <span class="p">$</span> go run ./cmd/krytonctl create win-dev-01
 <span class="p">$</span> go run ./cmd/krytonctl doctor<span class="cur"></span></code></pre>
+    </div>
+    <svg class="hero-art" viewBox="0 0 480 220" role="img" aria-labelledby="ha-t ha-d"><title id="ha-t">Kryton in front of four providers</title><desc id="ha-d">The Kryton mark at the centre, connected to the demo, dockur, libvirt and kubevirt providers, above tiles for Windows and Linux guests.</desc>
+      <g class="ha-links"><path d="M240 86 108 34M240 86 372 34M240 86 108 138M240 86 372 138"/></g>
+      <g class="ha-node"><polygon points="108,6 132,20 132,48 108,62 84,48 84,20"/><polygon points="372,6 396,20 396,48 372,62 348,48 348,20"/><polygon points="108,110 132,124 132,152 108,166 84,152 84,124"/><polygon class="on" points="372,110 396,124 396,152 372,166 348,152 348,124"/></g>
+      <g class="ha-lab" text-anchor="middle"><text x="108" y="39">demo</text><text x="372" y="39">dockur</text><text x="108" y="143">libvirt</text><text x="372" y="143">kubevirt</text></g>
+      <polygon class="ha-core" points="240,24 294,55 294,117 240,148 186,117 186,55"/>
+      <g transform="translate(216 52) scale(.75)"><rect x="18" y="18" width="8.5" height="28" rx="2.6" fill="#fff"/><path d="M46 18 33 32l13 14" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <g class="ha-os" text-anchor="middle"><rect x="104" y="184" width="30" height="30" rx="8" fill="#0a6b99"/><rect x="142" y="184" width="30" height="30" rx="8" fill="#4f46e5"/><rect x="180" y="184" width="30" height="30" rx="8" fill="#475569"/><rect x="218" y="184" width="30" height="30" rx="8" fill="#c2410c"/><rect x="256" y="184" width="30" height="30" rx="8" fill="#b42318"/><rect x="294" y="184" width="30" height="30" rx="8" fill="#0e7490"/><rect x="332" y="184" width="30" height="30" rx="8" fill="#1e7b34"/><text x="119" y="204">10</text><text x="157" y="204">11</text><text x="195" y="204">S</text><text x="233" y="204">U</text><text x="271" y="204">D</text><text x="309" y="204">A</text><text x="347" y="204">R</text></g>
+    </svg>
     </div>
   </section>
 
@@ -69,15 +79,15 @@
     <h2 id="features-h">Why a machine API</h2>
     <p class="sub">Each row is a problem the README names and the part of Kryton that answers it.</p>
     <div class="grid">
-      <article class="card"><h3>One contract</h3><p>REST + CloudEvents with OpenAPI at <code>/openapi.yaml</code>, whatever the backend. Pagination with <code>limit</code> and <code>cursor</code>.</p></article>
-      <article class="card"><h3>Lab to production, same API</h3><p>Prototype on <code>demo</code>, move to <code>dockur</code> or <code>libvirt</code>, ship on <code>kubevirt</code>. Callers do not change.</p></article>
-      <article class="card"><h3>Linux next to Windows</h3><p>Eleven Linux cloud-image templates with cloud-init, SSH keys and checksum-pinned images, fetched against an approved SHA-256.</p></article>
-      <article class="card"><h3>Stable identity</h3><p>A UUID that survives a VM moving namespace or being renamed, independent of the provider's own name.</p></article>
-      <article class="card"><h3>More than YAML</h3><p>Machines, lifecycle, snapshots, jobs and an SSE event stream over HTTP, instead of raw KubeVirt custom resources.</p></article>
-      <article class="card"><h3>Credentials auditors can read</h3><p>API keys stored as SHA-256 digests, TLS, per-caller rate limits (<code>429</code> / <code>RATE_LIMITED</code>, off by default).</p></article>
-      <article class="card"><h3>Is this host ready?</h3><p><code>krytonctl doctor</code> checks auth, catalog, namespaces, DataSources, snapshot CRDs and StorageClass to snapshot class.</p></article>
-      <article class="card"><h3>Browser console</h3><p>Embedded noVNC console with no CDN dependency, Copy RDP, and a dockur catalog of 12 images.</p></article>
-      <article class="card"><h3>Snapshots on CSI</h3><p>Create, list, restore and delete through the API, the UI and <code>krytonctl</code>. Not available on the dockur provider.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-api"/></svg><h3>One contract</h3><p>REST + CloudEvents with OpenAPI at <code>/openapi.yaml</code>, whatever the backend. Pagination with <code>limit</code> and <code>cursor</code>.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-layers"/></svg><h3>Lab to production, same API</h3><p>Prototype on <code>demo</code>, move to <code>dockur</code> or <code>libvirt</code>, ship on <code>kubevirt</code>. Callers do not change.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-monitor"/></svg><h3>Linux next to Windows</h3><p>Eleven Linux cloud-image templates with cloud-init, SSH keys and checksum-pinned images, fetched against an approved SHA-256.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-key"/></svg><h3>Stable identity</h3><p>A UUID that survives a VM moving namespace or being renamed, independent of the provider's own name.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-bolt"/></svg><h3>More than YAML</h3><p>Machines, lifecycle, snapshots, jobs and an SSE event stream over HTTP, instead of raw KubeVirt custom resources.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-shield"/></svg><h3>Credentials auditors can read</h3><p>API keys stored as SHA-256 digests, TLS, per-caller rate limits (<code>429</code> / <code>RATE_LIMITED</code>, off by default).</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-pulse"/></svg><h3>Is this host ready?</h3><p><code>krytonctl doctor</code> checks auth, catalog, namespaces, DataSources, snapshot CRDs and StorageClass to snapshot class.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-terminal"/></svg><h3>Browser console</h3><p>Embedded noVNC console with no CDN dependency, Copy RDP, and a dockur catalog of 12 images.</p></article>
+      <article class="card"><svg class="ico" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><h3>Snapshots on CSI</h3><p>Create, list, restore and delete through the API, the UI and <code>krytonctl</code>. Not available on the dockur provider.</p></article>
     </div>
   </section>
 

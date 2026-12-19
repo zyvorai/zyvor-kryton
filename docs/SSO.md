@@ -11,6 +11,8 @@ Kryton can sign people in to the web console through an OpenID Connect identity 
 
 ## How it works
 
+![SSO sequence between the browser, Kryton and the identity provider](assets/diagrams/sso-sequence.svg)
+
 1. The sign-in screen asks `GET /api/v1/auth/sso/session`. If SSO is configured it shows **Sign in with `<provider name>`**.
 2. The button opens `GET /api/v1/auth/sso/login`. Kryton reads the IdP's discovery document (`{issuer}/.well-known/openid-configuration`), creates a random `state`, `nonce` and PKCE verifier (S256), stores them in a short-lived encrypted cookie and redirects to the IdP.
 3. The IdP sends the browser back to `GET /api/v1/auth/sso/callback`. Kryton checks `state` against the cookie (one use, 10 minutes), exchanges the code on the server side (the client secret never reaches the browser), verifies the ID token (RS256 or ES256 signature from the IdP's JWKS, `iss`, `aud`, `exp`, `nonce`) and maps the user's groups to a Kryton role.

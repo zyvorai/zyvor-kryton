@@ -20,6 +20,10 @@ How to use Kryton from first eval through production KubeVirt. One API — four 
 
 ---
 
+![Providers compared](assets/diagrams/providers.svg)
+
+![Machine lifecycle](assets/diagrams/lifecycle.svg)
+
 ## 1. Evaluator (local demo)
 
 **Goal:** See the dashboard and API without Kubernetes or Docker.
@@ -159,6 +163,8 @@ curl -s -X POST "$KRYTON_URL/api/v1/machines" \
     "dockur": {"username": "admin", "password": "<choose-a-strong-password>", "audio": true}
   }'
 ```
+
+![Windows on dockur: create to ready](assets/diagrams/windows-install.svg)
 
 ### While Windows installs
 
@@ -340,6 +346,8 @@ Full details: [KUBEVIRT.md](KUBEVIRT.md) · [USER.md](USER.md) · [GA.md](GA.md)
 curl -s "$KRYTON_URL/api/v1" | jq .
 curl -s "$KRYTON_URL/openapi.yaml" -o openapi.yaml
 ```
+
+![Request path and auth modes](assets/diagrams/request-path.svg)
 
 ### Authentication
 

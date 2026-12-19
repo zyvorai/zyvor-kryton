@@ -159,6 +159,8 @@ Use `export KRYTON_TOKEN=<saved raw token>` for `krytonctl` / CI. Chart details:
 
 ## Sign-in protection and audit
 
+![Request path and auth modes](assets/diagrams/request-path.svg)
+
 **Audit.** Sign-in is recorded in the [audit log](OBSERVABILITY.md#audit-log) next to mutating calls. Global admins read it with `GET /api/v1/audit` (filter `action=auth.login` and so on). Every record has the actor, result and source address, and never a key or token.
 
 | Action | When |

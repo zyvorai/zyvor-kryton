@@ -146,3 +146,11 @@ footer p{margin:6px 0}footer a{color:var(--link)}
 @media (max-width:640px){.code{display:flex;flex-direction:column}.copy{position:static;align-self:flex-end;margin:0 0 6px}.code pre{padding-right:18px}}
 @media (max-width:420px){.band{grid-template-columns:1fr}.band>div{border-left:0!important}.band>div+div{border-top:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.term .cur{animation:none}.card{transition:none}}
+
+.ico{width:26px;height:26px;color:var(--accent);margin-bottom:10px;display:block}
+.hero-art{display:block;width:100%;max-width:480px;height:auto;margin:22px auto 0}
+.ha-links path{fill:none;stroke:var(--line2);stroke-width:1.5;stroke-dasharray:4 4}
+.ha-node polygon{fill:var(--bg2);stroke:var(--line2);stroke-width:1.5;stroke-linejoin:round}.ha-node .on{fill:var(--glow);stroke:var(--accent)}
+.ha-lab text{fill:var(--text);font:600 11px var(--font)}
+.ha-core{fill:var(--accent);stroke:var(--accent);stroke-width:6;stroke-linejoin:round}
+.ha-os text{fill:#fff;font:700 12px var(--font)}

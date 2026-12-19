@@ -52,6 +52,7 @@ nav:
       - User readiness: USER.md
       - AI agents (MCP): MCP.md
       - Agent guide: AGENTS.md
+      - Graphics gallery: GRAPHICS.md
   - Deployment:
       - Production deployment: DEPLOYMENT.md
       - Remote deployment: DEPLOY-REMOTE.md

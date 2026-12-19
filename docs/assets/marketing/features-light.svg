@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="fl-t fl-d">
+<title id="fl-t">Kryton feature grid</title>
+<desc id="fl-d">Eight tiles: one contract, four providers, Windows and Linux, snapshots, events and webhooks, keys and SSO, built for agents, and the doctor command.</desc>
+<defs>
+<style>
+.bg{fill:#fbfbfd;stroke:#e5e5ea}
+.c{fill:#fff;stroke:#d2d2d7;stroke-width:1.2}
+.cs{fill:#f5f5f7;stroke:#d2d2d7;stroke-width:1.2}
+.ca{fill:#fff1e8;stroke:#d9480f;stroke-width:1.4}
+.ok{fill:#e8f8ec;stroke:#1e7b34;stroke-width:1.3}
+.bad{fill:#fff1f0;stroke:#b42318;stroke-width:1.3}
+.inf{fill:#eaf6fc;stroke:#0a6b99;stroke-width:1.3}
+.wrn{fill:#fff6ed;stroke:#b45309;stroke-width:1.3}
+.pur{fill:#f6eefc;stroke:#8a3fb5;stroke-width:1.3}
+.t,.s,.m,.h,.k{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.t{fill:#1d1d1f;font-size:14px;font-weight:600}
+.h{fill:#1d1d1f;font-size:22px;font-weight:700}
+.s{fill:#5e5e63;font-size:12px}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1d1d1f;font-size:12px}
+.w{fill:none;stroke:#1d1d1f;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.hl{stroke:#fbfbfd;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.k{fill:#d9480f;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ta{fill:#b83c0a}.tg{fill:#1e7b34}.tr{fill:#b42318}.tb{fill:#0a6b99}.tw{fill:#8b4b00}.tp{fill:#8a3fb5}
+.l{fill:none;stroke:#6e6e73;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.la{stroke:#d9480f}.lw{stroke:#b45309}.lg{stroke:#1e7b34}.lr{stroke:#b42318}.lb{stroke:#0a6b99}.lp{stroke:#8a3fb5}
+.d{stroke-dasharray:5 4}
+.f{fill:#6e6e73}.fa{fill:#d9480f}.fg{fill:#1e7b34}.fr{fill:#b42318}.fb{fill:#0a6b99}
+.fw{fill:#fff}.fx{fill:#e5e5ea}.fl{fill:#d2d2d7}
+</style>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="f"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fa"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fg"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fr"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fb"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="1199" height="499" rx="16"/>
+<text x="36" y="52" class="h">What you get</text><text x="36" y="76" class="s">Everything below is in the repository today. KubeVirt is the GA path.</text><rect class="c" x="36" y="106" width="270" height="172" rx="16"/><rect class="ca" x="56" y="126" width="52" height="52" rx="14"/><path class="l la" transform="translate(66 136) scale(1.35)" d="M8 4C6 4 5 5 5 7v2c0 1.5-1 3-2.5 3C4 12 5 13.5 5 15v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2.5 3-1.5 0-2.5 1.5-2.5 3v2c0 2-1 3-3 3"/><text x="56" y="210" class="t" style="font-size:17px">One contract</text><text x="56" y="234" class="s" style="font-size:13px">REST, CloudEvents and OpenAPI for</text><text x="56" y="252" class="s" style="font-size:13px">every backend</text><rect class="c" x="324" y="106" width="270" height="172" rx="16"/><rect class="ca" x="344" y="126" width="52" height="52" rx="14"/><path class="l la" transform="translate(354 136) scale(1.35)" d="m12 3 9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/><text x="344" y="210" class="t" style="font-size:17px">Four providers</text><text x="344" y="234" class="s" style="font-size:13px">demo, dockur, libvirt and KubeVirt</text><text x="344" y="252" class="s" style="font-size:13px">behind one API</text><rect class="c" x="612" y="106" width="270" height="172" rx="16"/><rect class="ca" x="632" y="126" width="52" height="52" rx="14"/><path class="l la" transform="translate(642 136) scale(1.35)" d="M3 4h18v12H3zM8 20h8M12 16v4"/><text x="632" y="210" class="t" style="font-size:17px">Windows and Linux</text><text x="632" y="234" class="s" style="font-size:13px">Eleven Linux templates, fourteen</text><text x="632" y="252" class="s" style="font-size:13px">Windows images</text><rect class="c" x="900" y="106" width="270" height="172" rx="16"/><rect class="ca" x="920" y="126" width="52" height="52" rx="14"/><path class="l la" transform="translate(930 136) scale(1.35)" d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><text x="920" y="210" class="t" style="font-size:17px">Snapshots</text><text x="920" y="234" class="s" style="font-size:13px">Create, restore and delete on</text><text x="920" y="252" class="s" style="font-size:13px">CSI-backed disks</text><rect class="c" x="36" y="294" width="270" height="172" rx="16"/><rect class="ca" x="56" y="314" width="52" height="52" rx="14"/><path class="l la" transform="translate(66 324) scale(1.35)" d="M12 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM11 8.5 7.5 15M13 8.5 16.5 15M9 18h6"/><text x="56" y="398" class="t" style="font-size:17px">Events and webhooks</text><text x="56" y="422" class="s" style="font-size:13px">SSE stream and HMAC-signed</text><text x="56" y="440" class="s" style="font-size:13px">webhooks with retries</text><rect class="c" x="324" y="294" width="270" height="172" rx="16"/><rect class="ca" x="344" y="314" width="52" height="52" rx="14"/><path class="l la" transform="translate(354 324) scale(1.35)" d="M3 5h18v14H3zM8 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 17a3 3 0 0 1 5.6 0M14 10h4M14 14h4"/><text x="344" y="398" class="t" style="font-size:17px">Keys and SSO</text><text x="344" y="422" class="s" style="font-size:13px">Hashed API keys, roles per</text><text x="344" y="440" class="s" style="font-size:13px">project, OIDC sign-in</text><rect class="c" x="612" y="294" width="270" height="172" rx="16"/><rect class="ca" x="632" y="314" width="52" height="52" rx="14"/><path class="l la" transform="translate(642 324) scale(1.35)" d="M5 9h14v10H5zM12 9V5M12 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM9 13.5h.01M15 13.5h.01M9.5 16.5h5M2.5 13v3M21.5 13v3"/><text x="632" y="398" class="t" style="font-size:17px">Built for agents</text><text x="632" y="422" class="s" style="font-size:13px">MCP server, read-only until you</text><text x="632" y="440" class="s" style="font-size:13px">opt in</text><rect class="c" x="900" y="294" width="270" height="172" rx="16"/><rect class="ca" x="920" y="314" width="52" height="52" rx="14"/><path class="l la" transform="translate(930 324) scale(1.35)" d="M3 12h4l2-6 4 12 2-6h6"/><text x="920" y="398" class="t" style="font-size:17px">Doctor</text><text x="920" y="422" class="s" style="font-size:13px">krytonctl doctor says what the</text><text x="920" y="440" class="s" style="font-size:13px">host is missing</text>
+</svg>
