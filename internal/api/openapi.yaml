@@ -50,8 +50,25 @@ paths:
     get:
       tags: [meta]
       summary: Current identity
+      description: |
+        The resolved principal: `name`, `role`, `projects`, optional per-project `grants`, how the
+        caller signed in (`method`: `apikey`, `sso`, `proxy` or `disabled`) and, for a browser
+        session only, when it ends (`expiresAt`, RFC 3339).
       responses:
-        '200': {description: Authenticated principal}
+        '200':
+          description: Authenticated principal
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [name]
+                properties:
+                  name: {type: string}
+                  role: {type: string, enum: [viewer, operator, admin]}
+                  projects: {type: array, items: {type: string}}
+                  grants: {type: object, additionalProperties: {type: string, enum: [viewer, operator, admin]}}
+                  method: {type: string, enum: [apikey, sso, proxy, disabled]}
+                  expiresAt: {type: string, format: date-time, description: Browser sessions only}
   /api/v1/projects:
     get:
       tags: [meta]
@@ -1190,7 +1207,8 @@ paths:
         Public. Tells the console whether OIDC single sign-on is configured and whether this
         browser holds a valid session cookie. `csrfToken` is returned only to an authenticated
         session and must be echoed in `X-Kryton-CSRF` on every unsafe request the cookie authenticates.
-        Always `200`; with SSO off the body is `{"enabled":false,"authenticated":false}`.
+        Always `200`; with SSO off the body is `{"enabled":false,"authenticated":false}`
+        (plus `notice` when `KRYTON_LOGIN_NOTICE` is set).
       security: []
       responses:
         '200':
@@ -1208,6 +1226,8 @@ paths:
                   name: {type: string, description: "Signed-in user, prefixed `sso:`"}
                   expiresAt: {type: string, format: date-time}
                   csrfToken: {type: string}
+                  ssoOnly: {type: boolean, description: "Hide the API key field on the sign-in screen (KRYTON_OIDC_SSO_ONLY); keys keep working for automation"}
+                  notice: {type: string, description: "Plain-text notice for the sign-in screen (KRYTON_LOGIN_NOTICE)"}
   /api/v1/auth/sso/login:
     get:
       tags: [auth]
@@ -1242,9 +1262,22 @@ paths:
     post:
       tags: [auth]
       summary: End the browser session
-      description: Clears the session cookie. Does not end the session at the identity provider.
+      description: |
+        Clears the session cookie and records `auth.logout` in the audit log. With
+        `KRYTON_OIDC_IDP_LOGOUT=true` and an IdP that advertises `end_session_endpoint`, the answer
+        is `200` with the IdP logout URL the console should navigate to (RP-initiated logout);
+        otherwise `204` and the session at the identity provider stays.
       security: []
       responses:
+        '200':
+          description: Cookie cleared; end the session at the identity provider too
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [redirectUrl]
+                properties:
+                  redirectUrl: {type: string}
         '204': {description: Session cookie cleared}
         '403': {description: Cross-site request refused}
   /healthz:

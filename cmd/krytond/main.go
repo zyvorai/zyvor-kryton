@@ -72,9 +72,12 @@ func main() {
 		os.Exit(2)
 	}
 
+	authn.SetGuard(auth.NewGuard(auth.GuardConfig{MaxFailures: cfg.AuthMaxFailures, Window: cfg.AuthFailureWindow, Lockout: cfg.AuthLockout}), cfg.AuthClientIPHeader)
 	var sso *oidc.Handler
 	if cfg.OIDC.Enabled() {
 		cfg.OIDC.Log = log
+		cfg.OIDC.LoginNotice = cfg.LoginNotice
+		cfg.OIDC.ClientIPHeader = cfg.AuthClientIPHeader
 		sso, err = oidc.New(cfg.OIDC)
 		if err != nil {
 			log.Error("OIDC configuration failed", "error", err)
@@ -274,7 +277,7 @@ func main() {
 		},
 	}
 	h := api.New(api.Config{
-		Provider: p, Catalog: cat, Events: bus, Auth: authn, SSO: sso, Metrics: m, Web: web,
+		Provider: p, Catalog: cat, Events: bus, Auth: authn, SSO: sso, LoginNotice: cfg.LoginNotice, Metrics: m, Web: web,
 		Projects: cfg.Projects, DefaultProject: effectiveDefault, AuthMode: cfg.AuthMode,
 		DockurDataDir: cfg.Dockur.DataDir, DockurRuntime: cfg.Dockur.Runtime,
 		ImageNamespace: effectiveImageNS, NamespacePrefix: cfg.NamespacePrefix, StorageClass: effectiveSC,

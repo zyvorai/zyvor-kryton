@@ -65,6 +65,15 @@ type Config struct {
 	// was configured, so a random one was made and sessions end at restart.
 	OIDC             oidc.Config
 	OIDCKeyGenerated bool
+	// Failed API key guard (KRYTON_AUTH_MAX_FAILURES, _FAILURE_WINDOW,
+	// _LOCKOUT, _CLIENT_IP_HEADER): that many different wrong keys from one
+	// address within the window lock it out. 0 failures turns the guard off.
+	AuthMaxFailures    int
+	AuthFailureWindow  time.Duration
+	AuthLockout        time.Duration
+	AuthClientIPHeader string
+	// LoginNotice is plain text shown on the console sign-in screen.
+	LoginNotice string
 	// Audit log (KRYTON_AUDIT_*).
 	AuditFile         string
 	AuditMaxEntries   int
@@ -169,6 +178,11 @@ func Load() (Config, error) {
 		RateLimitRPS:       intEnv("KRYTON_RATE_LIMIT_RPS", 0),
 		RateLimitBurst:     intEnv("KRYTON_RATE_LIMIT_BURST", 0),
 		MetricsPublic:      boolEnv("KRYTON_METRICS_PUBLIC", false),
+		AuthMaxFailures:    intEnv("KRYTON_AUTH_MAX_FAILURES", 10),
+		AuthFailureWindow:  durationEnv("KRYTON_AUTH_FAILURE_WINDOW", 5*time.Minute),
+		AuthLockout:        durationEnv("KRYTON_AUTH_LOCKOUT", 5*time.Minute),
+		AuthClientIPHeader: strings.TrimSpace(os.Getenv("KRYTON_AUTH_CLIENT_IP_HEADER")),
+		LoginNotice:        strings.TrimSpace(os.Getenv("KRYTON_LOGIN_NOTICE")),
 		AuditFile:          os.Getenv("KRYTON_AUDIT_FILE"),
 		AuditMaxEntries:    intEnv("KRYTON_AUDIT_MAX_ENTRIES", 10000),
 		AuditMaxFileBytes:  int64(intEnv("KRYTON_AUDIT_MAX_FILE_BYTES", 10<<20)),
@@ -289,6 +303,12 @@ func (c Config) Validate() error {
 		}
 	default:
 		return fmt.Errorf("unsupported KRYTON_AUTH_MODE %q", c.AuthMode)
+	}
+	if c.AuthMaxFailures < 0 || c.AuthFailureWindow < 0 || c.AuthLockout < 0 {
+		return errors.New("KRYTON_AUTH_MAX_FAILURES, KRYTON_AUTH_FAILURE_WINDOW and KRYTON_AUTH_LOCKOUT must not be negative")
+	}
+	if len([]rune(c.LoginNotice)) > 1000 {
+		return errors.New("KRYTON_LOGIN_NOTICE is longer than 1000 characters")
 	}
 	if c.OIDC.Enabled() {
 		// Single sign-on adds a way in next to API keys; it never replaces
@@ -473,6 +493,8 @@ func loadOIDC(allowInsecure bool) (oidc.Config, bool, error) {
 		ProviderName:    getenv("KRYTON_OIDC_PROVIDER_NAME", "SSO"),
 		SessionTTL:      durationEnv("KRYTON_OIDC_SESSION_TTL", 8*time.Hour),
 		AllowInsecure:   allowInsecure,
+		IdPLogout:       boolEnv("KRYTON_OIDC_IDP_LOGOUT", false),
+		SSOOnly:         boolEnv("KRYTON_OIDC_SSO_ONLY", false),
 	}
 	if m := strings.TrimSpace(os.Getenv("KRYTON_OIDC_ROLE_MAP")); m != "" {
 		dec := json.NewDecoder(strings.NewReader(m))

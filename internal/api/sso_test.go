@@ -17,6 +17,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/zyvorai/kryton/internal/audit"
 	"github.com/zyvorai/kryton/internal/auth"
 	"github.com/zyvorai/kryton/internal/catalog"
 	"github.com/zyvorai/kryton/internal/demo"
@@ -31,6 +32,7 @@ type ssoEnv struct {
 	idp    *oidctest.Provider
 	client *http.Client
 	key    string
+	audit  *audit.Store
 }
 
 func newSSOEnv(t *testing.T, groups ...any) *ssoEnv {
@@ -62,8 +64,9 @@ func newSSOEnv(t *testing.T, groups ...any) *ssoEnv {
 	cat, _ := catalog.Load("")
 	bus, _ := events.New(100, "", "", "", log)
 	var web fs.FS = fstest.MapFS{"index.html": {Data: []byte("ok")}}
+	e.audit, _ = audit.New(audit.Config{})
 	e.srv.Config.Handler = New(Config{Provider: demo.New(), Catalog: cat, Events: bus, Auth: a, SSO: sso, Metrics: metrics.New(), Web: web,
-		Projects: []string{"default"}, DefaultProject: "default", AuthMode: "apikey", Log: log}).Handler()
+		Projects: []string{"default"}, DefaultProject: "default", AuthMode: "apikey", Audit: e.audit, Log: log}).Handler()
 	e.srv.Start()
 	t.Cleanup(func() { e.srv.Close(); e.idp.Close() })
 	jar, _ := cookiejar.New(nil)
@@ -173,5 +176,32 @@ func TestSessionEndpointWhenSSOIsOff(t *testing.T) {
 	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, oidc.LoginPath, nil))
 	if w.Code == http.StatusFound {
 		t.Error("login route exists with SSO off")
+	}
+}
+
+func TestSSOSignInAndOutAreAudited(t *testing.T) {
+	e := newSSOEnv(t, "ops")
+	e.do("GET", oidc.LoginPath+"?return=/", nil, true)
+	e.do("POST", oidc.LogoutPath, nil, true)
+	items, _, _ := e.audit.Query(audit.Filter{})
+	var got []string
+	for i := len(items) - 1; i >= 0; i-- { // newest first
+		x := items[i]
+		got = append(got, x.Action+"/"+x.Actor+"/"+x.Result)
+		if x.Remote == "" {
+			t.Errorf("entry without a source address: %+v", x)
+		}
+	}
+	if strings.Join(got, ",") != "auth.login/sso:alice/success,auth.logout/sso:alice/success" {
+		t.Fatalf("audit: %v", got)
+	}
+}
+
+func TestSSOFailedSignInIsAudited(t *testing.T) {
+	e := newSSOEnv(t, "unrelated")
+	e.do("GET", oidc.LoginPath, nil, true)
+	items, _, _ := e.audit.Query(audit.Filter{})
+	if len(items) != 1 || items[0].Action != "auth.login.failed" || items[0].Result != audit.ResultDenied || !strings.Contains(items[0].Detail, "no_access") {
+		t.Fatalf("audit: %+v", items)
 	}
 }

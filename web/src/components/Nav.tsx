@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { useApp, type Page } from '../state';
 import type { Theme } from '../theme';
 import Icon from './Icon';
+import AccountMenu from './AccountMenu';
 
 const LINKS: { page: Page; label: string }[] = [
   { page: 'overview', label: 'Overview' },
@@ -70,9 +71,7 @@ export default function Nav({ theme, onToggleTheme, onSignOut }: { theme: Theme;
               <span>New machine</span>
             </button>
           )}
-          <button type="button" className="theme-toggle" onClick={onSignOut} aria-label="Sign out" title="Sign out">
-            <Icon name="logout" />
-          </button>
+          <AccountMenu onSignOut={onSignOut} />
           <button
             type="button"
             className="theme-toggle"

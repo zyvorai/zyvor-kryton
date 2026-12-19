@@ -33,13 +33,16 @@ Kryton uses the Go standard library only for this (no new dependency): discovery
 | `KRYTON_OIDC_CLIENT_SECRET` or `KRYTON_OIDC_CLIENT_SECRET_FILE` | *(none)* | Secret of a confidential client. Leave unset for a public client. Under Helm it comes from a Secret reference only |
 | `KRYTON_OIDC_REDIRECT_URL` | *(required)* | Absolute URL, must end in `/api/v1/auth/sso/callback`, registered exactly at the IdP. Its scheme decides the `Secure` cookie flag |
 | `KRYTON_OIDC_SCOPES` | `openid profile email` | Must include `openid`. Space or comma separated |
-| `KRYTON_OIDC_GROUPS_CLAIM` | `groups` | ID token claim holding group names (array of strings, or one string) |
+| `KRYTON_OIDC_GROUPS_CLAIM` | `groups` | Claim holding group names (array of strings, or one string). Read from the ID token; if it is absent there and role rules exist, Kryton asks the IdP's `userinfo` endpoint (same `sub` only) |
 | `KRYTON_OIDC_ROLE_MAP` | *(none)* | JSON array, see below |
 | `KRYTON_OIDC_DEFAULT_ROLE` | `viewer` | Role for a user no map entry matches |
 | `KRYTON_OIDC_DEFAULT_PROJECTS` | *(none)* | Projects the default role applies to. **With none, an unmatched user is refused** (least privilege) |
 | `KRYTON_OIDC_PROVIDER_NAME` | `SSO` | Button label: "Sign in with Veyron" |
 | `KRYTON_OIDC_SESSION_KEY` or `KRYTON_OIDC_SESSION_KEY_FILE` | random per start | At least 32 bytes. Without it sessions end at every restart and cannot be shared between replicas; krytond logs a warning |
 | `KRYTON_OIDC_SESSION_TTL` | `8h` | Session lifetime |
+| `KRYTON_OIDC_SSO_ONLY` | `false` | Hide the API key field on the sign-in screen. Presentation only: API keys still work for CI, and "Use an API key instead" (or `/?method=key`) brings the field back for break-glass use |
+| `KRYTON_OIDC_IDP_LOGOUT` | `false` | Sign-out also ends the session at the IdP (RP-initiated logout). Needs `end_session_endpoint` in discovery. Kryton sends `client_id` and `post_logout_redirect_uri=<console origin>/`; register that URL at the IdP. Without it the IdP session stays and the next "Sign in" may sign straight back in |
+| `KRYTON_LOGIN_NOTICE` | *(none)* | Plain text shown on the sign-in screen (see [AUTH.md](AUTH.md#sign-in-protection-and-audit)) |
 
 Startup fails (exit code 2) if the settings are inconsistent: SSO with `KRYTON_AUTH_MODE` other than `apikey`, a role map that names a project missing from `KRYTON_PROJECTS`, a bad role, an `http` issuer, or a configuration that would let nobody in. An unreachable IdP does not stop krytond; discovery is retried at the next sign-in and the error is logged.
 
@@ -105,7 +108,7 @@ make demo-login   # http://127.0.0.1:8080/ , prints a throwaway API key
 make demo-sso     # same plus a fake OIDC provider and a "Sign in with Veyron" button
 ```
 
-`make demo-sso` starts `internal/oidc/oidctest/cmd/fakeidp`, a stand-in IdP that signs in one made-up user (`alice`, admin) without a password. It listens on loopback only and is for testing; never point a real deployment at it. `PORT` and `IDP_PORT` change the ports.
+`make demo-sso` starts `internal/oidc/oidctest/cmd/fakeidp`, a stand-in IdP that signs in one made-up user (`alice`, admin) without a password. It listens on loopback only and is for testing; never point a real deployment at it. `PORT` and `IDP_PORT` change the ports. Try the options with `DEMO_SSO_ONLY=1` (hide the key field), `DEMO_IDP_LOGOUT=1` (provider sign-out), `DEMO_USERINFO_GROUPS=1` (groups served from `userinfo`) and `DEMO_NOTICE="text"` (sign-in notice).
 
 ## Troubleshooting
 
@@ -132,3 +135,5 @@ To see which groups the IdP sends, use the IdP's own token preview for the `kryt
 - Cookies are encrypted and authenticated with keys derived from `KRYTON_OIDC_SESSION_KEY`, with a different key per purpose, so a login cookie can never act as a session.
 - Writes made with the cookie need the CSRF token, and requests the browser marks `Sec-Fetch-Site: cross-site` are refused.
 - The client secret and session key are read from the environment or a file and are never logged or returned by any endpoint.
+- Sessions are sealed cookies with no server-side list, so an administrator cannot end one early: signing out clears the browser's cookie only, and a copied cookie stays valid until it expires (`KRYTON_OIDC_SESSION_TTL`). Keep the TTL short; changing `KRYTON_OIDC_SESSION_KEY` ends every session at once.
+- Sign-in, failed sign-in and sign-out are audited with the source address; see [AUTH.md](AUTH.md#sign-in-protection-and-audit).

@@ -54,7 +54,9 @@ type Config struct {
 	Events   *events.Bus
 	Auth     *auth.Authenticator
 	// SSO serves browser single sign-on routes; nil when OIDC is off.
-	SSO                *oidc.Handler
+	SSO *oidc.Handler
+	// LoginNotice is shown on the console sign-in screen.
+	LoginNotice        string
 	Metrics            *metrics.Metrics
 	Web                fs.FS
 	Projects           []string
@@ -114,6 +116,7 @@ type Server struct {
 	events             *events.Bus
 	auth               *auth.Authenticator
 	sso                *oidc.Handler
+	loginNotice        string
 	metrics            *metrics.Metrics
 	web                fs.FS
 	projects           []string
@@ -217,7 +220,7 @@ func New(cfg Config) *Server {
 		audit: cfg.Audit, quotas: cfg.Quotas, webhooks: cfg.Webhooks, schedules: cfg.Schedules,
 		protections: cfg.Protections, runner: cfg.ScheduleRunner,
 		metricsToken: cfg.MetricsToken, metricsPublic: cfg.MetricsPublic, defaultTTL: cfg.DefaultTTLMinutes,
-		p: cfg.Provider, catalog: cfg.Catalog, events: cfg.Events, auth: cfg.Auth, sso: cfg.SSO, metrics: cfg.Metrics, web: cfg.Web,
+		p: cfg.Provider, catalog: cfg.Catalog, events: cfg.Events, auth: cfg.Auth, sso: cfg.SSO, loginNotice: cfg.LoginNotice, metrics: cfg.Metrics, web: cfg.Web,
 		projects: cfg.Projects, defaultProject: cfg.DefaultProject, authMode: cfg.AuthMode,
 		dockurDataDir: cfg.DockurDataDir, dockurRuntime: cfg.DockurRuntime, imageNamespace: cfg.ImageNamespace,
 		namespacePrefix: cfg.NamespacePrefix, storageClass: cfg.StorageClass, storageStore: cfg.StorageStore, storageSetup: cfg.StorageSetup, settingsStore: cfg.SettingsStore, kubeClient: cfg.KubeClient, golden: cfg.Golden, jobs: cfg.Jobs, inventory: cfg.Inventory, log: cfg.Log,
@@ -232,6 +235,7 @@ func New(cfg Config) *Server {
 	if s.metrics != nil && s.p != nil {
 		s.metrics.AddCollector(s.collectMetrics)
 	}
+	s.wireAuthEvents()
 	return s
 }
 
@@ -337,7 +341,7 @@ func (s *Server) Handler() http.Handler {
 		// The console asks this on load to decide whether to show the SSO button.
 		root.HandleFunc("GET "+oidc.SessionPath, func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Cache-Control", "no-store")
-			jsonResponse(w, http.StatusOK, oidc.SessionInfo{})
+			jsonResponse(w, http.StatusOK, oidc.SessionInfo{Notice: s.loginNotice})
 		})
 	}
 	api := s.auditActor(s.rateLimit(s.jsonRouteErrors(apiMux)))

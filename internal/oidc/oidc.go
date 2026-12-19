@@ -76,6 +76,20 @@ type Config struct {
 	// AllowInsecure permits http:// issuer and redirect URLs on non-loopback
 	// hosts (KRYTON_ALLOW_INSECURE). Never set it in production.
 	AllowInsecure bool
+	// IdPLogout makes sign-out also end the session at the identity provider
+	// (RP-initiated logout), when its discovery document has an
+	// end_session_endpoint. The post-logout URL is the console root, which must
+	// be registered at the IdP.
+	IdPLogout bool
+	// SSOOnly asks the console to hide the API key field on the sign-in screen.
+	// It is presentation only: API keys keep working for automation.
+	SSOOnly bool
+	// LoginNotice is plain text shown on the sign-in screen (for example a
+	// legal or acceptable-use notice).
+	LoginNotice string
+	// ClientIPHeader names a header set by a trusted reverse proxy that holds
+	// the client address (see auth.ClientIP); it only affects audit records.
+	ClientIPHeader string
 
 	// Test hooks.
 	HTTPClient *http.Client
@@ -156,6 +170,35 @@ type discovery struct {
 	TokenURL    string   `json:"token_endpoint"`
 	JWKSURL     string   `json:"jwks_uri"`
 	AuthMethods []string `json:"token_endpoint_auth_methods_supported"`
+	UserinfoURL string   `json:"userinfo_endpoint"`
+	EndSession  string   `json:"end_session_endpoint"`
+}
+
+// Event kinds sent to the observer (see Handler.SetObserver).
+const (
+	EventLogin       = "login"        // a session was created
+	EventLoginFailed = "login_failed" // the flow ended without a session; Detail is the console error code
+	EventLogout      = "logout"       // a session was ended by the user
+)
+
+// Event is a sign-in occurrence for the audit log. It never holds a token.
+type Event struct {
+	Kind   string
+	User   string // "sso:<name>" once known
+	Role   auth.Role
+	Remote string
+	Detail string
+}
+
+// SetObserver receives sign-in events. Call it before serving requests.
+func (h *Handler) SetObserver(f func(Event)) { h.observer = f }
+
+func (h *Handler) emit(r *http.Request, e Event) {
+	if h.observer == nil {
+		return
+	}
+	e.Remote = auth.ClientIP(r, h.cfg.ClientIPHeader)
+	h.observer(e)
 }
 
 // Handler serves the sign-in routes and resolves session cookies.
@@ -167,6 +210,7 @@ type Handler struct {
 	client   *http.Client
 	now      func() time.Time
 	log      *slog.Logger
+	observer func(Event)
 
 	mu       sync.Mutex
 	disc     *discovery
@@ -369,43 +413,47 @@ func (h *Handler) callback(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	// The login cookie is single use whatever happens next.
 	http.SetCookie(w, h.cookie(h.flowName, "", -1))
+	fail := func(code string) {
+		h.emit(r, Event{Kind: EventLoginFailed, Detail: code})
+		redirectError(w, r, code)
+	}
 	c, err := r.Cookie(h.flowName)
 	if err != nil {
 		h.log.Warn("sso callback: login cookie missing")
-		redirectError(w, r, "state")
+		fail("state")
 		return
 	}
 	var flow flowState
 	if err := h.flows.open(c.Value, &flow); err != nil || flow.expired(h.now()) {
 		h.log.Warn("sso callback: login cookie invalid or expired")
-		redirectError(w, r, "state")
+		fail("state")
 		return
 	}
 	q := r.URL.Query()
 	if subtle.ConstantTimeCompare([]byte(q.Get("state")), []byte(flow.State)) != 1 {
 		h.log.Warn("sso callback: state mismatch")
-		redirectError(w, r, "state")
+		fail("state")
 		return
 	}
 	if e := q.Get("error"); e != "" {
 		h.log.Warn("sso callback: IdP refused sign-in", "error", e, "description", truncate(q.Get("error_description"), 200))
-		redirectError(w, r, "denied")
+		fail("denied")
 		return
 	}
 	code := q.Get("code")
 	if code == "" {
-		redirectError(w, r, "state")
+		fail("state")
 		return
 	}
 	p, code2 := h.complete(r.Context(), code, flow)
 	if code2 != "" {
-		redirectError(w, r, code2)
+		fail(code2)
 		return
 	}
 	now := h.now()
 	csrf, err := randomToken(32)
 	if err != nil {
-		redirectError(w, r, "unavailable")
+		fail("unavailable")
 		return
 	}
 	sealed, err := h.sessions.seal(sessionData{
@@ -413,11 +461,12 @@ func (h *Handler) callback(w http.ResponseWriter, r *http.Request) {
 		CSRF: csrf, Issued: now.Unix(), Expires: now.Add(h.cfg.SessionTTL).Unix(),
 	})
 	if err != nil {
-		redirectError(w, r, "unavailable")
+		fail("unavailable")
 		return
 	}
 	http.SetCookie(w, h.cookie(h.sessName, sealed, int(h.cfg.SessionTTL.Seconds())))
 	h.log.Info("sso sign-in", "user", p.Name)
+	h.emit(r, Event{Kind: EventLogin, User: p.Name, Role: p.Role})
 	http.Redirect(w, r, flow.Return, http.StatusFound)
 }
 
@@ -429,7 +478,7 @@ func (h *Handler) complete(ctx context.Context, code string, flow flowState) (au
 		h.log.Error("sso callback: IdP unavailable", "error", err)
 		return auth.Principal{}, "unavailable"
 	}
-	idToken, err := h.exchange(ctx, d, code, flow.Verifier)
+	idToken, accessToken, err := h.exchange(ctx, d, code, flow.Verifier)
 	if err != nil {
 		h.log.Warn("sso callback: code exchange failed", "error", err)
 		return auth.Principal{}, "exchange"
@@ -439,6 +488,7 @@ func (h *Handler) complete(ctx context.Context, code string, flow flowState) (au
 		h.log.Warn("sso callback: ID token rejected", "error", err)
 		return auth.Principal{}, "token"
 	}
+	h.fillGroupsFromUserinfo(ctx, d, cl, accessToken)
 	p, err := h.cfg.mapPrincipal(cl)
 	if err != nil {
 		h.log.Warn("sso callback: no access", "user", displayName(cl))
@@ -447,7 +497,7 @@ func (h *Handler) complete(ctx context.Context, code string, flow flowState) (au
 	return p, ""
 }
 
-func (h *Handler) exchange(ctx context.Context, d *discovery, code, verifier string) (string, error) {
+func (h *Handler) exchange(ctx context.Context, d *discovery, code, verifier string) (idToken, accessToken string, err error) {
 	form := url.Values{
 		"grant_type":    {"authorization_code"},
 		"code":          {code},
@@ -463,9 +513,9 @@ func (h *Handler) exchange(ctx context.Context, d *discovery, code, verifier str
 	} else {
 		basic = true
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, d.TokenURL, strings.NewReader(form.Encode()))
-	if err != nil {
-		return "", err
+	req, rerr := http.NewRequestWithContext(ctx, http.MethodPost, d.TokenURL, strings.NewReader(form.Encode()))
+	if rerr != nil {
+		return "", "", rerr
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Accept", "application/json")
@@ -474,25 +524,26 @@ func (h *Handler) exchange(ctx context.Context, d *discovery, code, verifier str
 	}
 	resp, err := h.client.Do(req) // #nosec G704 -- token endpoint comes from the configured issuer's discovery document
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	defer func() { _ = resp.Body.Close() }()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	var tr struct {
-		IDToken string `json:"id_token"`
-		Error   string `json:"error"`
+		IDToken     string `json:"id_token"`
+		AccessToken string `json:"access_token"`
+		Error       string `json:"error"`
 	}
 	_ = json.Unmarshal(body, &tr)
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("token endpoint answered HTTP %d (%s)", resp.StatusCode, tr.Error)
+		return "", "", fmt.Errorf("token endpoint answered HTTP %d (%s)", resp.StatusCode, tr.Error)
 	}
 	if tr.IDToken == "" {
-		return "", errors.New("token endpoint returned no id_token (is the openid scope granted?)")
+		return "", "", errors.New("token endpoint returned no id_token (is the openid scope granted?)")
 	}
-	return tr.IDToken, nil
+	return tr.IDToken, tr.AccessToken, nil
 }
 
 func (h *Handler) verifyIDToken(ctx context.Context, d *discovery, tok, nonce string) (claims, error) {
@@ -519,13 +570,80 @@ func (h *Handler) verifyIDToken(ctx context.Context, d *discovery, tok, nonce st
 	return cl, nil
 }
 
+// fillGroupsFromUserinfo asks the IdP's userinfo endpoint for the groups claim
+// when the ID token has none (some IdPs keep large claims out of the token).
+// It only runs when role rules exist, the claim is absent and the IdP offers
+// the endpoint; the answer must belong to the same subject. Failure is not
+// fatal: the user then simply matches no group rule.
+func (h *Handler) fillGroupsFromUserinfo(ctx context.Context, d *discovery, cl claims, accessToken string) {
+	if len(h.cfg.Rules) == 0 || len(cl.groups(h.cfg.GroupsClaim)) > 0 || d.UserinfoURL == "" || accessToken == "" {
+		return
+	}
+	if err := checkURL("userinfo_endpoint", d.UserinfoURL, h.cfg.AllowInsecure); err != nil {
+		h.log.Warn("sso callback: userinfo endpoint ignored", "error", err)
+		return
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, d.UserinfoURL, nil)
+	if err != nil {
+		return
+	}
+	req.Header.Set("Authorization", "Bearer "+accessToken)
+	req.Header.Set("Accept", "application/json")
+	resp, err := h.client.Do(req) // #nosec G704 -- endpoint comes from the configured issuer's discovery document
+	if err != nil {
+		h.log.Warn("sso callback: userinfo request failed", "error", err)
+		return
+	}
+	defer func() { _ = resp.Body.Close() }()
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
+	if err != nil || resp.StatusCode != http.StatusOK {
+		h.log.Warn("sso callback: userinfo request refused", "status", resp.StatusCode)
+		return
+	}
+	var ui claims
+	if json.Unmarshal(body, &ui) != nil {
+		return
+	}
+	if sub := cl.str("sub"); sub == "" || subtle.ConstantTimeCompare([]byte(ui.str("sub")), []byte(sub)) != 1 {
+		h.log.Warn("sso callback: userinfo subject does not match the ID token; ignored")
+		return
+	}
+	if v, ok := ui[h.cfg.GroupsClaim]; ok {
+		cl[h.cfg.GroupsClaim] = v
+	}
+}
+
+// LogoutResult is the JSON answer of POST /api/v1/auth/sso/logout when the
+// identity provider should also end its session; otherwise the answer is 204.
+type LogoutResult struct {
+	RedirectURL string `json:"redirectUrl"`
+}
+
 func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("Sec-Fetch-Site") == "cross-site" {
 		http.Error(w, "forbidden", http.StatusForbidden)
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
+	s, had := h.readSession(r)
 	http.SetCookie(w, h.cookie(h.sessName, "", -1))
+	if had {
+		h.emit(r, Event{Kind: EventLogout, User: s.Name, Role: s.Role})
+	}
+	if had && h.cfg.IdPLogout {
+		if d, err := h.discover(r.Context()); err == nil && d.EndSession != "" && checkURL("end_session_endpoint", d.EndSession, h.cfg.AllowInsecure) == nil {
+			u, _ := url.Parse(d.EndSession)
+			q := u.Query()
+			q.Set("client_id", h.cfg.ClientID)
+			if back, err := url.Parse(h.cfg.RedirectURL); err == nil {
+				q.Set("post_logout_redirect_uri", back.Scheme+"://"+back.Host+"/")
+			}
+			u.RawQuery = q.Encode()
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(LogoutResult{RedirectURL: u.String()})
+			return
+		}
+	}
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -538,10 +656,14 @@ type SessionInfo struct {
 	Name          string `json:"name,omitempty"`
 	ExpiresAt     string `json:"expiresAt,omitempty"`
 	CSRFToken     string `json:"csrfToken,omitempty"`
+	// SSOOnly asks the console to hide the API key field; Notice is shown on
+	// the sign-in screen. Both are public by design.
+	SSOOnly bool   `json:"ssoOnly,omitempty"`
+	Notice  string `json:"notice,omitempty"`
 }
 
 func (h *Handler) session(w http.ResponseWriter, r *http.Request) {
-	info := SessionInfo{Enabled: true, ProviderName: h.cfg.ProviderName, LoginURL: LoginPath}
+	info := SessionInfo{Enabled: true, ProviderName: h.cfg.ProviderName, LoginURL: LoginPath, SSOOnly: h.cfg.SSOOnly, Notice: h.cfg.LoginNotice}
 	if s, ok := h.readSession(r); ok {
 		info.Authenticated, info.Name, info.CSRFToken = true, s.Name, s.CSRF
 		info.ExpiresAt = time.Unix(s.Expires, 0).UTC().Format(time.RFC3339)
@@ -588,7 +710,8 @@ func (h *Handler) Resolve(r *http.Request) (auth.Principal, bool, error) {
 			return auth.Principal{}, false, errors.New("missing or wrong " + CSRFHeader)
 		}
 	}
-	return auth.Principal{Name: s.Name, Role: s.Role, Projects: s.Projects, Grants: s.Grants}, true, nil
+	return auth.Principal{Name: s.Name, Role: s.Role, Projects: s.Projects, Grants: s.Grants, Method: "sso",
+		ExpiresAt: time.Unix(s.Expires, 0).UTC().Format(time.RFC3339)}, true, nil
 }
 
 func safeMethod(m string) bool {

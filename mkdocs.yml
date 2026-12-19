@@ -48,6 +48,7 @@ nav:
       - User guide: USER-GUIDE.md
       - Authentication: AUTH.md
       - Single sign-on (OIDC): SSO.md
+      - Sign-in gaps and next steps: ux-auth-gaps.md
       - User readiness: USER.md
   - Deployment:
       - Production deployment: DEPLOYMENT.md

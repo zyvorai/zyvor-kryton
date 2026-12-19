@@ -106,7 +106,16 @@ export type Capabilities = {
   goldenImages: boolean;
 };
 
-export type Me = { name: string; role?: string; projects?: string[] };
+export type Me = {
+  name: string;
+  role?: string;
+  projects?: string[];
+  grants?: Record<string, string>;
+  /** How this browser signed in: apikey, sso, proxy or disabled. */
+  method?: string;
+  /** When a browser SSO session ends (RFC 3339). */
+  expiresAt?: string;
+};
 
 export type Summary = {
   project: string;

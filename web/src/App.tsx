@@ -89,7 +89,11 @@ export default function App() {
 
   const signOut = async () => {
     clearToken();
-    await ssoSignOut();
+    const idpLogout = await ssoSignOut();
+    if (idpLogout) {
+      window.location.assign(idpLogout); // the provider sends the browser back to the console root
+      return;
+    }
     setSession((s) => s + 1);
     toLogin('');
   };
