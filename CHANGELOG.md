@@ -6,6 +6,10 @@ For narrative release write-ups (what changed and why, aimed at operators), see 
 
 ## [Unreleased]
 
+### Fixed
+
+- The container image builds with Go 1.27.5 (was 1.27.4), which closes six HIGH standard-library advisories (CVE-2026-97044, -97047, -97048, -97049, -97050, -97053) the image scan flagged on main.
+
 ### Added
 
 - Kryton has its own brand: a hexagonal "K" mark (a stem block and a chevron block), wordmark, mono mark, favicon and social card under `docs/assets/brand/`. They replace the shared Zyvor "Z" in the console, the sign-in page, the README, the docs site, the Pages site and the social cards. `krytonctl --help` prints a one-line banner (plain text when piped or when `NO_COLOR` is set), and the MCP `initialize` result carries a `title` and `icons`.
