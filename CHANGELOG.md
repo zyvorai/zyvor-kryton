@@ -6,6 +6,16 @@ For narrative release write-ups (what changed and why, aimed at operators), see 
 
 ## [Unreleased]
 
+### Added
+
+- Kryton has its own brand: a hexagonal "K" mark (a stem block and a chevron block), wordmark, mono mark, favicon and social card under `docs/assets/brand/`. They replace the shared Zyvor "Z" in the console, the sign-in page, the README, the docs site, the Pages site and the social cards. `krytonctl --help` prints a one-line banner (plain text when piped or when `NO_COLOR` is set), and the MCP `initialize` result carries a `title` and `icons`.
+- Console: Kryton orange accent, refined sign-in (Haven/SSO first, API key as the fallback, clearer errors), hexagon empty states, orange focus ring and toasts. Command palette (Ctrl/Cmd-K, or press `?` for the shortcut list), "Connect an agent" card in Settings with copy-ready `krytonctl mcp serve` snippets for Claude Code and Claude Desktop, CSV export on Activity.
+- New machine dialog: size presets per OS (Windows defaults to 2 vCPU / 4 GiB), template search, the last template you used is remembered, a "Windows takes a while" notice with an estimate, and a warning when the name is already taken.
+
+### Changed
+
+- The default machine name now follows the chosen template (`linux-01`, `tiny11-01`, `win11-01`, `winsrv-01`) and skips names that already exist, instead of always saying `linux-01` for a Windows template once you switched tabs.
+
 ### Fixed
 
 - Provider sign-out (`KRYTON_OIDC_IDP_LOGOUT=true`) now sends `id_token_hint`, so identity providers such as Haven end the session without their own "Sign out?" confirmation page. The ID token is kept only in the encrypted session cookie (never logged); when it would push the cookie over about 3.6 KB it is dropped and sign-out sends `logout_hint` instead. Nothing new is stored when provider sign-out is off.

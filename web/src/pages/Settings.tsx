@@ -6,6 +6,7 @@ import { api, apiReport } from '../api';
 import { useApp } from '../state';
 import { fmtDateTime, methodLabel } from '../lib/format';
 import { Card, Chip, DefList, FindingRow, PageHero } from '../components/kit';
+import { AgentCard } from '../components/AgentCard';
 import JobConsole from '../components/JobConsole';
 import type { AtlasTest, ConnectionTest, Settings, StorageInventory } from '../types';
 
@@ -61,6 +62,7 @@ export default function SettingsPage({ onSignOut }: { onSignOut: () => void }) {
         </Card>
       </div>
       <ConnectionCard />
+      <AgentCard />
       <RuntimeCard />
       <AtlasCard />
       {caps?.provider === 'kubevirt' && <StorageCard />}

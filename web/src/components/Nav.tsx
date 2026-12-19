@@ -29,8 +29,8 @@ export default function Nav({ theme, onToggleTheme, onSignOut }: { theme: Theme;
     <nav className="nav" aria-label="Global">
       <div className="nav-inner">
         <button type="button" className="brand" onClick={() => app.go('overview')} aria-label="Kryton home">
-          <img src="/zyvor-mark.svg" alt="" className="brand-mark" aria-hidden />
-          Kryton
+          <img src="/mark.svg" alt="" className="brand-mark" aria-hidden />
+          <span className="brand-name">Kryton</span>
         </button>
         <div className="navlinks" ref={links}>
           {LINKS.map((l) => (

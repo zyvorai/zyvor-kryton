@@ -1,6 +1,6 @@
 <div align="center">
 
-# Kryton
+<h1><img src="docs/assets/brand/wordmark.svg" alt="Kryton" height="56"></h1>
 
 [![CI](https://github.com/zyvorai/zyvor-kryton/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-kryton/actions/workflows/ci.yml)
 [![License: Zyvor Production](https://img.shields.io/badge/license-Zyvor%20Production%20Licence%20v2.0-blue.svg)](LICENSE)
@@ -62,6 +62,17 @@ From [CHANGELOG.md](CHANGELOG.md) (1.1.0 to 1.4.4, plus the *Unreleased* changes
 ![Capabilities at a glance: API, Providers, Operate, Secure](docs/ux/readme-capabilities.jpg)
 
 ---
+
+## The console
+
+<p align="center">
+  <img src="docs/assets/screens/signin.jpg" alt="Kryton sign-in with Haven SSO first and an API key fallback" width="49%">
+  <img src="docs/assets/screens/machines.jpg" alt="Kryton machines list" width="49%">
+  <img src="docs/assets/screens/create-machine.jpg" alt="New machine dialog on the Windows tab with size presets and a first-install notice" width="49%">
+  <img src="docs/assets/screens/machine-drawer.jpg" alt="Machine drawer with Stop, Console, Snapshot, Protect and Delete" width="49%">
+</p>
+
+Press `Ctrl/Cmd-K` for the command palette and `?` for the keyboard shortcuts. Brand assets (mark, wordmark, favicon, social card) live in [`docs/assets/brand/`](docs/assets/brand/).
 
 ## How it fits together
 

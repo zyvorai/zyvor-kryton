@@ -46,6 +46,8 @@ go run ./cmd/krytonctl delete <uuid>
 
 ### UI walkthrough
 
+![Kryton console: overview in dark mode](assets/screens/overview-dark.jpg)
+
 1. **Overview** — project summary and recent activity  
 2. **Machines** — create, start/stop, open console, snapshots (demo simulates progress)  
 3. **Images** — catalog of Windows image IDs  

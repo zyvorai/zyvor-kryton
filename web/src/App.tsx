@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AUTH_REQUIRED, clearToken, ensureAuth, openAccess, restoreSsoReturn, setUnauthorizedHandler, ssoSession, ssoSignOut, token } from './api';
 import { AppProvider, useApp, type Page } from './state';
 import { shortcutFor } from './lib/shortcuts';
+import { CommandPalette, ShortcutHelp } from './components/CommandPalette';
 import Nav from './components/Nav';
 import Toasts from './components/Toasts';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -128,6 +129,7 @@ function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleThem
   const app = useApp();
   const main = useRef<HTMLElement | null>(null);
   const first = useRef(true);
+  const [overlay, setOverlay] = useState<'palette' | 'help' | null>(null);
 
   // Each page has its own tab title, and moving between pages moves focus to the new content
   // (so keyboard and screen-reader users are not left on the nav button they just pressed).
@@ -148,6 +150,16 @@ function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleThem
     const onKey = (e: KeyboardEvent) => {
       if (!ready || createFor || detailId || confirmReq) return;
       const t = e.target as HTMLElement | null;
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOverlay((o) => (o === 'palette' ? null : 'palette'));
+        return;
+      }
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !['input', 'textarea', 'select'].includes((t?.tagName || '').toLowerCase()) && !t?.isContentEditable) {
+        e.preventDefault();
+        setOverlay('help');
+        return;
+      }
       const act = shortcutFor(
         { key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, targetTag: t?.tagName, editable: !!t?.isContentEditable },
         pending,
@@ -205,10 +217,15 @@ function Shell({ theme, onToggleTheme, onSignOut }: { theme: Theme; onToggleThem
         <a href="https://zyvor.dev" target="_blank" rel="noopener noreferrer">
           Zyvor
         </a>{' '}
-        · Zyvor Production Licence v2.0
+        · Zyvor Production Licence v2.0 ·{' '}
+        <button type="button" className="footer-link" onClick={() => setOverlay('help')}>
+          Keyboard shortcuts
+        </button>
       </footer>
       {app.createFor && <CreateMachine />}
       {app.detailId && <MachineDetail />}
+      {overlay === 'palette' && !app.createFor && !app.detailId && <CommandPalette onClose={() => setOverlay(null)} onToggleTheme={onToggleTheme} />}
+      {overlay === 'help' && <ShortcutHelp onClose={() => setOverlay(null)} />}
       <ConfirmDialog />
       <Toasts />
     </>

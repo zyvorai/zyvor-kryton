@@ -70,6 +70,20 @@ export default function Activity() {
     }
   };
 
+  const exportCsv = () => {
+    const q = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [['time', 'type', 'subject', 'machine', 'project'].join(',')].concat(
+      items.map((e) => [e.time, e.type, e.subject, e.data?.name || e.data?.machineId, e.data?.project].map(q).join(',')),
+    );
+    const url = URL.createObjectURL(new Blob([rows.join('\n') + '\n'], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kryton-activity.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    app.toast(`Exported ${items.length} events`);
+  };
+
   return (
     <div className="page">
       <PageHero
@@ -77,10 +91,15 @@ export default function Activity() {
         title="Activity, without the noise."
         lede="Provider-neutral lifecycle events. The same stream is available to webhooks and other products."
         actions={
-          <button type="button" className="btn-refresh" onClick={refresh}>
-            <Icon name="refresh" size={14} />
-            Refresh
-          </button>
+          <>
+            <button type="button" className="btn-secondary" onClick={exportCsv} disabled={!items.length}>
+              Export CSV
+            </button>
+            <button type="button" className="btn-refresh" onClick={refresh}>
+              <Icon name="refresh" size={14} />
+              Refresh
+            </button>
+          </>
         }
       />
       <div className="card inline-form" role="group" aria-label="Event filters">

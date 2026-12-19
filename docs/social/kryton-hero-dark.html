@@ -8,15 +8,15 @@
   Build: ./docs/social/build-hero-dark.sh  ->  kryton-hero-dark.jpg (2400x1260)
 -->
 <style>
-  :root { --blue:#0071e3; --signal:#2997ff; --cyan:#64d2ff; --green:#30d158; --amber:#ff9f0a; --red:#ff453a; --violet:#bf5af2;
+  :root { --blue:#d9480f; --signal:#ff7a2e; --cyan:#ffb020; --green:#30d158; --amber:#ff9f0a; --red:#ff453a; --violet:#bf5af2;
     --sans:'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif; --mono:'SF Mono',Menlo,Consolas,monospace; }
   * { box-sizing:border-box; }
   html,body { margin:0; padding:0; }
   body { width:1200px; height:630px; overflow:hidden; color:#f5f5f7; font-family:var(--sans); position:relative; background:#000; }
   .aurora { position:absolute; inset:0;
-    background:radial-gradient(720px 460px at 80% 16%, rgba(41,151,255,.34), transparent 62%),
-               radial-gradient(600px 420px at 104% 98%, rgba(100,210,255,.16), transparent 60%),
-               radial-gradient(520px 380px at 6% 110%, rgba(0,113,227,.28), transparent 60%); }
+    background:radial-gradient(720px 460px at 80% 16%, rgba(255,122,46,.34), transparent 62%),
+               radial-gradient(600px 420px at 104% 98%, rgba(255,176,32,.16), transparent 60%),
+               radial-gradient(520px 380px at 6% 110%, rgba(217,72,15,.28), transparent 60%); }
   .copy { position:absolute; left:60px; top:52px; width:560px; z-index:3; }
   .brand { display:flex; align-items:center; gap:12px; font-family:var(--mono); font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#a1a1a6; }
   .brand b { color:#fff; }
@@ -30,7 +30,7 @@
   .stat span { font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:#8e8e93; }
   .pill { position:absolute; left:60px; bottom:40px; display:flex; gap:10px; z-index:3; }
   .pill span { font-family:var(--mono); font-size:13.5px; font-weight:700; padding:7px 13px; border-radius:18px; border:1.5px solid rgba(255,255,255,.2); color:#e5e5ea; background:rgba(0,0,0,.6); }
-  .pill span.b { background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 0 24px rgba(0,113,227,.55); }
+  .pill span.b { background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 0 24px rgba(217,72,15,.55); }
   .art { position:absolute; left:520px; top:0; width:680px; height:630px; z-index:2; }
   .art svg { display:block; }
   #labels { position:absolute; inset:0; z-index:4; pointer-events:none; }
@@ -38,7 +38,7 @@
   .lbl b { display:block; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#e5e5ea; }
   .lbl span { display:block; margin-top:3px; }
   .lbl.box { padding:7px 12px; border-radius:12px; background:rgba(8,10,14,.85); border:1px solid rgba(255,255,255,.14); }
-  .lbl.chip { padding:6px 11px; border-radius:13px; font-size:12.5px; font-weight:700; color:#cfe6ff; background:rgba(10,20,35,.85); border:1px solid rgba(41,151,255,.5); box-shadow:0 0 16px rgba(41,151,255,.2); }
+  .lbl.chip { padding:6px 11px; border-radius:13px; font-size:12.5px; font-weight:700; color:#cfe6ff; background:rgba(28,14,8,.85); border:1px solid rgba(255,122,46,.5); box-shadow:0 0 16px rgba(255,122,46,.2); }
   .lbl.chip span { display:inline; margin:0; }
   .lbl.left { transform:translate(0,-50%); text-align:left; }
   .lbl.right { transform:translate(-100%,-50%); text-align:right; }
@@ -50,7 +50,7 @@
 <div class="art"><svg id="art" width="680" height="630" viewBox="0 0 680 630" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <div id="labels"></div>
 <div class="copy">
-  <div class="brand"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><defs><linearGradient id="zb" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff5a15"/><stop offset="1" stop-color="#cc420a"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#zb)"/><path d="M18.5,20.5 45.5,20.5 18.5,43.5 45.5,43.5" fill="none" stroke="#fff" stroke-width="8.3" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Zyvor</b><span>&middot;</span><span>Windows + Linux machine control plane</span></div>
+  <div class="brand"><img src="../assets/brand/mark.svg" width="34" height="34" alt=""><b>by Zyvor</b><span>&middot;</span><span>Windows + Linux machine control plane</span></div>
   <div class="word">Kryton</div>
   <div class="tag">One stable machine API.<br><em>Real Windows and Linux behind it.</em></div>
   <div class="lede">One REST and CloudEvents contract for Windows and Linux machines: an in-memory demo, dockur/windows in a lab, libvirt on a KVM host, or KubeVirt.</div>
@@ -67,7 +67,7 @@ var Z = (function () {
   function label(x, y, inner, cls, style) { var d = document.createElement('div'); d.className = 'lbl ' + (cls || ''); d.style.left = (520 + x) + 'px'; d.style.top = y + 'px'; if (style) d.setAttribute('style', d.getAttribute('style') + ';' + style); d.innerHTML = inner; labels.appendChild(d); return d; }
   return { NS: NS, svg: svg, W: 680, H: 630, rnd: rnd, el: el, g: g, label: label,
     reseed: function (s) { seed = s; },
-    c: { blue: '#0071e3', signal: '#2997ff', cyan: '#64d2ff', green: '#30d158', amber: '#ff9f0a', red: '#ff453a', violet: '#bf5af2', teal: '#40c8e0', indigo: '#5e5ce6', pink: '#ff375f', white: '#f5f5f7', grey: '#8e8e93' } };
+    c: { blue: '#d9480f', signal: '#ff7a2e', cyan: '#ffb020', green: '#30d158', amber: '#ff9f0a', red: '#ff453a', violet: '#bf5af2', teal: '#40c8e0', indigo: '#5e5ce6', pink: '#ff375f', white: '#f5f5f7', grey: '#8e8e93' } };
 })();
 (function () {
 // Kryton: an isometric field of four-pane windows; one floating API slab beams down to four lit machines,
@@ -76,10 +76,10 @@ var C = Z.c, W = 100, H = 50, N = 5, ox = 390, oy = 236;
 var defs = Z.el('defs', {});
 defs.innerHTML = '<filter id="kr-gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
   '<filter id="kr-sf" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>' +
-  '<linearGradient id="kr-lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8f0ff"/><stop offset=".5" stop-color="#64d2ff"/><stop offset="1" stop-color="#2997ff"/></linearGradient>' +
-  '<linearGradient id="kr-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64d2ff" stop-opacity=".55"/><stop offset="1" stop-color="#64d2ff" stop-opacity=".04"/></linearGradient>' +
-  '<linearGradient id="kr-col" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64d2ff" stop-opacity=".02"/><stop offset="1" stop-color="#64d2ff" stop-opacity=".3"/></linearGradient>' +
-  '<linearGradient id="kr-slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2997ff" stop-opacity=".35"/><stop offset="1" stop-color="#0071e3" stop-opacity=".12"/></linearGradient>' +
+  '<linearGradient id="kr-lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c8f0ff"/><stop offset=".5" stop-color="#ffb020"/><stop offset="1" stop-color="#ff7a2e"/></linearGradient>' +
+  '<linearGradient id="kr-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb020" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity=".04"/></linearGradient>' +
+  '<linearGradient id="kr-col" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb020" stop-opacity=".02"/><stop offset="1" stop-color="#ffb020" stop-opacity=".3"/></linearGradient>' +
+  '<linearGradient id="kr-slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a2e" stop-opacity=".35"/><stop offset="1" stop-color="#d9480f" stop-opacity=".12"/></linearGradient>' +
   '<linearGradient id="kr-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143462"/><stop offset="1" stop-color="#08121f"/></linearGradient>';
 function iso(i, j, h) { return [ox + (i - j) * W / 2, oy + (i + j) * H / 2 - (h || 0)]; }
 function f(v) { return v.toFixed(1); }
@@ -88,10 +88,10 @@ function quad(i0, j0, i1, j1, h) { return [iso(i0, j0, h), iso(i1, j0, h), iso(i
 function poly(pts) { return 'M' + pts.map(pt).join(' L') + 'Z'; }
 
 // ground glow and faint grid extending outward
-Z.el('ellipse', { cx: ox, cy: oy + N * H / 2, rx: 290, ry: 140, fill: '#0071e3', opacity: .18, filter: 'url(#kr-sf)' });
+Z.el('ellipse', { cx: ox, cy: oy + N * H / 2, rx: 290, ry: 140, fill: '#d9480f', opacity: .18, filter: 'url(#kr-sf)' });
 for (var k = -1; k <= N + 1; k++) {
-  Z.el('path', { d: 'M' + pt(iso(k, -1)) + ' L' + pt(iso(k, N + 1)), stroke: 'rgba(100,170,255,.09)' });
-  Z.el('path', { d: 'M' + pt(iso(-1, k)) + ' L' + pt(iso(N + 1, k)), stroke: 'rgba(100,170,255,.09)' });
+  Z.el('path', { d: 'M' + pt(iso(k, -1)) + ' L' + pt(iso(k, N + 1)), stroke: 'rgba(255,150,90,.09)' });
+  Z.el('path', { d: 'M' + pt(iso(-1, k)) + ' L' + pt(iso(N + 1, k)), stroke: 'rgba(255,150,90,.09)' });
 }
 
 var lit = { '3,0': 1, '0,2': 1, '3,3': 1, '1,4': 1 }, lift = {}, cells = [];
@@ -106,20 +106,20 @@ var e = 0.07, tops = {};
 cells.forEach(function (c) {
   var i = c[0], j = c[1], key = i + ',' + j, on = !!lit[key], h = lift[key];
   var base = quad(i + e, j + e, i + 1 - e, j + 1 - e, 0), top = quad(i + e, j + e, i + 1 - e, j + 1 - e, h);
-  if (on) Z.el('path', { d: poly(base), fill: '#64d2ff', opacity: .45, filter: 'url(#kr-sf)' });
+  if (on) Z.el('path', { d: poly(base), fill: '#ffb020', opacity: .45, filter: 'url(#kr-sf)' });
   if (h > 0) {
     Z.el('path', { d: 'M' + pt(top[3]) + ' L' + pt(top[2]) + ' L' + pt(base[2]) + ' L' + pt(base[3]) + 'Z', fill: on ? 'url(#kr-col)' : 'url(#kr-side)' });
     Z.el('path', { d: 'M' + pt(top[2]) + ' L' + pt(top[1]) + ' L' + pt(base[1]) + ' L' + pt(base[2]) + 'Z', fill: on ? 'url(#kr-col)' : '#0a1a30', opacity: on ? .7 : 1 });
   }
   // window frame
-  Z.el('path', { d: poly(top), fill: on ? 'rgba(10,34,62,.96)' : 'rgba(9,18,33,.94)', stroke: on ? C.cyan : 'rgba(100,170,255,.34)', 'stroke-width': on ? 1.8 : 1, filter: on ? 'url(#kr-gl)' : null });
+  Z.el('path', { d: poly(top), fill: on ? 'rgba(40,18,8,.96)' : 'rgba(24,12,8,.94)', stroke: on ? C.cyan : 'rgba(255,150,90,.34)', 'stroke-width': on ? 1.8 : 1, filter: on ? 'url(#kr-gl)' : null });
   // four panes separated by a mullion cross
   var m = 0.07, s = (1 - 2 * e - 3 * m) / 2;
   for (var u = 0; u < 2; u++) for (var v = 0; v < 2; v++) {
     var pi = i + e + m + u * (s + m), pj = j + e + m + v * (s + m);
     var pane = quad(pi, pj, pi + s, pj + s, h);
     var glint = !on && Z.rnd() < 0.1;
-    Z.el('path', { d: poly(pane), fill: on ? 'url(#kr-lit)' : (glint ? 'rgba(41,151,255,.32)' : 'rgba(41,151,255,' + (0.05 + Z.rnd() * 0.07).toFixed(2) + ')'), opacity: on ? [1, .85, .85, .7][u * 2 + v] : 1 });
+    Z.el('path', { d: poly(pane), fill: on ? 'url(#kr-lit)' : (glint ? 'rgba(255,122,46,.32)' : 'rgba(255,122,46,' + (0.05 + Z.rnd() * 0.07).toFixed(2) + ')'), opacity: on ? [1, .85, .85, .7][u * 2 + v] : 1 });
     if (on) { var g0 = iso(pi + s * 0.15, pj + s * 0.55, h), g1 = iso(pi + s * 0.55, pj + s * 0.15, h); Z.el('path', { d: 'M' + pt(g0) + ' L' + pt(g1), stroke: '#fff', 'stroke-width': 1.4, opacity: .6 }); }
   }
   tops[key] = iso(i + 0.5, j + 0.5, h);
