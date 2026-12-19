@@ -167,6 +167,8 @@ Annotations follow the MCP spec: `readOnlyHint`, `destructiveHint`, `idempotentH
 
 ## Safety model
 
+![How an agent reaches a machine: three gates, then krytond](assets/diagrams/mcp-gates.svg)
+
 Layered, and each layer works on its own:
 
 1. **Your API key is the outer wall.** `krytond` still enforces role, project scope, quotas, delete protection and rate limits, and writes the audit log. Use an operator (or viewer) key limited to one project.

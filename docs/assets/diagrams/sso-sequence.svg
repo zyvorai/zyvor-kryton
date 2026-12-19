@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1184" width="1200" height="1184" role="img" aria-labelledby="sso-t sso-d">
+<title id="sso-t">SSO sequence</title>
+<desc id="sso-d">Sequence diagram between the browser, Kryton and an OIDC identity provider such as Haven. The browser starts login at Kryton, is redirected to the IdP, returns with a code, Kryton exchanges it server side, verifies the ID token, maps groups to a role and sets an encrypted session cookie. Sign out clears the cookie and, when configured, redirects to the IdP end session endpoint with an id_token_hint.</desc>
+<defs>
+<style>
+.bg{fill:#fbfbfd;stroke:#e5e5ea}
+.c{fill:#fff;stroke:#d2d2d7;stroke-width:1.2}
+.cs{fill:#f5f5f7;stroke:#d2d2d7;stroke-width:1.2}
+.ca{fill:#fff1e8;stroke:#d9480f;stroke-width:1.4}
+.ok{fill:#e8f8ec;stroke:#1e7b34;stroke-width:1.3}
+.bad{fill:#fff1f0;stroke:#b42318;stroke-width:1.3}
+.inf{fill:#eaf6fc;stroke:#0a6b99;stroke-width:1.3}
+.wrn{fill:#fff6ed;stroke:#b45309;stroke-width:1.3}
+.pur{fill:#f6eefc;stroke:#8a3fb5;stroke-width:1.3}
+.t,.s,.m,.h,.k{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.t{fill:#1d1d1f;font-size:14px;font-weight:600}
+.h{fill:#1d1d1f;font-size:22px;font-weight:700}
+.s{fill:#5e5e63;font-size:12px}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1d1d1f;font-size:12px}
+.hl{stroke:#fbfbfd;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.k{fill:#d9480f;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ta{fill:#b83c0a}.tg{fill:#1e7b34}.tr{fill:#b42318}.tb{fill:#0a6b99}.tw{fill:#8b4b00}.tp{fill:#8a3fb5}
+.l{fill:none;stroke:#6e6e73;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.la{stroke:#d9480f}.lw{stroke:#b45309}.lg{stroke:#1e7b34}.lr{stroke:#b42318}.lb{stroke:#0a6b99}.lp{stroke:#8a3fb5}
+.d{stroke-dasharray:5 4}
+.f{fill:#6e6e73}.fa{fill:#d9480f}.fg{fill:#1e7b34}.fr{fill:#b42318}.fb{fill:#0a6b99}
+.fw{fill:#fff}.fx{fill:#e5e5ea}.fl{fill:#d2d2d7}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0b0b0d;stroke:#2c2c2e}
+.c{fill:#1c1c1e;stroke:#3a3a3c}
+.cs{fill:#151517;stroke:#3a3a3c}
+.ca{fill:#3a1c0c;stroke:#ff8a4c}
+.ok{fill:#10301a;stroke:#5fd37a}
+.bad{fill:#3a1613;stroke:#ff7b72}
+.inf{fill:#0c2a38;stroke:#5ac8fa}
+.wrn{fill:#37240a;stroke:#ffb454}
+.pur{fill:#2b1736;stroke:#d58cf5}
+.t,.m,.h{fill:#f5f5f7}
+.s{fill:#a1a1a6}
+.hl{stroke:#0b0b0d}
+.k{fill:#ff8a4c}
+.ta{fill:#ff8a4c}.tg{fill:#5fd37a}.tr{fill:#ff7b72}.tb{fill:#5ac8fa}.tw{fill:#ffb454}.tp{fill:#d58cf5}
+.l{stroke:#a1a1a6}
+.la{stroke:#ff8a4c}.lw{stroke:#ffb454}.lg{stroke:#5fd37a}.lr{stroke:#ff7b72}.lb{stroke:#5ac8fa}.lp{stroke:#d58cf5}
+.f{fill:#a1a1a6}.fa{fill:#ff8a4c}.fg{fill:#5fd37a}.fr{fill:#ff7b72}.fb{fill:#5ac8fa}
+.fw{fill:#1c1c1e}.fx{fill:#2c2c2e}.fl{fill:#3a3a3c}
+}
+</style>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="f"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fa"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fg"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fr"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fb"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="1199" height="1183" rx="16"/>
+<text x="36" y="50" class="h">Single sign-on, end to end</text><text x="36" y="72" class="s">Authorization code flow with PKCE. The client secret and the groups claim never touch the browser.</text><rect class="c" x="70" y="96" width="200" height="52" rx="12"/><text x="170" y="118" class="t" text-anchor="middle">Browser</text><text x="170" y="136" class="s" text-anchor="middle">the operator</text><path class="l  d" d="M170 148 V900"/><rect class="ca" x="500" y="96" width="200" height="52" rx="12"/><text x="600" y="118" class="t" text-anchor="middle">Kryton</text><text x="600" y="136" class="s" text-anchor="middle">krytond</text><path class="l  d" d="M600 148 V900"/><rect class="c" x="930" y="96" width="200" height="52" rx="12"/><text x="1030" y="118" class="t" text-anchor="middle">Haven or any OIDC IdP</text><text x="1030" y="136" class="s" text-anchor="middle">Keycloak, Okta, Auth0</text><path class="l  d" d="M1030 148 V900"/><text x="36" y="172" class="k">SIGN IN</text><circle class="fa" cx="36" cy="190" r="10"/><text x="36" y="194" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">1</text><path class="l " d="M176 190 H594" marker-end="url(#ar)"/><text x="385.0" y="181" class="m hl" text-anchor="middle">GET /api/v1/auth/sso/login</text><rect class="c" x="614" y="234" width="380" height="58" rx="10"/><text x="628" y="256" class="s">state + nonce + PKCE verifier (S256)</text><text x="628" y="274" class="s">sealed in a 10 minute, one-use cookie</text><circle class="fa" cx="36" cy="306" r="10"/><text x="36" y="310" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">2</text><path class="l " d="M594 306 H176" marker-end="url(#ar)"/><text x="385.0" y="297" class="m hl" text-anchor="middle">302 to the IdP authorize URL</text><text x="385.0" y="323" class="s hl" text-anchor="middle">client_id, redirect_uri, code_challenge</text><circle class="fa" cx="36" cy="366" r="10"/><text x="36" y="370" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">3</text><path class="l " d="M176 366 H1024" marker-end="url(#ar)"/><text x="600.0" y="357" class="m hl" text-anchor="middle">authorize, user signs in</text><text x="600.0" y="383" class="s hl" text-anchor="middle">password, MFA, whatever the IdP requires</text><circle class="fa" cx="36" cy="426" r="10"/><text x="36" y="430" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">4</text><path class="l " d="M1024 426 H176" marker-end="url(#ar)"/><text x="600.0" y="417" class="m hl" text-anchor="middle">302 back with code and state</text><circle class="fa" cx="36" cy="480" r="10"/><text x="36" y="484" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">5</text><path class="l " d="M176 480 H594" marker-end="url(#ar)"/><text x="385.0" y="471" class="m hl" text-anchor="middle">GET /api/v1/auth/sso/callback?code=...</text><circle class="fa" cx="36" cy="538" r="10"/><text x="36" y="542" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">6</text><path class="l " d="M606 538 H1024" marker-end="url(#ar)"/><text x="815.0" y="529" class="m hl" text-anchor="middle">exchange the code (server side)</text><text x="815.0" y="555" class="s hl" text-anchor="middle">client secret stays here, code_verifier proves the PKCE half</text><circle class="fa" cx="36" cy="598" r="10"/><text x="36" y="602" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">7</text><path class="l " d="M1024 598 H606" marker-end="url(#ar)"/><text x="815.0" y="589" class="m hl" text-anchor="middle">id_token with a groups claim</text><rect class="ca" x="380" y="632" width="440" height="132" rx="12"/><text x="400" y="656" class="t">Verify, then map groups to a role</text><text x="400" y="676" class="s">signature (JWKS), iss, aud, exp, nonce</text><circle class="fg" cx="404" cy="694" r="4"/><text x="416" y="698" class="m">kryton-admins</text><text x="540" y="698" class="s">admin on every project</text><circle class="fb" cx="404" cy="716" r="4"/><text x="416" y="720" class="m">team-a</text><text x="540" y="720" class="s">operator on team-a</text><circle class="f" cx="404" cy="738" r="4"/><text x="416" y="742" class="m">no match</text><text x="540" y="742" class="s">default role, or refused if no projects</text><circle class="fa" cx="36" cy="808" r="10"/><text x="36" y="812" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">8</text><path class="l " d="M594 808 H176" marker-end="url(#ar)"/><text x="385.0" y="799" class="m hl" text-anchor="middle">Set-Cookie: session, then 302 to the console</text><text x="385.0" y="825" class="s hl" text-anchor="middle">AES-256-GCM, HttpOnly, SameSite=Lax, 8 h default</text><path class="l d" d="M36 878 H1164"/><text x="36" y="898" class="k">SIGN OUT</text><text x="1164" y="898" class="s" text-anchor="end">IdP sign-out is opt in: KRYTON_OIDC_IDP_LOGOUT=true</text><circle class="fa" cx="36" cy="934" r="10"/><text x="36" y="938" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">9</text><path class="l " d="M176 934 H594" marker-end="url(#ar)"/><text x="385.0" y="925" class="m hl" text-anchor="middle">POST /api/v1/auth/sso/logout</text><text x="385.0" y="951" class="s hl" text-anchor="middle">clears the session cookie</text><circle class="fa" cx="36" cy="994" r="10"/><text x="36" y="998" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">10</text><path class="l " d="M594 994 H176" marker-end="url(#ar)"/><text x="385.0" y="985" class="m hl" text-anchor="middle">end_session_endpoint URL</text><text x="385.0" y="1011" class="s hl" text-anchor="middle">id_token_hint, client_id, post_logout_redirect_uri</text><circle class="fa" cx="36" cy="1054" r="10"/><text x="36" y="1058" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">11</text><path class="l " d="M176 1054 H1024" marker-end="url(#ar)"/><text x="600.0" y="1045" class="m hl" text-anchor="middle">RP-initiated logout</text><text x="600.0" y="1071" class="s hl" text-anchor="middle">IdP ends its own session without a "Sign out?" prompt</text><circle class="fa" cx="36" cy="1114" r="10"/><text x="36" y="1118" class="s fw" text-anchor="middle" style="fill:#fff;font-weight:700">12</text><path class="l " d="M1024 1114 H176" marker-end="url(#ar)"/><text x="600.0" y="1105" class="m hl" text-anchor="middle">302 to the console root</text>
+</svg>

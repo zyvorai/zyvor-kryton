@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useApp } from '../state';
+import { EmptyArt } from './art';
 
 export default function DoctorBanner() {
   const { doctor, go } = useApp();
@@ -12,6 +13,7 @@ export default function DoctorBanner() {
   const failed = lead.status === 'fail';
   return (
     <div className={`banner ${failed ? 'banner-bad' : 'banner-warn'}`} role="status">
+      {failed && <EmptyArt kind="offline" size="sm" />}
       <div>
         <p className="banner-kicker">Setup check · {lead.check}</p>
         <strong>{lead.message}</strong>

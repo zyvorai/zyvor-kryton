@@ -10,7 +10,10 @@
 [![30-day PoC](https://img.shields.io/badge/30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=kryton&utm_campaign=readme_hero)
 [![Quickstart](https://img.shields.io/badge/Quickstart_with_make_demo-bf5af2?style=for-the-badge)](#quickstart)
 
-![Kryton — one API, real Windows and Linux behind it](docs/social/kryton-hero-dark.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/marketing/hero-dark.svg">
+  <img src="docs/assets/marketing/hero-light.svg" alt="Kryton: one stable machine API with real Windows and Linux behind it" width="100%">
+</picture>
 
 ### One stable machine API. Real Windows and Linux behind it.
 
@@ -59,7 +62,10 @@ From [CHANGELOG.md](CHANGELOG.md) (1.1.0 to 1.4.4, plus the *Unreleased* changes
 | Shared credentials for automation make auditors nervous | **API keys stored as SHA-256 digests**, TLS, per-caller rate limits, auth never disabled on `kubevirt` |
 | "Is this host ready?" is a half-day of guessing | **`krytonctl doctor`**: auth, catalog, namespaces, DataSources, snapshot CRDs, StorageClass ↔ snapshot class |
 
-![Capabilities at a glance: API, Providers, Operate, Secure](docs/ux/readme-capabilities.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/marketing/features-dark.svg">
+  <img src="docs/assets/marketing/features-light.svg" alt="Eight things Kryton gives you: one contract, four providers, Windows and Linux, snapshots, events, keys and SSO, MCP agents and the doctor command" width="100%">
+</picture>
 
 ---
 
@@ -76,7 +82,12 @@ Press `Ctrl/Cmd-K` for the command palette and `?` for the keyboard shortcuts. B
 
 ## How it fits together
 
-![One API on top, swap the backend underneath: krytond, the provider boundary, KubeVirt + CDI and krytonctl](docs/ux/readme-how-it-works.jpg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/marketing/how-it-works-dark.svg">
+  <img src="docs/assets/marketing/how-it-works-light.svg" alt="How it works in four steps: pick an image, call the API, Kryton provisions, connect and react" width="100%">
+</picture>
+
+![Architecture: clients, krytond, four providers and the machines they run, with CloudEvents and webhooks out](docs/assets/diagrams/architecture.svg)
 
 Kryton is deliberately split at the **provider boundary**. Callers see one stable machine API; providers translate it into demo state, dockur compose stacks, libvirt domains, or KubeVirt VirtualMachines. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -88,6 +99,19 @@ Kryton is deliberately split at the **provider boundary**. Callers see one stabl
                  Kryton
     demo │ dockur │ libvirt │ kubevirt
 ```
+
+### Diagrams
+
+| Diagram | What it shows |
+|---|---|
+| [Machine lifecycle](docs/assets/diagrams/lifecycle.svg) | Every state, delete protection and the Windows first install |
+| [Request path and auth modes](docs/assets/diagrams/request-path.svg) | API key, SSO or disabled, then roles, limits and the lockout |
+| [Providers compared](docs/assets/diagrams/providers.svg) | demo, dockur, libvirt and KubeVirt side by side |
+| [Windows install pipeline](docs/assets/diagrams/windows-install.svg) | ISO download to ready, with measured durations ([DOCKUR.md](docs/DOCKUR.md)) |
+| [SSO sequence](docs/assets/diagrams/sso-sequence.svg) | Browser, Kryton and the IdP ([SSO.md](docs/SSO.md)) |
+| [Agent gates](docs/assets/diagrams/mcp-gates.svg) | Read-only, write, destructive and confirm-by-name ([MCP.md](docs/MCP.md)) |
+
+Every asset is listed in [docs/GRAPHICS.md](docs/GRAPHICS.md).
 
 ### How to use Kryton
 
@@ -247,6 +271,8 @@ Share cards: `./docs/social/build-hero-dark.sh` and `./docs/social/build-social-
 ---
 
 ## Maturity
+
+![Providers compared: guests, backend, snapshots, console, TTL and maturity](docs/assets/diagrams/providers.svg)
 
 > **Maturity (honest):** [`docs/GA.md`](docs/GA.md) is the production checklist — **`dockur` remains a lab installer and `libvirt` an initial host backend, neither GA**; multi-replica `krytond` is explicitly out of GA scope (single-writer reconciler, in-process event bus). **KubeVirt is the GA path.**
 

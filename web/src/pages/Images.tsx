@@ -82,7 +82,7 @@ export default function Images() {
       </div>
 
       {filtered.length === 0 && (
-        <ListEmpty title="No images match">Try another operating system filter or include images for other providers.</ListEmpty>
+        <ListEmpty art="images" title="No images match">Try another operating system filter or include images for other providers.</ListEmpty>
       )}
       {sections
         .filter((s) => s.items.length)

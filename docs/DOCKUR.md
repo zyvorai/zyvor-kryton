@@ -38,6 +38,8 @@ Then check from the host: `curl -sI https://registry-1.docker.io/v2/` and `curl 
 
 ### How long the first install takes
 
+![Windows on dockur: create to ready](assets/diagrams/windows-install.svg)
+
 The first Windows install is slow. Budget **60-90 minutes** on a nested-virtualisation host or one with a slow disk (measured: about 3 minutes for the Windows Server 2022 evaluation ISO download, then roughly 70 minutes of first boot and "Getting ready" with mostly idle vCPUs and 15-25% iowait, about 87 minutes from `create` to ready). Bare-metal NVMe is far faster. Optional speedup: `docker pull dockurr/windows` before the first `create` takes the image pull out of the create call.
 
 Progress while it runs (`progressPercent` is monotonic: it never decreases within one install):

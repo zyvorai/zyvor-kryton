@@ -1,11 +1,13 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, authHeaders } from '../api';
 import { useApp } from '../state';
 import { Card, ListEmpty, PageHero } from '../components/kit';
 import Timeline from '../components/Timeline';
+import { Sparkline } from '../components/art';
+import { eventsPerHour } from '../lib/viz';
 import Icon from '../components/Icon';
 import { EVENT_TYPES, NO_EVENT_FILTER, eventFilterActive, eventsPath, mergeEvent, mergeHistory, streamPath, type EventFilter } from '../lib/fleet';
 import { readEventStream } from '../lib/sse';
@@ -60,6 +62,12 @@ export default function Activity() {
 
   const items = filtered ? matches : app.events;
   const isLive = filtered ? live : app.streamLive;
+  const hourly = useMemo(() => eventsPerHour(items), [items]);
+  const lastDay = hourly.reduce((a, b) => a + b, 0);
+  const peak = Math.max(...hourly);
+  const sparkLabel = lastDay
+    ? `Events per hour, last 24 hours: ${lastDay} in total, busiest hour ${peak}.`
+    : 'Events per hour, last 24 hours: none.';
 
   const refresh = async () => {
     try {
@@ -151,11 +159,22 @@ export default function Activity() {
         {filtered && loading && !items.length ? (
           <div className="skeleton skeleton-card" aria-busy="true" aria-label="Loading events" />
         ) : filtered && !items.length ? (
-          <ListEmpty title="No events match">
+          <ListEmpty art="activity" title="No events match">
             Nothing matched these filters in the selected window. Widen the history or clear the filters.
           </ListEmpty>
         ) : (
-          <Timeline items={items} />
+          <>
+            {items.length > 0 && (
+              <div className="spark-wrap">
+                <Sparkline values={hourly} label={sparkLabel} />
+                <div className="spark-cap">
+                  <b>{lastDay}</b>
+                  <span>events in the last 24 hours{lastDay ? ` · peak ${peak}/h` : ''}</span>
+                </div>
+              </div>
+            )}
+            <Timeline items={items} />
+          </>
         )}
       </Card>
     </div>

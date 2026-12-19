@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'react';
 import { fmtTime } from '../lib/format';
 import { jobConsoleOpen } from '../lib/console';
 import type { Job } from '../types';
+import Icon from './Icon';
 
-const STEP_ICON: Record<string, string> = { done: '✓', active: '●', failed: '✕' };
+const STEP_ICON: Record<string, string> = { done: 'check', active: 'pulse', failed: 'alert' };
 
 export default function JobConsole({ job, project }: { job: Job; project: string }) {
   const log = useRef<HTMLPreElement | null>(null);
@@ -32,7 +33,7 @@ export default function JobConsole({ job, project }: { job: Job; project: string
           {(job.steps || []).map((s, i) => (
             <li key={i} className={`job-step ${s.state}`}>
               <span className="job-step-icon" aria-hidden>
-                {STEP_ICON[s.state] || '○'}
+                {STEP_ICON[s.state] ? <Icon name={STEP_ICON[s.state]} size={14} /> : <Icon name="clock" size={14} />}
               </span>
               <div>
                 <span className="job-step-label">{s.label}</span>

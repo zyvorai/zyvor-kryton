@@ -37,6 +37,10 @@ Consumers
 
 ---
 
+![Kryton architecture](assets/diagrams/architecture.svg)
+
+![Providers compared](assets/diagrams/providers.svg)
+
 ## Take a closer look
 
 === "Demo"

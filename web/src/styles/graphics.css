@@ -1,0 +1,124 @@
+/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+ * SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
+ *
+ * Console graphics: empty-state art, OS glyphs, capacity rings, status strip, sparkline,
+ * install stepper, connecting animation and the 404 / error page.
+ * Everything paints from the theme tokens, so light and dark follow [data-theme].
+ */
+
+/* —— Illustrations —— */
+.art { display: block; width: 168px; height: auto; margin: 0 auto 4px; color: var(--text-tertiary); }
+.art-sm { width: 96px; }
+.art-hex { fill: var(--fill-tertiary); stroke: var(--border); stroke-width: 1.5; stroke-linejoin: round; }
+.art-card { fill: var(--bg-elevated); stroke: var(--text-tertiary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art-line { fill: none; stroke: var(--text-tertiary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.art-dot { fill: var(--text-tertiary); }
+.art-badge { fill: var(--brand-deep); stroke: none; }
+.art-plus, .art-check { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.art-pulse { fill: none; stroke: var(--brand-deep); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.art-bar { fill: var(--brand-deep); }
+.art-lens { fill: var(--brand-soft); stroke: var(--brand-deep); stroke-width: 2.4; }
+.art-big { fill: var(--text-secondary); font: 700 34px/1 var(--font-sans, system-ui, sans-serif); letter-spacing: 0.02em; }
+[data-theme="dark"] .art-badge, [data-theme="dark"] .art-bar { fill: var(--brand); }
+[data-theme="dark"] .art-pulse, [data-theme="dark"] .art-lens { stroke: var(--brand); }
+.art-lens { fill: var(--brand-soft); }
+
+/* Empty states with art replace the plain hexagon placeholder */
+.list-empty.has-art::before { display: none; }
+.list-empty.has-art { padding-top: 32px; }
+
+/* —— OS glyphs —— */
+.os-glyph { display: inline-block; flex: none; vertical-align: middle; }
+.image-card-icon:has(.os-glyph) { background: transparent; padding: 0; }
+.mini-os { display: inline-flex; margin-right: 10px; }
+
+/* —— Capacity rings + status strip (Overview) —— */
+.estate { display: grid; grid-template-columns: auto auto 1fr; gap: 28px; align-items: center; }
+.ring { display: flex; align-items: center; gap: 14px; margin: 0; }
+.ring svg { width: 104px; height: 104px; flex: none; }
+.ring circle { fill: none; stroke-width: 9; }
+.ring-track { stroke: var(--fill-tertiary); }
+.ring-idle { stroke: var(--text-faint); }
+.ring-run { stroke: var(--brand-deep); stroke-linecap: butt; }
+.ring-run.over { stroke: var(--danger); }
+[data-theme="dark"] .ring-run { stroke: var(--brand); }
+.ring-num { font: 700 17px/1 var(--font-sans, system-ui, sans-serif); fill: var(--text-primary); }
+.ring-sub { font: 500 8px/1 var(--font-sans, system-ui, sans-serif); fill: var(--text-secondary); }
+.ring figcaption { display: flex; flex-direction: column; gap: 2px; }
+.ring figcaption strong { font-size: 14px; }
+.ring figcaption span { color: var(--text-secondary); font-size: 13px; }
+.strip { min-width: 0; }
+.strip-bar { display: flex; gap: 3px; height: 14px; border-radius: 7px; overflow: hidden; }
+.strip-seg { min-width: 6px; border-radius: 3px; }
+.strip-seg.none { background: var(--fill-tertiary); }
+.strip-seg.running, .strip-key.running { background: var(--accent-green-text); }
+.strip-seg.stopped, .strip-key.stopped { background: var(--text-tertiary); }
+.strip-seg.transition, .strip-key.transition { background: var(--accent-cyan-text); }
+.strip-seg.attention, .strip-key.attention { background: var(--danger); }
+.strip-seg.other, .strip-key.other { background: var(--border-strong); }
+.strip-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-secondary); }
+.strip-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.strip-legend b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.strip-key { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+@media (max-width: 820px) { .estate { grid-template-columns: 1fr 1fr; } .estate .strip { grid-column: 1 / -1; } }
+@media (max-width: 460px) { .estate { grid-template-columns: 1fr; } }
+
+/* —— Sparkline (Activity) —— */
+.spark-wrap { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; flex-wrap: wrap; }
+.spark { width: 240px; max-width: 100%; height: auto; flex: none; }
+.spark-base { stroke: var(--border); stroke-width: 1; fill: none; }
+.spark-area { fill: var(--brand-soft); }
+.spark-line { fill: none; stroke: var(--brand-deep); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-dot { fill: var(--brand-deep); }
+[data-theme="dark"] .spark-line { stroke: var(--brand); }
+[data-theme="dark"] .spark-dot { fill: var(--brand); }
+.spark-cap { display: flex; flex-direction: column; font-size: 13px; color: var(--text-secondary); }
+.spark-cap b { color: var(--text-primary); font-size: 20px; font-variant-numeric: tabular-nums; }
+
+/* —— Install stepper (Jobs) —— */
+.stepper { list-style: none; margin: 0 0 16px; padding: 0; display: flex; gap: 0; counter-reset: none; }
+.step { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; position: relative; min-width: 0; padding: 0 4px; }
+.step::before { content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 2px; background: var(--border-strong); z-index: 0; }
+.step:first-child::before { display: none; }
+.step.done::before, .step.active::before, .step.failed::before { background: var(--brand-deep); }
+.step-node { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-elevated); border: 2px solid var(--border-strong); color: var(--text-secondary); font-size: 13px; }
+.step-node b { font-weight: 700; }
+.step-node svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.step.done .step-node { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.step.active .step-node { border-color: var(--brand-deep); color: var(--brand-deep); box-shadow: 0 0 0 4px var(--brand-soft); animation: stepPulse 1.8s ease-in-out infinite; }
+.step.failed .step-node { background: var(--danger); border-color: var(--danger); color: #fff; }
+.step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.step-label { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.step-state { font-size: 12px; color: var(--text-secondary); }
+@keyframes stepPulse { 50% { box-shadow: 0 0 0 7px transparent; } }
+@media (max-width: 640px) {
+  .stepper { flex-direction: column; gap: 14px; }
+  .step { flex-direction: row; text-align: left; align-items: center; gap: 12px; padding: 0; }
+  .step::before { display: none; }
+}
+
+/* —— Connecting —— */
+.connecting { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--text-secondary); }
+.connecting p { margin: 0; font-size: 14px; }
+.conn-hex-track { fill: var(--brand-soft); stroke: var(--border); stroke-width: 3; stroke-linejoin: round; }
+.conn-hex { fill: none; stroke: var(--brand-deep); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 28 72; animation: connSpin 1.6s linear infinite; }
+.conn-k { fill: none; stroke: var(--text-primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+[data-theme="dark"] .conn-hex { stroke: var(--brand); }
+@keyframes connSpin { to { stroke-dashoffset: -100; } }
+
+/* —— 404 and error page —— */
+.status-page { align-items: center; text-align: center; padding: 56px 16px; gap: 12px; }
+.status-page .art { width: 220px; }
+.status-page h1 { margin: 8px 0 0; font-size: var(--fs-h1); letter-spacing: -0.025em; }
+.status-page p { margin: 0; max-width: 52ch; color: var(--text-secondary); line-height: 1.5; }
+.status-page code { overflow-wrap: anywhere; }
+.status-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+
+.banner .art { margin: 0; flex: none; }
+.mini-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+@media (max-width: 640px) { .mini-row { grid-template-columns: auto minmax(0, 1fr) auto; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .conn-hex { animation: none; stroke-dasharray: none; }
+  .step.active .step-node { animation: none; }
+}
