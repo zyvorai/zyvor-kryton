@@ -17,6 +17,7 @@ Start here, then drill into the guide that matches your role.
 | **Production Windows and Linux on Kubernetes (KubeVirt)** | [USER-GUIDE.md § Production](USER-GUIDE.md#3-production-operator-kubevirt) · [KUBEVIRT.md](KUBEVIRT.md) · [USER.md](USER.md) |
 | **Build golden images + CDI bootstrap** | [GOLDEN-IMAGES.md](GOLDEN-IMAGES.md) |
 | **Integrate portals / CI via HTTP** | [USER-GUIDE.md § Integrator](USER-GUIDE.md#4-integrator-api--automation) · [API.md](API.md) |
+| **Let an AI agent manage machines (MCP)** | [MCP.md](MCP.md) · [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt) |
 | **Storage (Rook Ceph / Longhorn / snapshots)** | [STORAGE.md](STORAGE.md) |
 | **Helm install + user values** | [DEPLOYMENT.md](DEPLOYMENT.md) |
 | **Atlas storage integration** | [ATLAS.md](ATLAS.md) |

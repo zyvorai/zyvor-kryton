@@ -1,0 +1,31 @@
+# Kryton
+
+> Control plane for Windows and Linux machines: one REST + CloudEvents API in front of demo, dockur, libvirt and KubeVirt backends. Agents can use the guarded MCP server (`krytonctl mcp serve`) or the REST API directly.
+
+Base URL is your krytond (default http://localhost:8080). All machine calls are project-scoped and need `Authorization: Bearer <API key>` (except discovery, /openapi.yaml, /healthz, /readyz). Errors are `{"error":{"code","message","hint","requestId"}}`.
+
+## For agents
+
+- [Agent guide](https://zyvorai.github.io/zyvor-kryton/docs/AGENTS/): rules of the road, error codes, the ten calls most tasks need
+- [MCP server](https://zyvorai.github.io/zyvor-kryton/docs/MCP/): tools, safety model (read-only by default, created-by=mcp scope, confirm-by-name, caps, TTL, redaction), Claude Code / Claude Desktop / Cursor config, Helm
+- [OpenAPI 3.1](https://github.com/zyvorai/zyvor-kryton/blob/main/openapi.yaml): operationId on every operation; also served live at /openapi.yaml
+- Discovery: GET /api/v1 (no auth)
+
+## API
+
+- [API reference](https://zyvorai.github.io/zyvor-kryton/docs/API/): endpoints, fleet operations (label selectors, Idempotency-Key, bulk dryRun/confirm, delete protection), events and SSE
+- [Authentication](https://zyvorai.github.io/zyvor-kryton/docs/AUTH/): API keys, roles viewer/operator/admin, project scope
+- [Observability](https://zyvorai.github.io/zyvor-kryton/docs/OBSERVABILITY/): events, audit, quotas, TTL, schedules, webhooks
+
+## Safe defaults when acting on Kryton
+
+- Call GET /api/v1/images, /quotas/{project} and /me before creating anything.
+- Send an Idempotency-Key on POST /machines; set labels and ttlMinutes on everything you create.
+- Dry-run bulk actions (POST /machines/actions with dryRun:true); a real bulk delete needs confirm:true.
+- Never delete a machine with `protection` set (409 MACHINE_PROTECTED) and never print generatedPassword or API keys.
+
+## Optional
+
+- [Linux templates](https://zyvorai.github.io/zyvor-kryton/docs/LINUX-TEMPLATES/): cloud-init, SSH keys
+- [Dockur provider](https://zyvorai.github.io/zyvor-kryton/docs/DOCKUR/): readiness, guest jobs, shared folders
+- [Architecture](https://zyvorai.github.io/zyvor-kryton/docs/ARCHITECTURE/)

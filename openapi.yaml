@@ -40,6 +40,7 @@ tags:
 paths:
   /api/v1:
     get:
+      operationId: getDiscovery
       tags: [meta]
       summary: API discovery catalog
       security: []
@@ -48,6 +49,7 @@ paths:
           description: Machine-readable list of endpoints and auth modes
   /api/v1/me:
     get:
+      operationId: getMe
       tags: [meta]
       summary: Current identity
       description: |
@@ -71,18 +73,21 @@ paths:
                   expiresAt: {type: string, format: date-time, description: Browser sessions only}
   /api/v1/projects:
     get:
+      operationId: listProjects
       tags: [meta]
       summary: Accessible projects
       responses:
         '200': {description: Project list}
   /api/v1/capabilities:
     get:
+      operationId: getCapabilities
       tags: [meta]
       summary: Provider capabilities
       responses:
         '200': {description: Capability flags}
   /api/v1/doctor:
     get:
+      operationId: runDoctor
       tags: [meta]
       summary: Environment diagnostics
       responses:
@@ -90,11 +95,13 @@ paths:
         '503': {description: One or more checks failed}
   /api/v1/settings:
     get:
+      operationId: getSettings
       tags: [settings]
       summary: Runtime and system settings
       responses:
         '200': {description: Settings view}
     put:
+      operationId: updateSettings
       tags: [settings]
       summary: Update runtime settings
       requestBody:
@@ -109,6 +116,7 @@ paths:
         '403': {description: Forbidden}
   /api/v1/settings/test:
     post:
+      operationId: testSettings
       tags: [settings]
       summary: Test control-plane connectivity
       responses:
@@ -116,6 +124,7 @@ paths:
         '503': {description: One or more probes failed}
   /api/v1/integrations/atlas/test:
     post:
+      operationId: testAtlasIntegration
       tags: [integrations]
       summary: Test Atlas storage control plane integration
       requestBody:
@@ -128,17 +137,20 @@ paths:
         '503': {description: Atlas probes failed}
   /api/v1/storage:
     get:
+      operationId: getStorage
       tags: [storage]
       summary: Cluster StorageClasses and VolumeSnapshotClasses
       responses:
         '200': {description: Storage inventory}
   /api/v1/storage/config:
     get:
+      operationId: getStorageConfig
       tags: [storage]
       summary: Active default StorageClass
       responses:
         '200': {description: Storage config}
     put:
+      operationId: updateStorageConfig
       tags: [storage]
       summary: Set default StorageClass for new VM disks
       requestBody:
@@ -154,11 +166,13 @@ paths:
         '400': {description: Invalid class}
   /api/v1/storage/setup:
     get:
+      operationId: getStorageSetup
       tags: [storage]
       summary: Storage install job status and logs
       responses:
         '200': {description: Setup status}
     post:
+      operationId: runStorageSetup
       tags: [storage]
       summary: Install Longhorn or Rook Ceph
       requestBody:
@@ -172,17 +186,20 @@ paths:
         '400': {description: Invalid request}
   /api/v1/images:
     get:
+      operationId: listImages
       tags: [images]
       summary: Image catalog
       responses:
         '200': {description: Images}
   /api/v1/golden:
     get:
+      operationId: listGolden
       tags: [images]
       summary: Golden image builds
       responses:
         '200': {description: Builds}
     post:
+      operationId: createGolden
       tags: [images]
       summary: Start golden image build
       requestBody:
@@ -198,6 +215,7 @@ paths:
         '202': {description: Build started}
   /api/v1/golden/{id}:
     get:
+      operationId: getGolden
       tags: [images]
       parameters:
         - $ref: '#/components/parameters/GoldenID'
@@ -206,6 +224,7 @@ paths:
         '404': {description: Not found}
   /api/v1/golden/{id}/passport:
     get:
+      operationId: getGoldenPassport
       tags: [images]
       summary: guestkit Cutover Passport (boot/migration evidence) for this build
       parameters:
@@ -215,6 +234,7 @@ paths:
         '404': {description: No passport recorded for this build}
   /api/v1/golden/{id}/bootstrap:
     post:
+      operationId: bootstrapGolden
       tags: [images]
       parameters:
         - $ref: '#/components/parameters/GoldenID'
@@ -223,12 +243,14 @@ paths:
         '400': {description: Build not ready}
   /api/v1/jobs:
     get:
+      operationId: listJobs
       tags: [jobs]
       summary: Active and recent jobs
       responses:
         '200': {description: Jobs}
   /api/v1/jobs/{id}:
     get:
+      operationId: getJob
       tags: [jobs]
       parameters:
         - in: path
@@ -240,6 +262,7 @@ paths:
         '404': {description: Not found}
   /api/v1/summary:
     get:
+      operationId: getSummary
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/Project'
@@ -254,6 +277,7 @@ paths:
         '200': {description: Project summary}
   /api/v1/machines:
     get:
+      operationId: listMachines
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/Project'
@@ -282,9 +306,10 @@ paths:
           description: Case-insensitive substring of the machine name (at most 128 characters).
           schema: {type: string, maxLength: 128}
       responses:
-        '200': {description: Machines}
+        '200': {description: Machines, content: {application/json: {schema: {$ref: '#/components/schemas/MachineList'}}}}
         '400': {description: Invalid selector}
     post:
+      operationId: createMachine
       tags: [machines]
       description: |
         Send an `Idempotency-Key` header to make retries safe. The first result is
@@ -306,7 +331,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CreateMachine'
       responses:
-        '201': {description: Machine created}
+        '201': {description: Machine created, content: {application/json: {schema: {$ref: '#/components/schemas/Machine'}}}}
         '400': {description: Invalid request or Idempotency-Key}
         '422': {description: 'IDEMPOTENCY_KEY_REUSED: key already used with a different body'}
         '503': {description: 'IDEMPOTENCY_STORE_FULL: too many keys in use'}
@@ -317,6 +342,7 @@ paths:
         '429': {description: Rate limited}
   /api/v1/machines/actions:
     post:
+      operationId: bulkMachineAction
       tags: [machines]
       summary: Start, stop, snapshot or delete many machines by id or label selector (operator)
       description: |
@@ -385,6 +411,7 @@ paths:
       - $ref: '#/components/parameters/MachineID'
       - $ref: '#/components/parameters/Project'
     get:
+      operationId: getMachine
       tags: [machines]
       description: |
         The machine includes `allowedActions`, the lifecycle actions it accepts in its
@@ -393,15 +420,17 @@ paths:
         provider still validates each call. The same field is on list responses, as is
         `protection` (see `PUT /machines/{id}/protection`) on protected machines.
       responses:
-        '200': {description: Machine}
+        '200': {description: Machine, content: {application/json: {schema: {$ref: '#/components/schemas/Machine'}}}}
         '404': {description: Not found}
     delete:
+      operationId: deleteMachine
       tags: [machines]
       responses:
         '204': {description: Deleted}
         '409': {description: 'The machine is delete protected (MACHINE_PROTECTED)'}
   /api/v1/machines/{id}/start:
     post:
+      operationId: startMachine
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/MachineID'
@@ -410,6 +439,7 @@ paths:
         '200': {description: Start requested}
   /api/v1/machines/{id}/stop:
     post:
+      operationId: stopMachine
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/MachineID'
@@ -418,6 +448,7 @@ paths:
         '200': {description: Stop requested}
   /api/v1/machines/{id}/restart:
     post:
+      operationId: restartMachine
       tags: [guest]
       summary: Restart the guest (dockur only)
       description: |
@@ -446,6 +477,7 @@ paths:
         '501': {description: Provider has no guest management}
   /api/v1/machines/{id}/ready:
     get:
+      operationId: getMachineReadiness
       tags: [guest]
       summary: Readiness probe (dockur only)
       description: |
@@ -463,6 +495,7 @@ paths:
         '503': {description: Not ready, content: {application/json: {schema: {$ref: '#/components/schemas/Readiness'}}}}
   /api/v1/machines/{id}/logs:
     get:
+      operationId: getMachineLogs
       tags: [guest]
       summary: dockur container log tail (Operator)
       parameters:
@@ -473,6 +506,7 @@ paths:
         '200': {description: Plain-text log, content: {text/plain: {schema: {type: string}}}}
   /api/v1/machines/{id}/shared:
     get:
+      operationId: listSharedFiles
       tags: [guest]
       summary: List a shared-folder directory (non-recursive)
       parameters:
@@ -488,6 +522,7 @@ paths:
       - $ref: '#/components/parameters/Project'
       - {in: path, name: path, required: true, schema: {type: string}, description: "Relative path; no .., backslashes, drive letters or the reserved .kryton directory. Symbolic links are never followed."}
     get:
+      operationId: getSharedFile
       tags: [guest]
       summary: Download a shared file (served as attachment, application/octet-stream)
       responses:
@@ -495,6 +530,7 @@ paths:
         '400': {description: Invalid path}
         '404': {description: Not found}
     put:
+      operationId: putSharedFile
       tags: [guest]
       summary: Upload a shared file (raw request body; Operator)
       description: Parent directories are created. Fails with 409 if the file exists unless `overwrite=true`; 413 beyond KRYTON_DOCKUR_MAX_UPLOAD_MIB (default 1024 MiB).
@@ -510,6 +546,7 @@ paths:
         '409': {description: Exists}
         '413': {description: Too large}
     delete:
+      operationId: deleteSharedFile
       tags: [guest]
       summary: Delete a shared file or empty directory (Operator)
       responses:
@@ -517,6 +554,7 @@ paths:
         '404': {description: Not found}
   /api/v1/machines/{id}/jobs:
     post:
+      operationId: submitGuestJob
       tags: [guest]
       summary: Submit a script to run in the guest (Operator)
       description: |
@@ -537,6 +575,7 @@ paths:
         '400': {description: Invalid job}
         '409': {description: Machine has no job agent}
     get:
+      operationId: listGuestJobs
       tags: [guest]
       summary: List guest jobs (newest first, max 200)
       parameters:
@@ -546,6 +585,7 @@ paths:
         '200': {description: Jobs, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/GuestJob'}}}}}}}
   /api/v1/machines/{id}/jobs/{jid}:
     get:
+      operationId: getGuestJob
       tags: [guest]
       summary: Get a guest job (state, exit code, artifacts)
       parameters:
@@ -557,6 +597,7 @@ paths:
         '404': {description: Unknown job}
   /api/v1/machines/{id}/jobs/{jid}/cancel:
     post:
+      operationId: cancelGuestJob
       tags: [guest]
       summary: Cancel a guest job (Operator)
       parameters:
@@ -567,6 +608,7 @@ paths:
         '200': {description: Job (canceled at once if not started, otherwise cancel requested)}
   /api/v1/machines/{id}/jobs/{jid}/logs:
     get:
+      operationId: getGuestJobLogs
       tags: [guest]
       summary: Job stdout+stderr window
       description: Headers `X-Log-Size` (total bytes) and `X-Log-Next-Offset` support incremental polling. At most 4 MiB per call.
@@ -580,6 +622,7 @@ paths:
         '200': {description: Raw bytes, content: {text/plain: {schema: {type: string}}}}
   /api/v1/machines/{id}/jobs/{jid}/artifacts:
     get:
+      operationId: listJobArtifacts
       tags: [guest]
       summary: List files the job wrote to $env:KRYTON_ARTIFACTS
       parameters:
@@ -590,6 +633,7 @@ paths:
         '200': {description: Artifacts, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/SharedFile'}}}}}}}
   /api/v1/machines/{id}/jobs/{jid}/artifacts/{path}:
     get:
+      operationId: getJobArtifact
       tags: [guest]
       summary: Download one artifact
       parameters:
@@ -602,6 +646,7 @@ paths:
         '404': {description: Not found}
   /api/v1/machines/{id}/snapshot:
     post:
+      operationId: createSnapshot
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/MachineID'
@@ -614,17 +659,19 @@ paths:
               properties:
                 name: {type: string}
       responses:
-        '201': {description: Snapshot requested}
+        '201': {description: Snapshot requested, content: {application/json: {schema: {$ref: '#/components/schemas/Snapshot'}}}}
   /api/v1/machines/{id}/snapshots:
     get:
+      operationId: listMachineSnapshots
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/MachineID'
         - $ref: '#/components/parameters/Project'
       responses:
-        '200': {description: Snapshot list}
+        '200': {description: Snapshot list, content: {application/json: {schema: {$ref: '#/components/schemas/SnapshotList'}}}}
   /api/v1/machines/{id}/snapshots/{sid}/restore:
     post:
+      operationId: restoreSnapshot
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/MachineID'
@@ -634,6 +681,7 @@ paths:
         '202': {description: Restore requested}
   /api/v1/machines/{id}/snapshots/{sid}:
     delete:
+      operationId: deleteSnapshot
       tags: [machines]
       parameters:
         - $ref: '#/components/parameters/MachineID'
@@ -643,6 +691,7 @@ paths:
         '204': {description: Snapshot deleted}
   /api/v1/machines/{id}/console:
     get:
+      operationId: getMachineConsole
       tags: [machines]
       summary: Web console (provider-dependent)
       parameters:
@@ -652,6 +701,7 @@ paths:
         '200': {description: Console HTML or redirect}
   /api/v1/machines/{id}/console-ticket:
     post:
+      operationId: createConsoleTicket
       tags: [machines]
       summary: Mint a short-lived console ticket
       description: >-
@@ -667,6 +717,7 @@ paths:
         '200': {description: '{"ticket": string, "expiresAt": date-time}'}
   /api/v1/machines/{id}/vnc:
     get:
+      operationId: getMachineVnc
       tags: [machines]
       summary: VNC websocket/proxy (KubeVirt)
       parameters:
@@ -679,6 +730,7 @@ paths:
       - $ref: '#/components/parameters/MachineID'
       - $ref: '#/components/parameters/Project'
     put:
+      operationId: setMachineTtl
       tags: [machines]
       summary: Extend, reset or clear a machine's TTL (operator)
       description: |
@@ -715,6 +767,7 @@ paths:
       - $ref: '#/components/parameters/MachineID'
       - $ref: '#/components/parameters/Project'
     put:
+      operationId: setMachineProtection
       tags: [machines]
       summary: Set or remove delete protection (operator)
       description: |
@@ -753,6 +806,7 @@ paths:
         '501': {description: Delete protection is not configured}
   /api/v1/snapshots:
     get:
+      operationId: listSnapshots
       tags: [machines]
       summary: Snapshots across a project's machines (viewer)
       description: |
@@ -801,6 +855,7 @@ paths:
         '501': {description: The provider does not support snapshots}
   /api/v1/audit:
     get:
+      operationId: listAudit
       tags: [audit]
       summary: Query the append-only audit log (admin)
       description: |
@@ -836,6 +891,7 @@ paths:
         '501': {description: Audit log not enabled}
   /api/v1/webhooks:
     get:
+      operationId: listWebhooks
       tags: [webhooks]
       summary: List a project's webhook subscriptions (operator)
       parameters:
@@ -852,6 +908,7 @@ paths:
                     type: array
                     items: {$ref: '#/components/schemas/WebhookSubscription'}
     post:
+      operationId: createWebhook
       tags: [webhooks]
       summary: Create a webhook subscription (admin)
       description: |
@@ -887,6 +944,7 @@ paths:
         '409': {description: 'Subscription limit reached (50 per project, code WEBHOOK_LIMIT)'}
   /api/v1/webhooks/deliveries:
     get:
+      operationId: listWebhookDeliveries
       tags: [webhooks]
       summary: Delivery log (operator)
       parameters:
@@ -909,6 +967,7 @@ paths:
                   nextCursor: {type: string}
   /api/v1/webhooks/dead-letters:
     get:
+      operationId: listWebhookDeadLetters
       tags: [webhooks]
       summary: Deliveries that exhausted their retries (operator)
       parameters:
@@ -932,6 +991,7 @@ paths:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string}}
     get:
+      operationId: getWebhookDelivery
       tags: [webhooks]
       summary: One delivery with payload and attempt log (operator)
       responses:
@@ -945,6 +1005,7 @@ paths:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string}}
     post:
+      operationId: redeliverWebhookDelivery
       tags: [webhooks]
       summary: Reset a delivery for a fresh round of retries (admin)
       responses:
@@ -954,6 +1015,7 @@ paths:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string}}
     get:
+      operationId: getWebhook
       tags: [webhooks]
       summary: Get a subscription (operator)
       responses:
@@ -964,6 +1026,7 @@ paths:
               schema: {$ref: '#/components/schemas/WebhookSubscription'}
         '404': {description: Not found}
     put:
+      operationId: updateWebhook
       tags: [webhooks]
       summary: Update URL, event types or enabled flag (admin)
       requestBody:
@@ -983,6 +1046,7 @@ paths:
         '400': {description: Invalid or blocked URL}
         '404': {description: Not found}
     delete:
+      operationId: deleteWebhook
       tags: [webhooks]
       summary: Delete a subscription (admin)
       responses:
@@ -992,6 +1056,7 @@ paths:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string}}
     post:
+      operationId: testWebhook
       tags: [webhooks]
       summary: Queue an io.kryton.webhook.test delivery (admin)
       responses:
@@ -999,6 +1064,7 @@ paths:
         '404': {description: Not found}
   /api/v1/schedules:
     get:
+      operationId: listSchedules
       tags: [schedules]
       summary: List scheduled power actions (viewer)
       parameters:
@@ -1016,6 +1082,7 @@ paths:
                     type: array
                     items: {$ref: '#/components/schemas/Schedule'}
     post:
+      operationId: createSchedule
       tags: [schedules]
       summary: Create a scheduled power action (operator)
       description: |
@@ -1054,6 +1121,7 @@ paths:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string}}
     get:
+      operationId: getSchedule
       tags: [schedules]
       summary: Get a schedule (viewer)
       responses:
@@ -1064,6 +1132,7 @@ paths:
               schema: {$ref: '#/components/schemas/Schedule'}
         '404': {description: Not found}
     put:
+      operationId: updateSchedule
       tags: [schedules]
       summary: Update or enable/disable a schedule (operator)
       requestBody:
@@ -1086,6 +1155,7 @@ paths:
         '400': {description: Invalid cron or timezone}
         '404': {description: Not found}
     delete:
+      operationId: deleteSchedule
       tags: [schedules]
       summary: Delete a schedule (operator)
       responses:
@@ -1095,6 +1165,7 @@ paths:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string}}
     post:
+      operationId: runSchedule
       tags: [schedules]
       summary: Run a schedule's action now (operator)
       description: |
@@ -1112,6 +1183,7 @@ paths:
         '501': {description: The provider does not support the action, or scheduling is not configured}
   /api/v1/quotas:
     get:
+      operationId: listQuotas
       tags: [quotas]
       summary: Quota limits and current usage for every project you can view
       responses:
@@ -1129,6 +1201,7 @@ paths:
     parameters:
       - {in: path, name: project, required: true, schema: {type: string}}
     get:
+      operationId: getQuota
       tags: [quotas]
       summary: One project's quota and usage (viewer)
       responses:
@@ -1138,6 +1211,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/ProjectQuota'}
     put:
+      operationId: setQuota
       tags: [quotas]
       summary: Set a project's limits (admin); 0 = unlimited
       requestBody:
@@ -1154,12 +1228,14 @@ paths:
         '400': {description: Invalid limits or unknown project}
         '403': {description: Requires admin}
     delete:
+      operationId: deleteQuota
       tags: [quotas]
       summary: Remove the override so the project inherits the default (admin)
       responses:
         '204': {description: Removed}
   /api/v1/events:
     get:
+      operationId: listEvents
       tags: [events]
       parameters:
         - in: query
@@ -1183,6 +1259,7 @@ paths:
         '400': {description: Invalid filter}
   /api/v1/events/stream:
     get:
+      operationId: streamEvents
       tags: [events]
       summary: Server-sent CloudEvent stream
       description: Accepts the same `type` and `machineId` filters as `/api/v1/events`; `since` is accepted but live events are always newer. An invalid filter is `400` before the stream starts.
@@ -1282,18 +1359,21 @@ paths:
         '403': {description: Cross-site request refused}
   /healthz:
     get:
+      operationId: getHealthz
       tags: [health]
       security: []
       responses:
         '200': {description: Liveness}
   /readyz:
     get:
+      operationId: getReadyz
       tags: [health]
       security: []
       responses:
         '200': {description: Readiness}
   /metrics:
     get:
+      operationId: getMetrics
       tags: [health]
       summary: Prometheus metrics
       description: |
@@ -1321,6 +1401,7 @@ paths:
         '401': {description: Token or API key required}
   /openapi.yaml:
     get:
+      operationId: getOpenapi
       tags: [meta]
       security: []
       summary: OpenAPI 3.1 specification
@@ -1362,6 +1443,63 @@ components:
       required: true
       schema: {type: string}
   schemas:
+    Machine:
+      type: object
+      required: [id, project, provider, state, spec]
+      properties:
+        id: {type: string, format: uuid}
+        project: {type: string}
+        provider: {type: string, enum: [demo, dockur, libvirt, kubevirt]}
+        state: {type: string, description: "pending, provisioning, starting, running, stopping, stopped, deleting, error ..."}
+        spec:
+          type: object
+          properties:
+            name: {type: string}
+            image: {type: string}
+            compute: {type: object, properties: {cpu: {type: integer}, memoryMiB: {type: integer}}}
+            disk: {type: object, properties: {sizeGiB: {type: integer}, storageClass: {type: string}}}
+            ttlMinutes: {type: integer}
+            labels: {type: object, additionalProperties: {type: string}}
+        ipAddresses: {type: array, items: {type: string}}
+        consoleUrl: {type: string}
+        rdpHost: {type: string}
+        rdpPort: {type: integer}
+        rdpUsername: {type: string}
+        progressPercent: {type: integer, minimum: 0, maximum: 100}
+        message: {type: string}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        expiresAt: {type: string, format: date-time, description: Present when a TTL is set}
+        allowedActions:
+          type: array
+          items: {type: string, enum: [start, stop, restart, snapshot, delete]}
+        protection:
+          type: object
+          description: Present when the machine is delete protected
+          properties: {reason: {type: string}, setBy: {type: string}, setAt: {type: string, format: date-time}}
+        generatedPassword:
+          type: string
+          description: Only on the create response, once, and only when no dockur password was supplied
+    MachineList:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Machine'}}
+        nextCursor: {type: string, description: Absent on the last page}
+    Snapshot:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        project: {type: string}
+        machineId: {type: string}
+        name: {type: string}
+        state: {type: string}
+        message: {type: string}
+        createdAt: {type: string, format: date-time}
+    SnapshotList:
+      type: object
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Snapshot'}}
     AuditEntry:
       type: object
       properties:

@@ -35,6 +35,7 @@ From [CHANGELOG.md](CHANGELOG.md) (1.1.0 to 1.4.4, plus the *Unreleased* changes
 | **API rate limiting** | `KRYTON_RATE_LIMIT_RPS` / `KRYTON_RATE_LIMIT_BURST`: a per-caller token bucket keyed by API-key name, returning `429` / `RATE_LIMITED`. Off by default. |
 | **Fleet operations** | Label selectors on `GET /machines?selector=`, `Idempotency-Key` on create, bulk start/stop/snapshot/delete by id or selector with `dryRun` and a delete `confirm` guard (`POST /machines/actions`, up to 100 machines, per-machine results), `allowedActions` on machines, `state`/`name` list filters, `summary?groupBy=` and event filters (`type`, `machineId`, `since`) on both the list and the SSE stream. See [docs/API.md](docs/API.md#fleet-operations); research and ranked ideas in [docs/RESEARCH.md](docs/RESEARCH.md). |
 | **Guard rails** | Delete protection (blocks delete, bulk delete and TTL expiry), snapshot retention and run-now for schedules, auto-disable after repeated failures, and a project-wide snapshot inventory. The web console covers these plus bulk actions with a dry-run preview. See [docs/API.md](docs/API.md#fleet-operations). |
+| **AI agents (MCP)** | `krytonctl mcp serve` is a standard-library MCP server (stdio or Streamable HTTP) so Claude Code, Claude Desktop, Cursor and other agents can create and manage machines safely: read-only by default, created machines labelled `created-by=mcp` with a TTL, confirm-by-name deletes, bulk dry-run, caps, rate limit and secret redaction. Plus [`llms.txt`](docs/llms.txt), [docs/AGENTS.md](docs/AGENTS.md), `operationId` on every OpenAPI operation, a Helm option and a registry `server.json`. See [docs/MCP.md](docs/MCP.md). |
 | **Console usability** (unreleased) | An expired or rejected key returns to sign-in with a message and keeps the page you were on; deleting a machine asks you to type its name; Machines sorts and pages, IDs have copy buttons; Jobs tells "failed to load" apart from "no jobs"; a first-run guide, keyboard shortcuts and a skip link. |
 | **API consistency** (unreleased) | An invalid `?limit=` is `400`, empty lists are `[]`, and `401`, unknown-route `404` and `405` use the JSON error envelope. At most 64 labels per machine. |
 | **Pagination** | `GET /api/v1/machines?limit=&cursor=` with `nextCursor`, matching the events API. |
@@ -173,7 +174,7 @@ Production: KubeVirt + CDI, administrator `DataSource` objects, API-key auth. Th
 
 ## API
 
-Discovery at `GET /api/v1`; machines at `GET/POST /api/v1/machines`; lifecycle, snapshots, events stream. OpenAPI: [`openapi.yaml`](openapi.yaml) and `/openapi.yaml`. Contract: **[docs/API.md](docs/API.md)**.
+Discovery at `GET /api/v1`; machines at `GET/POST /api/v1/machines`; lifecycle, snapshots, events stream. OpenAPI: [`openapi.yaml`](openapi.yaml) and `/openapi.yaml`. Contract: **[docs/API.md](docs/API.md)**. For AI agents: **[docs/MCP.md](docs/MCP.md)** (`krytonctl mcp serve`) and **[docs/AGENTS.md](docs/AGENTS.md)**.
 
 Configuration highlights (defaults from `internal/config/config.go`; the complete list is there):
 
@@ -211,6 +212,7 @@ Not a Windows installer, activation service, or media distributor. Microsoft lic
 | [GA.md](docs/GA.md) | Production checklist |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Provider boundary |
 | [LINUX-TEMPLATES.md](docs/LINUX-TEMPLATES.md) | Linux images on libvirt and KubeVirt |
+| [MCP.md](docs/MCP.md) · [AGENTS.md](docs/AGENTS.md) | MCP server and agent guide |
 | [SECURITY.md](SECURITY.md) | Reporting |
 
 Share cards: `./docs/social/build-hero-dark.sh` and `./docs/social/build-social-card.sh`

@@ -178,6 +178,41 @@ containerSecurityContext:
   capabilities:
     drop: ["ALL"]
 
+# Optional MCP server so AI agents can manage machines (docs/MCP.md). Off by
+# default. It is a separate Deployment with its own Secret-referenced API key:
+# create a dedicated operator-role key limited to one project, not the admin
+# key. It starts read-only; writes need allowWrite, deletes and guest scripts
+# also need allowDestructive. Clients reach it at http://<release>-mcp:8765/mcp
+# with "Authorization: Bearer <clientTokenSecret value>"; put TLS (Ingress or
+# Gateway) in front of it before exposing it outside the cluster.
+#   kubectl -n kryton create secret generic kryton-mcp-key --from-literal=token="<krytonctl generate-token output registered in keys.json>"
+#   kubectl -n kryton create secret generic kryton-mcp-client --from-literal=token="$(krytonctl generate-token)"
+mcp:
+  enabled: false
+  image:
+    repository: ""   # default: image.repository (the image ships /krytonctl)
+    tag: ""          # default: image.tag
+  project: ""        # default: defaultProject
+  apiKeySecret: {name: "", key: token}
+  clientTokenSecret: {name: "", key: token}
+  readOnly: false
+  allowWrite: false
+  allowDestructive: false
+  manageAll: false
+  allowTools: []
+  allowOrigins: []
+  maxCreate: 5
+  maxCPU: 8
+  maxMemoryMiB: 16384
+  maxDiskGiB: 200
+  defaultTTLMinutes: 240
+  maxTTLMinutes: 1440
+  ratePerMinute: 120
+  service: {type: ClusterIP, port: 8765, targetPort: 8765}
+  resources:
+    requests: {cpu: 20m, memory: 32Mi}
+    limits: {memory: 128Mi}
+
 networkPolicy:
   enabled: false
 

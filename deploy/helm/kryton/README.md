@@ -55,6 +55,10 @@ The two storage overlays are meant to be layered on top of `values.yaml` or `val
 | `resources` / `podSecurityContext` / `containerSecurityContext` | hardened defaults | Non-root (explicit numeric `runAsUser: 65532`/`runAsGroup: 65532` — required for kubelets that can't verify `runAsNonRoot` against the image's named `nonroot` user), read-only rootfs, all capabilities dropped |
 | `networkPolicy.enabled` | `false` | When on, restricts ingress to port 8080 and allows all egress (KubeVirt/API-server access) |
 
+## MCP server for AI agents (optional)
+
+`mcp.enabled=true` adds a separate `<release>-mcp` Deployment and Service running `krytonctl mcp serve --http`. It needs two existing Secrets (`mcp.apiKeySecret`: the operator-role Kryton API key it uses; `mcp.clientTokenSecret`: the bearer MCP clients present) and fails to render without them. It is read-only unless `mcp.allowWrite` is set; deletes and guest scripts also need `mcp.allowDestructive`. Caps, TTLs and the rate limit are `mcp.*` values. See [docs/MCP.md](../../../docs/MCP.md#streamable-http-and-kubernetes).
+
 ## Ephemeral local state
 
 Delete protection (`KRYTON_PROTECTIONS_FILE`) is kept on the same `emptyDir`, so it is lost when the pod is replaced while KubeVirt machines remain; mount a persistent volume at `/var/lib/kryton` if you rely on it.

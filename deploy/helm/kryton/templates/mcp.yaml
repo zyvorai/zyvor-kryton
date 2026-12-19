@@ -1,0 +1,104 @@
+{{- if .Values.mcp.enabled }}
+# Optional MCP server for AI agents (docs/MCP.md). A separate Deployment so it
+# can be scaled, restricted and credentialed independently of krytond: it holds
+# its own scoped API key, never the admin key.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kryton.fullname" . }}-mcp
+  labels:
+    {{- include "kryton.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "kryton.name" . }}-mcp
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "kryton.name" . }}-mcp
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ include "kryton.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: mcp
+          image: "{{ .Values.mcp.image.repository | default .Values.image.repository }}:{{ .Values.mcp.image.tag | default .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          command: ["/krytonctl", "mcp", "serve"]
+          args:
+            - --http=:{{ .Values.mcp.service.targetPort }}
+            - --project={{ .Values.mcp.project | default .Values.defaultProject }}
+            {{- if .Values.mcp.readOnly }}
+            - --read-only
+            {{- end }}
+            {{- if .Values.mcp.allowWrite }}
+            - --allow-write
+            {{- end }}
+            {{- if .Values.mcp.allowDestructive }}
+            - --allow-destructive
+            {{- end }}
+            {{- if .Values.mcp.manageAll }}
+            - --manage-all
+            {{- end }}
+            {{- if .Values.mcp.allowTools }}
+            - --allow-tools={{ join "," .Values.mcp.allowTools }}
+            {{- end }}
+            {{- if .Values.mcp.allowOrigins }}
+            - --allow-origin={{ join "," .Values.mcp.allowOrigins }}
+            {{- end }}
+            - --max-create={{ .Values.mcp.maxCreate }}
+            - --max-cpu={{ .Values.mcp.maxCPU }}
+            - --max-memory-mib={{ .Values.mcp.maxMemoryMiB }}
+            - --max-disk-gib={{ .Values.mcp.maxDiskGiB }}
+            - --default-ttl={{ .Values.mcp.defaultTTLMinutes }}
+            - --max-ttl={{ .Values.mcp.maxTTLMinutes }}
+            - --rate={{ .Values.mcp.ratePerMinute }}
+          env:
+            - name: KRYTON_URL
+              value: "http://{{ include "kryton.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}"
+            - name: KRYTON_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "mcp.apiKeySecret.name is required: a Secret holding the Kryton API key the MCP server uses" .Values.mcp.apiKeySecret.name }}
+                  key: {{ .Values.mcp.apiKeySecret.key }}
+            - name: KRYTON_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "mcp.clientTokenSecret.name is required: a Secret holding the bearer token MCP clients present" .Values.mcp.clientTokenSecret.name }}
+                  key: {{ .Values.mcp.clientTokenSecret.key }}
+          ports:
+            - name: mcp
+              containerPort: {{ .Values.mcp.service.targetPort }}
+          readinessProbe:
+            httpGet: {path: /healthz, port: mcp}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: mcp}
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.mcp.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kryton.fullname" . }}-mcp
+  labels:
+    {{- include "kryton.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mcp
+spec:
+  type: {{ .Values.mcp.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ include "kryton.name" . }}-mcp
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: mcp
+      port: {{ .Values.mcp.service.port }}
+      targetPort: {{ .Values.mcp.service.targetPort }}
+{{- end }}
