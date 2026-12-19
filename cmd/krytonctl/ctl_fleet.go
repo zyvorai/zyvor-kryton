@@ -46,7 +46,9 @@ func bulkCommand(c client, args []string) {
 	dryRun := f.Bool("dry-run", false, "validate every target and change nothing")
 	confirm := f.Bool("confirm", false, "required for a real bulk delete")
 	snapName := f.String("snapshot-name", "", "name for the snapshots (snapshot action)")
+	tmo := f.String("timeout", "", "give up waiting after this long (seconds or a duration like 30m; env KRYTON_TIMEOUT)")
 	parseFlags(f, args, 0)
+	c.withTimeout(*tmo, longTimeout)
 	switch f.Arg(0) {
 	case "start", "stop", "snapshot", "delete":
 	default:

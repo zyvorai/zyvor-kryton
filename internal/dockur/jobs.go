@@ -8,6 +8,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"path"
@@ -275,7 +276,11 @@ func (p *Provider) refreshJob(rec *jobRecord, full string) bool {
 				if st.ExitCode != nil && *st.ExitCode == 0 {
 					finish(model.GuestJobSucceeded, "")
 				} else {
-					finish(model.GuestJobFailed, "script exited with a non-zero code")
+					msg := "script exited with a non-zero code"
+					if st.ExitCode != nil {
+						msg = fmt.Sprintf("script exited with code %d", *st.ExitCode)
+					}
+					finish(model.GuestJobFailed, msg)
 				}
 			case "timed_out":
 				finish(model.GuestJobTimedOut, "job exceeded its timeout and was killed")

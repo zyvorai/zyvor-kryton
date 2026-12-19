@@ -65,8 +65,17 @@ In-memory machines with stable UUIDs. No real Windows — suitable for API contr
 ### Requirements
 
 - Linux x86_64, `/dev/kvm`, Docker or Podman + Compose v2  
-- ~32–64 GiB disk per VM, outbound HTTPS (dockur downloads ISOs)  
-- User in `docker` group if using Docker
+- ~32–64 GiB disk per VM  
+- Outbound HTTPS (443) to `docker.io` (the `dockurr/windows` image), the container registries it uses (`registry-1.docker.io`, `ghcr.io`) and Microsoft's download hosts (the Windows ISO). `curl -sI https://registry-1.docker.io/v2/` should answer, not hang.  
+- User in `docker` group if using Docker  
+- Go 1.27.1+ only if you build from source: [install steps](../README.md#install-go-only-to-build-from-source) (Ubuntu 24.04 needs the official tarball), or use a release binary
+
+On a [FluxVM](https://zyvor.dev) guest whose default egress mode is `loopback` the host has no internet at all (installs time out). Open egress for that VM only:
+
+```bash
+fluxctl network egress-set <id> --mode allowlist \
+  --allow 0.0.0.0/0:tcp/443 --allow 0.0.0.0/0:tcp/80 --allow 0.0.0.0/0:udp/53
+```
 
 ### Deploy Kryton to a lab host
 
@@ -151,6 +160,10 @@ curl -s -X POST "$KRYTON_URL/api/v1/machines" \
 
 ### While Windows installs
 
+- **Expect 60-90 minutes the first time** on a nested-virtualisation or slow-disk host (about 3 minutes to download the ISO, then a long first boot and "Getting ready" phase). A fast bare-metal SSD host is much quicker. `krytonctl create` itself returns as soon as the container is up; the install continues in the background.
+- Optional speedup: `docker pull dockurr/windows` before the first create, so the image pull is not part of it.
+- `progressPercent` only moves forward. 10 = container created, 5-45 = ISO download, 50 extracting, 60 building the install image, 70 = Windows booting or running its unattended setup (this stays at 70 for most of the wait: the firmware and installer lines do not move it), 100 = RDP answers. `Windows is booting / running its unattended setup` is normal for an hour.
+- Check readiness with `krytonctl ready <id> --wait --timeout 5400` or `GET /api/v1/machines/<id>/ready` (200 when container, RDP and, for `jobAgent`, the agent heartbeat are all up). Do not use `nc -z` on the RDP port: the container runtime accepts connections there long before Windows is up.
 - Open **consoleUrl** in the dashboard (embedded noVNC) or browser  
 - Watch `progressPercent` and `message` on the machine detail page  
 - Use **Copy RDP** when RDP ports are published (`KRYTON_DOCKUR_RDP_BASE`, default 13389+)
@@ -162,6 +175,8 @@ krytonctl stop <uuid>
 krytonctl start <uuid>
 krytonctl delete <uuid>
 ```
+
+`create`, `start`, `stop`, `restart`, `delete` and `bulk` wait up to 30 minutes and print `working…` on stderr; quick reads give up after 30 s. Change it with `--timeout 45m` (or seconds) or `KRYTON_TIMEOUT=45m`. If `krytonctl` does time out (exit 124) it says so: the server keeps going, so run `krytonctl get <uuid>` rather than retrying blindly. Repeating `stop`, `start` or `delete` while one is in flight joins it.
 
 Full dockur option matrix: [DOCKUR.md](DOCKUR.md).
 

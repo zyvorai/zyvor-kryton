@@ -60,6 +60,17 @@ func (p *Provider) Restart(ctx context.Context, project, machineID string, opts 
 	if err != nil {
 		return nil, nil, err
 	}
+	p.mu.Lock()
+	cur, started := p.beginOpLocked(machineID, "restart")
+	p.mu.Unlock()
+	if !started {
+		if cur != "restart" {
+			return nil, nil, fmt.Errorf("%w: machine is busy with %s; wait for it to finish (krytonctl get %s)", provider.ErrConflict, cur, machineID)
+		}
+		// A retried restart joins the one in flight instead of rebooting twice.
+		m, err := p.joinOp(ctx, project, machineID)
+		return m, nil, err
+	}
 	p.setState(project, machineID, func(m *model.Machine) {
 		m.State = model.StateStopping
 		m.Message = "Restarting: shutting the guest down"
@@ -71,16 +82,29 @@ func (p *Provider) Restart(ctx context.Context, project, machineID string, opts 
 	// The stop/start pair must not be split by a client disconnect: a request
 	// cancelled between them would leave the guest powered off. Only the
 	// optional readiness wait below follows the caller's context.
-	opCtx := context.WithoutCancel(ctx)
+	opCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), p.opTimeout)
+	defer cancel()
+	finish := func(f func(m *model.Machine)) {
+		p.mu.Lock()
+		p.endOpLocked(machineID)
+		p.mu.Unlock()
+		p.setState(project, machineID, f)
+	}
 	if err := p.compose(opCtx, mi.dir, stop...); err != nil {
-		p.setState(project, machineID, func(m *model.Machine) { m.State = model.StateFailed; m.Message = err.Error() })
-		return nil, nil, err
+		// `stop` can time out or error while the guest is in fact down; only a
+		// container that is still up (or unknowable) is a real failure.
+		if running, known := p.containerRunning(opCtx, mi.dir); known && !running {
+			p.setState(project, machineID, func(m *model.Machine) { m.Message = "Restarting: guest is down, starting it" })
+		} else {
+			finish(func(m *model.Machine) { m.State = model.StateFailed; m.Message = err.Error() })
+			return nil, nil, err
+		}
 	}
 	if err := p.compose(opCtx, mi.dir, "start"); err != nil {
-		p.setState(project, machineID, func(m *model.Machine) { m.State = model.StateFailed; m.Message = err.Error() })
+		finish(func(m *model.Machine) { m.State = model.StateFailed; m.Message = err.Error() })
 		return nil, nil, err
 	}
-	p.setState(project, machineID, func(m *model.Machine) {
+	finish(func(m *model.Machine) {
 		m.State = model.StateStarting
 		m.ProgressPercent = nil
 		m.Message = "Restarted; waiting for the guest to answer on RDP"
@@ -169,8 +193,14 @@ func (p *Provider) Ready(ctx context.Context, project, machineID string) (*model
 		})
 	} else if rd.ContainerUp {
 		if logs, err := p.composeOut(ctx, mi.dir, "logs", "--no-color", "--tail", "200"); err == nil {
-			ip := parseInstallProgress(logs)
+			ip := mergeProgress(mi.m.ProgressPercent, parseInstallProgress(logs))
 			rd.Install = &ip
+			p.setState(project, machineID, func(m *model.Machine) {
+				if m.State == model.StateProvisioning || m.State == model.StateStarting {
+					pct := ip.Percent
+					m.ProgressPercent = &pct
+				}
+			})
 		}
 	}
 	return rd, nil
@@ -228,12 +258,44 @@ var pctRE = regexp.MustCompile(`(\d{1,3})(?:\.\d+)?\s*%`)
 
 func stripANSI(s string) string { return ansiRE.ReplaceAllString(s, "") }
 
+const bootingMessage = "Windows is booting / running its unattended setup (first install can take 60-90 minutes; watch the web viewer)"
+
+// isFirmwareLine reports whether a (lower-cased) log line comes from the
+// guest firmware or boot manager rather than from dockur's own scripts.
+func isFirmwareLine(l string) bool {
+	for _, k := range []string{"bdsdxe", "bds:", "boot0", "tianocore", "edk ii", "uefi", "ovmf", "seabios", "press any key to boot", "starting boot", "booting from"} {
+		if strings.Contains(l, k) {
+			return true
+		}
+	}
+	return false
+}
+
+// mergeProgress makes install progress monotonic: within one install the
+// percentage never decreases. The log tail only shows the newest line, and
+// a late firmware or boot line must not undo what an earlier line proved.
+// When the new reading is lower the earlier percentage is kept and the
+// message falls back to the generic "booting / setup" text instead of
+// echoing the low-signal line.
+func mergeProgress(prev *int, ip model.InstallProgress) model.InstallProgress {
+	if prev == nil || ip.Percent >= *prev || ip.Phase == "stopped" {
+		return ip
+	}
+	ip.Percent = *prev
+	if *prev >= 70 {
+		ip.Phase = "installing"
+		ip.Message = bootingMessage
+	}
+	return ip
+}
+
 // parseInstallProgress turns dockur's container log into a coarse phase
 // and percentage. It is a heuristic over dockur's human-readable messages
 // ("Downloading ...", "Extracting ...", "Building image...", "Windows
 // started successfully"): the newest recognised line wins. Percentages
 // are bands, not measurements: download 5-45, extract 50, build 60,
 // Windows booting/installing 70 (100 comes only from the RDP probe).
+// Callers merge the result with the earlier reading via mergeProgress.
 func parseInstallProgress(logs string) model.InstallProgress {
 	lines := strings.Split(stripANSI(logs), "\n")
 	for i := len(lines) - 1; i >= 0; i-- {
@@ -247,8 +309,12 @@ func parseInstallProgress(logs string) model.InstallProgress {
 			continue
 		case strings.Contains(l, "shutdown completed") || strings.Contains(l, "shutting down"):
 			return model.InstallProgress{Phase: "stopped", Percent: 0, Message: raw}
+		case isFirmwareLine(l):
+			// UEFI/boot-manager chatter (BdsDxe, Boot0005, ...) is the VM
+			// booting the installer or Windows: not a restart from zero.
+			return model.InstallProgress{Phase: "installing", Percent: 70, Message: bootingMessage}
 		case strings.Contains(l, "started successfully") || strings.Contains(l, "booting") || strings.Contains(l, "windows started"):
-			return model.InstallProgress{Phase: "installing", Percent: 70, Message: "Windows is booting / running its unattended setup (watch the web viewer)"}
+			return model.InstallProgress{Phase: "installing", Percent: 70, Message: bootingMessage}
 		case strings.Contains(l, "building image") || strings.Contains(l, "adding xml") || strings.Contains(l, "patching") || strings.Contains(l, "creating") || strings.Contains(l, "converting"):
 			return model.InstallProgress{Phase: "building", Percent: 60, Message: raw}
 		case strings.Contains(l, "extracting") || strings.Contains(l, "unpacking") || strings.Contains(l, "copying"):
@@ -262,7 +328,7 @@ func parseInstallProgress(logs string) model.InstallProgress {
 			}
 			return model.InstallProgress{Phase: "downloading", Percent: pct, Message: raw}
 		case strings.Contains(l, "starting windows") || strings.Contains(l, "starting"):
-			return model.InstallProgress{Phase: "starting", Percent: 3, Message: raw}
+			return model.InstallProgress{Phase: "starting", Percent: 3, Message: "Starting the container: " + raw}
 		}
 	}
 	return model.InstallProgress{Phase: "unknown", Percent: 1, Message: "no progress information in the container log yet"}

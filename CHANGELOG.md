@@ -6,6 +6,17 @@ For narrative release write-ups (what changed and why, aimed at operators), see 
 
 ## [Unreleased]
 
+### Fixed
+
+- `krytonctl` no longer has a hard 30 s HTTP timeout. Reads still give up after 30 s, but `create`, `start`, `stop`, `restart`, `delete` and `bulk` wait up to 30 minutes and print `working…` on stderr. New `--timeout` flag (seconds or a duration) and `KRYTON_TIMEOUT` env override it. A timeout now exits `124` and says the server may still be working and to check with `krytonctl get`.
+- dockur: a client disconnect or timeout no longer kills an in-flight `docker compose` call. Create (image pull and `up`), start, stop, restart and delete run on a detached context with their own 30 minute limit and record the result in the machine state, so the first create no longer fails with a killed image pull, `stop` no longer leaves a running container marked `failed`, and `delete` finishes server-side. Create no longer holds the provider lock during the pull. Repeating start/stop/restart/delete joins the operation in flight, a different action meanwhile returns `409`, and `GET /machines/{id}` (and the list) reconcile a `failed` or `stopping` machine with the container's real status.
+- dockur install progress is monotonic (it went 10 -> 70 -> 3 and stuck on `Windows setup: BdsDxe: starting Boot0005`). Firmware and boot-manager log lines now read as "Windows is booting / running its unattended setup" at 70 instead of resetting it.
+- `krytonctl job-run --wait` exits with the job's own exit code (1..125 pass through, `126` for other non-zero codes, `124` timeout, `130` canceled, `1` for agent failures) and prints the job's exit code and the last 20 lines of output. The job message now reads `script exited with code N`.
+
+### Documentation
+
+- Installing Go 1.27.1+ on Ubuntu 24.04 (official tarball) or using a release binary; outbound HTTPS and FluxVM egress (`fluxctl network egress-set`) for dockur hosts; first Windows install takes 60-90 minutes on nested or slow-disk hosts, what each progress message means, optional `docker pull dockurr/windows`, and `/ready` instead of `nc` for readiness.
+
 ### Security
 
 - gorilla/websocket v1.5.3 -> `v1.5.4-0.20240701034025-d67f41855da4`, the fixed version for GO-2026-6278 (weak PRNG for WebSocket mask keys), which govulncheck reported as reachable and which failed CI on `main`. It pulls in `golang.org/x/net` (indirect, v0.63.0).
