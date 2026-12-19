@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="life-t life-d">
+<title id="life-t">Machine lifecycle</title>
+<desc id="life-d">State diagram. A machine is created into pending, then provisioning, then starting, then running. Running machines stop through stopping to stopped and can start again. A Windows first install stays in provisioning for 60 to 90 minutes. Provider errors lead to failed. Stopped and failed machines can be deleted through deleting; delete protection is a flag that blocks deletion.</desc>
+<defs>
+<style>
+.bg{fill:#fbfbfd;stroke:#e5e5ea}
+.c{fill:#fff;stroke:#d2d2d7;stroke-width:1.2}
+.cs{fill:#f5f5f7;stroke:#d2d2d7;stroke-width:1.2}
+.ca{fill:#fff1e8;stroke:#d9480f;stroke-width:1.4}
+.ok{fill:#e8f8ec;stroke:#1e7b34;stroke-width:1.3}
+.bad{fill:#fff1f0;stroke:#b42318;stroke-width:1.3}
+.inf{fill:#eaf6fc;stroke:#0a6b99;stroke-width:1.3}
+.wrn{fill:#fff6ed;stroke:#b45309;stroke-width:1.3}
+.pur{fill:#f6eefc;stroke:#8a3fb5;stroke-width:1.3}
+.t,.s,.m,.h,.k{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.t{fill:#1d1d1f;font-size:14px;font-weight:600}
+.h{fill:#1d1d1f;font-size:22px;font-weight:700}
+.s{fill:#5e5e63;font-size:12px}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1d1d1f;font-size:12px}
+.hl{stroke:#fbfbfd;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.k{fill:#d9480f;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ta{fill:#b83c0a}.tg{fill:#1e7b34}.tr{fill:#b42318}.tb{fill:#0a6b99}.tw{fill:#8b4b00}.tp{fill:#8a3fb5}
+.l{fill:none;stroke:#6e6e73;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.la{stroke:#d9480f}.lw{stroke:#b45309}.lg{stroke:#1e7b34}.lr{stroke:#b42318}.lb{stroke:#0a6b99}.lp{stroke:#8a3fb5}
+.d{stroke-dasharray:5 4}
+.f{fill:#6e6e73}.fa{fill:#d9480f}.fg{fill:#1e7b34}.fr{fill:#b42318}.fb{fill:#0a6b99}
+.fw{fill:#fff}.fx{fill:#e5e5ea}.fl{fill:#d2d2d7}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0b0b0d;stroke:#2c2c2e}
+.c{fill:#1c1c1e;stroke:#3a3a3c}
+.cs{fill:#151517;stroke:#3a3a3c}
+.ca{fill:#3a1c0c;stroke:#ff8a4c}
+.ok{fill:#10301a;stroke:#5fd37a}
+.bad{fill:#3a1613;stroke:#ff7b72}
+.inf{fill:#0c2a38;stroke:#5ac8fa}
+.wrn{fill:#37240a;stroke:#ffb454}
+.pur{fill:#2b1736;stroke:#d58cf5}
+.t,.m,.h{fill:#f5f5f7}
+.s{fill:#a1a1a6}
+.hl{stroke:#0b0b0d}
+.k{fill:#ff8a4c}
+.ta{fill:#ff8a4c}.tg{fill:#5fd37a}.tr{fill:#ff7b72}.tb{fill:#5ac8fa}.tw{fill:#ffb454}.tp{fill:#d58cf5}
+.l{stroke:#a1a1a6}
+.la{stroke:#ff8a4c}.lw{stroke:#ffb454}.lg{stroke:#5fd37a}.lr{stroke:#ff7b72}.lb{stroke:#5ac8fa}.lp{stroke:#d58cf5}
+.f{fill:#a1a1a6}.fa{fill:#ff8a4c}.fg{fill:#5fd37a}.fr{fill:#ff7b72}.fb{fill:#5ac8fa}
+.fw{fill:#1c1c1e}.fx{fill:#2c2c2e}.fl{fill:#3a3a3c}
+}
+</style>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="f"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fa"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fg"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fr"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fb"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="1199" height="619" rx="16"/>
+<text x="36" y="50" class="h">Machine lifecycle</text><text x="36" y="72" class="s">States a machine moves through, and what can interrupt each step.</text><rect class="wrn" x="300" y="96" width="620" height="38" rx="10"/><text x="610" y="120" class="s tw" text-anchor="middle" style="font-weight:600">Windows first install: 60 to 90 minutes on nested virtualisation, progressPercent 5 to 100</text><circle class="f" cx="52" cy="194" r="9"/><path class="l " d="M62 194 H100" marker-end="url(#ar)"/><text x="81" y="184" class="s" text-anchor="middle">create</text><rect class="cs" x="100" y="170" width="140" height="48" rx="10"/><text x="170.0" y="199.0" class="t" text-anchor="middle">pending</text><path class="l " d="M240 194 H300" marker-end="url(#ar)"/><rect class="inf" x="300" y="170" width="160" height="48" rx="10"/><text x="380.0" y="199.0" class="t" text-anchor="middle">provisioning</text><path class="l " d="M460 194 H520" marker-end="url(#ar)"/><rect class="inf" x="520" y="170" width="140" height="48" rx="10"/><text x="590.0" y="199.0" class="t" text-anchor="middle">starting</text><path class="l " d="M660 194 H760" marker-end="url(#ar)"/><text x="710" y="184" class="s" text-anchor="middle">ready</text><rect class="ok" x="760" y="170" width="160" height="48" rx="10"/><text x="840.0" y="199.0" class="t" text-anchor="middle">running</text><path class="l " d="M840 218 V330" marker-end="url(#ar)"/><text x="850" y="282" class="s">stop</text><rect class="inf" x="760" y="330" width="160" height="48" rx="10"/><text x="840.0" y="359.0" class="t" text-anchor="middle">stopping</text><path class="l " d="M760 354 H660" marker-end="url(#ar)"/><rect class="cs" x="520" y="330" width="140" height="48" rx="10"/><text x="590.0" y="359.0" class="t" text-anchor="middle">stopped</text><path class="l " d="M590 330 V218" marker-end="url(#ar)"/><text x="600" y="282" class="s">start</text><rect class="bad" x="300" y="330" width="160" height="48" rx="10"/><text x="380.0" y="359.0" class="t" text-anchor="middle">failed</text><path class="l lr d" d="M380 218 V330" marker-end="url(#arr)"/><text x="390" y="282" class="s" >provider error</text><rect class="wrn" x="760" y="470" width="160" height="48" rx="10"/><text x="840.0" y="499.0" class="t" text-anchor="middle">deleting</text><path class="l " d="M590 378 V494 H760"/><path class="l " d="M740 494 H760" marker-end="url(#ar)"/><path class="l " d="M380 378 V494 H590"/><text x="600" y="486" class="s">delete</text><text x="36" y="430" class="s">Delete is accepted from stopped or failed.</text><circle class="l" cx="1010" cy="494" r="11" style="fill:none"/><circle class="f" cx="1010" cy="494" r="6"/><path class="l " d="M920 494 H997" marker-end="url(#ar)"/><text x="958" y="522" class="s" text-anchor="middle">gone</text><text x="1010" y="526" class="s" text-anchor="middle">deleted</text><rect class="pur" x="1000" y="320" width="170" height="104" rx="12"/><text x="1085" y="346" class="t" text-anchor="middle">Delete protection</text><text x="1085" y="366" class="s" text-anchor="middle">A flag, not a state.</text><text x="1085" y="384" class="s" text-anchor="middle">Blocks delete, bulk delete</text><text x="1085" y="402" class="s" text-anchor="middle">and TTL expiry (409).</text><path class="l lp d" d="M1085 424 V456 H958 V488"/><path class="l lp" d="M951 487l14 14M965 487l-14 14"/><text x="1085" y="476" class="s" text-anchor="middle">blocked while set</text><path class="l lw d" d="M380 134 V170 M840 134 V170"/><rect class="cs" x="36" y="570" width="18" height="14" rx="4"/><text x="62" y="582" class="s">at rest</text><rect class="ok" x="139" y="570" width="18" height="14" rx="4"/><text x="165" y="582" class="s">serving</text><rect class="inf" x="242" y="570" width="18" height="14" rx="4"/><text x="268" y="582" class="s">in transition</text><rect class="bad" x="387" y="570" width="18" height="14" rx="4"/><text x="413" y="582" class="s">needs attention</text><rect class="wrn" x="546" y="570" width="18" height="14" rx="4"/><text x="572" y="582" class="s">ending</text><text x="1164" y="582" class="s" text-anchor="end">Events: io.kryton.machine.* at every transition</text>
+</svg>

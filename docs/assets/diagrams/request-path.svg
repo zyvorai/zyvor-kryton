@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-labelledby="req-t req-d">
+<title id="req-t">Request path and auth modes</title>
+<desc id="req-d">A request arrives with an API key, an SSO session cookie, or no credentials in disabled mode. Kryton authenticates it, applies the failed-key lockout after 10 wrong keys in 5 minutes, then checks role and project, rate limit and quotas, and delete protection before the provider runs the action and an audit entry is written. Failures return 401, 403, 409 or 429.</desc>
+<defs>
+<style>
+.bg{fill:#fbfbfd;stroke:#e5e5ea}
+.c{fill:#fff;stroke:#d2d2d7;stroke-width:1.2}
+.cs{fill:#f5f5f7;stroke:#d2d2d7;stroke-width:1.2}
+.ca{fill:#fff1e8;stroke:#d9480f;stroke-width:1.4}
+.ok{fill:#e8f8ec;stroke:#1e7b34;stroke-width:1.3}
+.bad{fill:#fff1f0;stroke:#b42318;stroke-width:1.3}
+.inf{fill:#eaf6fc;stroke:#0a6b99;stroke-width:1.3}
+.wrn{fill:#fff6ed;stroke:#b45309;stroke-width:1.3}
+.pur{fill:#f6eefc;stroke:#8a3fb5;stroke-width:1.3}
+.t,.s,.m,.h,.k{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.t{fill:#1d1d1f;font-size:14px;font-weight:600}
+.h{fill:#1d1d1f;font-size:22px;font-weight:700}
+.s{fill:#5e5e63;font-size:12px}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1d1d1f;font-size:12px}
+.hl{stroke:#fbfbfd;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.k{fill:#d9480f;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ta{fill:#b83c0a}.tg{fill:#1e7b34}.tr{fill:#b42318}.tb{fill:#0a6b99}.tw{fill:#8b4b00}.tp{fill:#8a3fb5}
+.l{fill:none;stroke:#6e6e73;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.la{stroke:#d9480f}.lw{stroke:#b45309}.lg{stroke:#1e7b34}.lr{stroke:#b42318}.lb{stroke:#0a6b99}.lp{stroke:#8a3fb5}
+.d{stroke-dasharray:5 4}
+.f{fill:#6e6e73}.fa{fill:#d9480f}.fg{fill:#1e7b34}.fr{fill:#b42318}.fb{fill:#0a6b99}
+.fw{fill:#fff}.fx{fill:#e5e5ea}.fl{fill:#d2d2d7}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0b0b0d;stroke:#2c2c2e}
+.c{fill:#1c1c1e;stroke:#3a3a3c}
+.cs{fill:#151517;stroke:#3a3a3c}
+.ca{fill:#3a1c0c;stroke:#ff8a4c}
+.ok{fill:#10301a;stroke:#5fd37a}
+.bad{fill:#3a1613;stroke:#ff7b72}
+.inf{fill:#0c2a38;stroke:#5ac8fa}
+.wrn{fill:#37240a;stroke:#ffb454}
+.pur{fill:#2b1736;stroke:#d58cf5}
+.t,.m,.h{fill:#f5f5f7}
+.s{fill:#a1a1a6}
+.hl{stroke:#0b0b0d}
+.k{fill:#ff8a4c}
+.ta{fill:#ff8a4c}.tg{fill:#5fd37a}.tr{fill:#ff7b72}.tb{fill:#5ac8fa}.tw{fill:#ffb454}.tp{fill:#d58cf5}
+.l{stroke:#a1a1a6}
+.la{stroke:#ff8a4c}.lw{stroke:#ffb454}.lg{stroke:#5fd37a}.lr{stroke:#ff7b72}.lb{stroke:#5ac8fa}.lp{stroke:#d58cf5}
+.f{fill:#a1a1a6}.fa{fill:#ff8a4c}.fg{fill:#5fd37a}.fr{fill:#ff7b72}.fb{fill:#5ac8fa}
+.fw{fill:#1c1c1e}.fx{fill:#2c2c2e}.fl{fill:#3a3a3c}
+}
+</style>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="f"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fa"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fg"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fr"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fb"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="1199" height="639" rx="16"/>
+<text x="36" y="50" class="h">Request path and auth modes</text><text x="36" y="72" class="s">Every call lands on the same checks. Only the way you prove who you are changes.</text><rect class="c" x="36" y="150" width="200" height="70" rx="10"/><text x="136.0" y="181.0" class="t" text-anchor="middle">Script, CI, krytonctl</text><text x="136.0" y="199.0" class="s" text-anchor="middle">Authorization: Bearer key</text><rect class="c" x="36" y="260" width="200" height="70" rx="10"/><text x="136.0" y="291.0" class="t" text-anchor="middle">Browser with SSO</text><text x="136.0" y="309.0" class="s" text-anchor="middle">session cookie + CSRF header</text><rect class="c" x="36" y="370" width="200" height="70" rx="10"/><text x="136.0" y="401.0" class="t" text-anchor="middle">Open lab</text><text x="136.0" y="419.0" class="s" text-anchor="middle">no credentials</text><rect class="ca" x="300" y="104" width="300" height="400" rx="14"/><text x="450" y="132" class="t" text-anchor="middle">Authenticate</text><text x="450" y="150" class="s" text-anchor="middle">KRYTON_AUTH_MODE</text><rect class="c" x="316" y="162" width="268" height="86" rx="10"/><text x="450" y="194" class="m" text-anchor="middle" style="font-weight:700;font-size:14px">apikey</text><text x="450" y="216" class="s" text-anchor="middle">SHA-256 of the key,</text><text x="450" y="233" class="s" text-anchor="middle">per-key role and projects</text><rect class="c" x="316" y="266" width="268" height="86" rx="10"/><text x="450" y="298" class="m" text-anchor="middle" style="font-weight:700;font-size:14px">apikey + SSO</text><text x="450" y="320" class="s" text-anchor="middle">OIDC session maps groups</text><text x="450" y="337" class="s" text-anchor="middle">to a role</text><rect class="c" x="316" y="370" width="268" height="86" rx="10"/><text x="450" y="402" class="m" text-anchor="middle" style="font-weight:700;font-size:14px">disabled</text><text x="450" y="424" class="s" text-anchor="middle">trusted lab only,</text><text x="450" y="441" class="s" text-anchor="middle">never on kubevirt</text><path class="l " d="M236 185 H316" marker-end="url(#ar)"/><path class="l " d="M276 185 V306"/><path class="l " d="M276 306 H316" marker-end="url(#ar)"/><path class="l " d="M236 295 H250 V318 H316" marker-end="url(#ar)"/><path class="l " d="M236 405 H276 V413 H316"/><path class="l " d="M300 413 H316" marker-end="url(#ar)"/><rect class="bad" x="300" y="528" width="300" height="84" rx="12"/><text x="450" y="554" class="t" text-anchor="middle">Failed-key guard</text><text x="450" y="574" class="s" text-anchor="middle">10 wrong keys from one address in 5 min</text><text x="450" y="592" class="s" text-anchor="middle">429 for 5 min, even with a valid key</text><path class="l lr d" d="M450 504 V528" marker-end="url(#arr)"/><path class="l " d="M600 304 H664" marker-end="url(#ar)"/><rect class="c" x="664" y="130" width="250" height="80" rx="10"/><text x="789.0" y="166.0" class="t" text-anchor="middle">Role and project scope</text><text x="789.0" y="184.0" class="s" text-anchor="middle">viewer, operator, admin</text><rect class="c" x="664" y="236" width="250" height="80" rx="10"/><text x="789.0" y="272.0" class="t" text-anchor="middle">Rate limit and quotas</text><text x="789.0" y="290.0" class="s" text-anchor="middle">429 RATE_LIMITED, quota errors</text><rect class="c" x="664" y="342" width="250" height="80" rx="10"/><text x="789.0" y="378.0" class="t" text-anchor="middle">Delete protection</text><text x="789.0" y="396.0" class="s" text-anchor="middle">409 MACHINE_PROTECTED</text><rect class="cs" x="664" y="448" width="250" height="80" rx="10"/><text x="789.0" y="484.0" class="t" text-anchor="middle">Handler and provider</text><text x="789.0" y="502.0" class="s" text-anchor="middle">demo, dockur, libvirt, kubevirt</text><path class="l " d="M789 210 V236" marker-end="url(#ar)"/><path class="l " d="M789 316 V342" marker-end="url(#ar)"/><path class="l " d="M789 422 V448" marker-end="url(#ar)"/><path class="l " d="M914 488 H960" marker-end="url(#ar)"/><rect class="ok" x="960" y="448" width="204" height="80" rx="10"/><text x="1062.0" y="484.0" class="t" text-anchor="middle">Machine action</text><text x="1062.0" y="502.0" class="s" text-anchor="middle">audit entry written</text><text x="789" y="106" class="k" text-anchor="middle">WHAT MAY YOU DO</text><text x="450" y="100" class="k" text-anchor="middle">WHO ARE YOU</text><rect class="cs" x="960" y="130" width="204" height="248" rx="12"/><text x="1062" y="158" class="t" text-anchor="middle">What callers see</text><rect class="bad" x="976" y="186" width="48" height="26" rx="6" style="opacity:.95"/><text x="1000" y="204" class="m" text-anchor="middle" style="font-weight:700">401</text><text x="1034" y="204" class="s">missing or bad key</text><rect class="bad" x="976" y="230" width="48" height="26" rx="6" style="opacity:.95"/><text x="1000" y="248" class="m" text-anchor="middle" style="font-weight:700">403</text><text x="1034" y="248" class="s">role too low</text><rect class="wrn" x="976" y="274" width="48" height="26" rx="6" style="opacity:.95"/><text x="1000" y="292" class="m" text-anchor="middle" style="font-weight:700">409</text><text x="1034" y="292" class="s">protected machine</text><rect class="wrn" x="976" y="318" width="48" height="26" rx="6" style="opacity:.95"/><text x="1000" y="336" class="m" text-anchor="middle" style="font-weight:700">429</text><text x="1034" y="336" class="s">rate or lockout</text><path class="l lr d" d="M914 170 H960" marker-end="url(#arr)"/>
+</svg>

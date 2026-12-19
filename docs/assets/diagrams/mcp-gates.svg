@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-labelledby="mcp-t mcp-d">
+<title id="mcp-t">MCP agent gates</title>
+<desc id="mcp-d">An MCP client such as Claude Code connects to krytonctl mcp serve. Tools are grouped into three gates: read-only by default, write tools with --allow-write, and destructive tools with --allow-destructive which require confirm-by-name. A read-only flag overrides all. Every call then passes krytond, which enforces role, project scope, quotas, delete protection and audit.</desc>
+<defs>
+<style>
+.bg{fill:#fbfbfd;stroke:#e5e5ea}
+.c{fill:#fff;stroke:#d2d2d7;stroke-width:1.2}
+.cs{fill:#f5f5f7;stroke:#d2d2d7;stroke-width:1.2}
+.ca{fill:#fff1e8;stroke:#d9480f;stroke-width:1.4}
+.ok{fill:#e8f8ec;stroke:#1e7b34;stroke-width:1.3}
+.bad{fill:#fff1f0;stroke:#b42318;stroke-width:1.3}
+.inf{fill:#eaf6fc;stroke:#0a6b99;stroke-width:1.3}
+.wrn{fill:#fff6ed;stroke:#b45309;stroke-width:1.3}
+.pur{fill:#f6eefc;stroke:#8a3fb5;stroke-width:1.3}
+.t,.s,.m,.h,.k{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.t{fill:#1d1d1f;font-size:14px;font-weight:600}
+.h{fill:#1d1d1f;font-size:22px;font-weight:700}
+.s{fill:#5e5e63;font-size:12px}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1d1d1f;font-size:12px}
+.hl{stroke:#fbfbfd;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.k{fill:#d9480f;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ta{fill:#b83c0a}.tg{fill:#1e7b34}.tr{fill:#b42318}.tb{fill:#0a6b99}.tw{fill:#8b4b00}.tp{fill:#8a3fb5}
+.l{fill:none;stroke:#6e6e73;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.la{stroke:#d9480f}.lw{stroke:#b45309}.lg{stroke:#1e7b34}.lr{stroke:#b42318}.lb{stroke:#0a6b99}.lp{stroke:#8a3fb5}
+.d{stroke-dasharray:5 4}
+.f{fill:#6e6e73}.fa{fill:#d9480f}.fg{fill:#1e7b34}.fr{fill:#b42318}.fb{fill:#0a6b99}
+.fw{fill:#fff}.fx{fill:#e5e5ea}.fl{fill:#d2d2d7}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0b0b0d;stroke:#2c2c2e}
+.c{fill:#1c1c1e;stroke:#3a3a3c}
+.cs{fill:#151517;stroke:#3a3a3c}
+.ca{fill:#3a1c0c;stroke:#ff8a4c}
+.ok{fill:#10301a;stroke:#5fd37a}
+.bad{fill:#3a1613;stroke:#ff7b72}
+.inf{fill:#0c2a38;stroke:#5ac8fa}
+.wrn{fill:#37240a;stroke:#ffb454}
+.pur{fill:#2b1736;stroke:#d58cf5}
+.t,.m,.h{fill:#f5f5f7}
+.s{fill:#a1a1a6}
+.hl{stroke:#0b0b0d}
+.k{fill:#ff8a4c}
+.ta{fill:#ff8a4c}.tg{fill:#5fd37a}.tr{fill:#ff7b72}.tb{fill:#5ac8fa}.tw{fill:#ffb454}.tp{fill:#d58cf5}
+.l{stroke:#a1a1a6}
+.la{stroke:#ff8a4c}.lw{stroke:#ffb454}.lg{stroke:#5fd37a}.lr{stroke:#ff7b72}.lb{stroke:#5ac8fa}.lp{stroke:#d58cf5}
+.f{fill:#a1a1a6}.fa{fill:#ff8a4c}.fg{fill:#5fd37a}.fr{fill:#ff7b72}.fb{fill:#5ac8fa}
+.fw{fill:#1c1c1e}.fx{fill:#2c2c2e}.fl{fill:#3a3a3c}
+}
+</style>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="f"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fa"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fg"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fr"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fb"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="1199" height="689" rx="16"/>
+<text x="36" y="50" class="h">How an agent reaches a machine</text><text x="36" y="72" class="s">Three switches stand between a prompt and a deleted VM. Each one defaults to off.</text><rect class="c" x="36" y="188" width="190" height="236" rx="14"/><text x="131" y="216" class="t" text-anchor="middle">MCP client</text><text x="131" y="236" class="s" text-anchor="middle">an AI agent</text><rect class="cs" x="56" y="256" width="150" height="24" rx="12.0"/><text x="131.0" y="272.0" class="s" text-anchor="middle">Claude Code</text><rect class="cs" x="56" y="290" width="150" height="24" rx="12.0"/><text x="131.0" y="306.0" class="s" text-anchor="middle">Claude Desktop</text><rect class="cs" x="56" y="324" width="150" height="24" rx="12.0"/><text x="131.0" y="340.0" class="s" text-anchor="middle">Cursor</text><rect class="cs" x="56" y="358" width="150" height="24" rx="12.0"/><text x="131.0" y="374.0" class="s" text-anchor="middle">any MCP client</text><text x="131" y="410" class="s" text-anchor="middle">stdio or HTTP</text><rect class="cs d" x="290" y="104" width="600" height="540" rx="16" style="stroke-dasharray:6 4"/><text x="312" y="130" class="t">krytonctl mcp serve</text><text x="312" y="148" class="s">standard library, no extra dependency</text><rect class="ok" x="310" y="162" width="560" height="106" rx="12"/><rect class="ok" x="326" y="185" width="18" height="14" rx="3" style="stroke-width:2"/><path class="l lg" d="M329 185 v-4 a6 6 0 0 1 12 0"/><text x="356" y="192" class="t">Read-only</text><text x="856" y="192" class="m" text-anchor="end">default</text><text x="326" y="216" class="m">list_templates  list_machines  get_machine  machine_ready  get_rdp  doctor</text><text x="326" y="236" class="m">events_recent  quota_status  fleet_summary  and more</text><text x="326" y="256" class="s"></text><rect class="wrn" x="310" y="284" width="560" height="112" rx="12"/><rect class="wrn" x="326" y="307" width="18" height="14" rx="3" style="stroke-width:2"/><path class="l lw" d="M329 307 v-4 a6 6 0 0 1 12 0"/><text x="356" y="314" class="t">Write</text><text x="856" y="314" class="m" text-anchor="end">--allow-write</text><text x="326" y="338" class="m">create_machine  start_machine  stop_machine  restart_machine  snapshot_create</text><text x="326" y="362" class="s">Created machines carry created-by=mcp and a TTL, and count against caps.</text><text x="326" y="380" class="s">Stop is limited to machines this session created.</text><rect class="bad" x="310" y="412" width="560" height="204" rx="12"/><rect class="bad" x="326" y="435" width="18" height="14" rx="3" style="stroke-width:2"/><path class="l lr" d="M329 435 v-4 a6 6 0 0 1 12 0 v4"/><text x="356" y="442" class="t">Destructive</text><text x="856" y="442" class="m" text-anchor="end">--allow-destructive</text><text x="326" y="466" class="m">delete_machine  snapshot_restore  bulk_action  run_job</text><rect class="c" x="326" y="482" width="528" height="122" rx="8"/><text x="342" y="504" class="t">Confirm by name</text><text x="342" y="522" class="s">The agent must repeat the exact machine name. Close is not enough.</text><text x="342" y="546" class="m">delete_machine {machine: "build-7", confirm: "build-7"}</text><path class="l lg" d="M826 541l5 5 9-11"/><text x="342" y="570" class="m">delete_machine {machine: "build-7", confirm: "build"}</text><path class="l lr" d="M828 560l12 12M840 560l-12 12"/><text x="342" y="592" class="s">bulk_action defaults to dry_run and needs confirm_count to match.</text><rect class="pur" x="310" y="618" width="560" height="0" rx="8"/><text x="590" y="632" class="s" text-anchor="middle">--read-only wins over every switch above</text><path class="l lg" d="M226 250 H310" marker-end="url(#ag)"/><path class="l lw" d="M226 306 H250 V340 H310"/><path class="l lw" d="M290 340 H310" marker-end="url(#ar)"/><path class="l lr" d="M226 360 H238 V500 H310"/><path class="l lr" d="M290 500 H310" marker-end="url(#ar)"/><rect class="ca" x="944" y="104" width="220" height="540" rx="16"/><text x="1054" y="134" class="t" text-anchor="middle">krytond</text><text x="1054" y="152" class="s" text-anchor="middle">the outer wall</text><rect class="c" x="960" y="176" width="188" height="88" rx="10"/><text x="1054" y="212" class="t" text-anchor="middle">Role and project</text><text x="1054" y="234" class="s" text-anchor="middle">a viewer key makes</text><text x="1054" y="251" class="s" text-anchor="middle">every write fail</text><rect class="c" x="960" y="280" width="188" height="88" rx="10"/><text x="1054" y="316" class="t" text-anchor="middle">Quotas and rate limit</text><text x="1054" y="338" class="s" text-anchor="middle">caps hold even if</text><text x="1054" y="355" class="s" text-anchor="middle">the agent loops</text><rect class="c" x="960" y="384" width="188" height="88" rx="10"/><text x="1054" y="420" class="t" text-anchor="middle">Delete protection</text><text x="1054" y="442" class="s" text-anchor="middle">a protected machine</text><text x="1054" y="459" class="s" text-anchor="middle">refuses delete</text><rect class="c" x="960" y="488" width="188" height="88" rx="10"/><text x="1054" y="524" class="t" text-anchor="middle">Audit log</text><text x="1054" y="546" class="s" text-anchor="middle">every call, under</text><text x="1054" y="563" class="s" text-anchor="middle">the key name</text><path class="l lg" d="M870 220 H944" marker-end="url(#ag)"/><path class="l lw" d="M870 340 H944" marker-end="url(#ar)"/><path class="l lr" d="M870 510 H944" marker-end="url(#arr)"/><text x="907" y="212" class="s" text-anchor="middle">REST</text><text x="1054" y="614" class="s" text-anchor="middle">Use a project-scoped key.</text><text x="1054" y="632" class="s" text-anchor="middle">Not an admin key.</text>
+</svg>

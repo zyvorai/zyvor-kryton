@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" width="1200" height="610" role="img" aria-labelledby="prov-t prov-d">
+<title id="prov-t">Providers compared</title>
+<desc id="prov-d">Comparison of the four Kryton providers. demo is in-memory for evaluation. dockur runs Windows in Docker or Podman and is a lab installer without snapshots. libvirt runs Linux cloud images on a KVM host and is an initial backend without snapshots or a console. kubevirt runs Windows and Linux on Kubernetes with snapshots and console and is the GA path.</desc>
+<defs>
+<style>
+.bg{fill:#fbfbfd;stroke:#e5e5ea}
+.c{fill:#fff;stroke:#d2d2d7;stroke-width:1.2}
+.cs{fill:#f5f5f7;stroke:#d2d2d7;stroke-width:1.2}
+.ca{fill:#fff1e8;stroke:#d9480f;stroke-width:1.4}
+.ok{fill:#e8f8ec;stroke:#1e7b34;stroke-width:1.3}
+.bad{fill:#fff1f0;stroke:#b42318;stroke-width:1.3}
+.inf{fill:#eaf6fc;stroke:#0a6b99;stroke-width:1.3}
+.wrn{fill:#fff6ed;stroke:#b45309;stroke-width:1.3}
+.pur{fill:#f6eefc;stroke:#8a3fb5;stroke-width:1.3}
+.t,.s,.m,.h,.k{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.t{fill:#1d1d1f;font-size:14px;font-weight:600}
+.h{fill:#1d1d1f;font-size:22px;font-weight:700}
+.s{fill:#5e5e63;font-size:12px}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1d1d1f;font-size:12px}
+.hl{stroke:#fbfbfd;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.k{fill:#d9480f;font-size:11px;font-weight:700;letter-spacing:.08em}
+.ta{fill:#b83c0a}.tg{fill:#1e7b34}.tr{fill:#b42318}.tb{fill:#0a6b99}.tw{fill:#8b4b00}.tp{fill:#8a3fb5}
+.l{fill:none;stroke:#6e6e73;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.la{stroke:#d9480f}.lw{stroke:#b45309}.lg{stroke:#1e7b34}.lr{stroke:#b42318}.lb{stroke:#0a6b99}.lp{stroke:#8a3fb5}
+.d{stroke-dasharray:5 4}
+.f{fill:#6e6e73}.fa{fill:#d9480f}.fg{fill:#1e7b34}.fr{fill:#b42318}.fb{fill:#0a6b99}
+.fw{fill:#fff}.fx{fill:#e5e5ea}.fl{fill:#d2d2d7}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0b0b0d;stroke:#2c2c2e}
+.c{fill:#1c1c1e;stroke:#3a3a3c}
+.cs{fill:#151517;stroke:#3a3a3c}
+.ca{fill:#3a1c0c;stroke:#ff8a4c}
+.ok{fill:#10301a;stroke:#5fd37a}
+.bad{fill:#3a1613;stroke:#ff7b72}
+.inf{fill:#0c2a38;stroke:#5ac8fa}
+.wrn{fill:#37240a;stroke:#ffb454}
+.pur{fill:#2b1736;stroke:#d58cf5}
+.t,.m,.h{fill:#f5f5f7}
+.s{fill:#a1a1a6}
+.hl{stroke:#0b0b0d}
+.k{fill:#ff8a4c}
+.ta{fill:#ff8a4c}.tg{fill:#5fd37a}.tr{fill:#ff7b72}.tb{fill:#5ac8fa}.tw{fill:#ffb454}.tp{fill:#d58cf5}
+.l{stroke:#a1a1a6}
+.la{stroke:#ff8a4c}.lw{stroke:#ffb454}.lg{stroke:#5fd37a}.lr{stroke:#ff7b72}.lb{stroke:#5ac8fa}.lp{stroke:#d58cf5}
+.f{fill:#a1a1a6}.fa{fill:#ff8a4c}.fg{fill:#5fd37a}.fr{fill:#ff7b72}.fb{fill:#5ac8fa}
+.fw{fill:#1c1c1e}.fx{fill:#2c2c2e}.fl{fill:#3a3a3c}
+}
+</style>
+<marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="f"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fa"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fg"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fr"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1.5 8.5 5 1 8.5z" class="fb"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="1199" height="609" rx="16"/>
+<text x="36" y="50" class="h">Four providers, one contract</text><text x="36" y="72" class="s">The API is identical. What differs is the backend, the guests it can run and how far along it is.</text><rect class="cs" x="230" y="100" width="232" height="86" rx="12"/><text x="346.0" y="134" class="t" text-anchor="middle" style="font-size:18px">demo</text><text x="346.0" y="158" class="s" text-anchor="middle">In-memory fake machines</text><rect class="c" x="470" y="100" width="232" height="86" rx="12"/><text x="586.0" y="134" class="t" text-anchor="middle" style="font-size:18px">dockur</text><text x="586.0" y="158" class="s" text-anchor="middle">dockur/windows in Docker or Podman</text><rect class="c" x="710" y="100" width="232" height="86" rx="12"/><text x="826.0" y="134" class="t" text-anchor="middle" style="font-size:18px">libvirt</text><text x="826.0" y="158" class="s" text-anchor="middle">virsh and qemu-img on a KVM host</text><rect class="ca" x="950" y="100" width="232" height="86" rx="12"/><text x="1066.0" y="134" class="t" text-anchor="middle" style="font-size:18px">kubevirt</text><text x="1066.0" y="158" class="s" text-anchor="middle">VirtualMachines on Kubernetes</text><rect class="cs" x="24" y="212" width="1152" height="48" rx="8" style="opacity:.6"/><text x="40" y="242" class="t">Guests</text><text x="346.0" y="242" class="s" text-anchor="middle">none (fake)</text><text x="586.0" y="242" class="s" text-anchor="middle">Windows</text><text x="826.0" y="242" class="s" text-anchor="middle">Linux</text><text x="1066.0" y="242" class="s" text-anchor="middle">Windows and Linux</text><text x="40" y="294" class="t">Runs on</text><text x="346.0" y="294" class="s" text-anchor="middle">this process</text><text x="586.0" y="294" class="s" text-anchor="middle">Docker or Podman + KVM</text><text x="826.0" y="294" class="s" text-anchor="middle">KVM host, cloud-init</text><text x="1066.0" y="294" class="s" text-anchor="middle">Kubernetes + CDI + KVM</text><rect class="cs" x="24" y="316" width="1152" height="48" rx="8" style="opacity:.6"/><text x="40" y="346" class="t">Snapshots</text><path class="l lg" style="stroke-width:2.4" d="M336 344l7 7 13-15"/><text x="364.0" y="347" class="s">yes</text><path class="l" style="stroke-width:2.4" d="M576 341h18"/><text x="600.0" y="347" class="s">no</text><path class="l" style="stroke-width:2.4" d="M816 341h18"/><text x="840.0" y="347" class="s">no</text><path class="l lg" style="stroke-width:2.4" d="M1056 344l7 7 13-15"/><text x="1084.0" y="347" class="s">yes</text><text x="40" y="398" class="t">Web console</text><path class="l lg" style="stroke-width:2.4" d="M336 396l7 7 13-15"/><text x="364.0" y="399" class="s">yes</text><path class="l lg" style="stroke-width:2.4" d="M576 396l7 7 13-15"/><text x="604.0" y="399" class="s">yes</text><path class="l" style="stroke-width:2.4" d="M816 393h18"/><text x="840.0" y="399" class="s">no</text><path class="l lg" style="stroke-width:2.4" d="M1056 396l7 7 13-15"/><text x="1084.0" y="399" class="s">yes</text><rect class="cs" x="24" y="420" width="1152" height="48" rx="8" style="opacity:.6"/><text x="40" y="450" class="t">TTL expiry</text><path class="l lg" style="stroke-width:2.4" d="M336 448l7 7 13-15"/><text x="364.0" y="451" class="s">yes</text><path class="l lg" style="stroke-width:2.4" d="M576 448l7 7 13-15"/><text x="604.0" y="451" class="s">yes</text><path class="l lg" style="stroke-width:2.4" d="M816 448l7 7 13-15"/><text x="844.0" y="451" class="s">yes</text><path class="l lg" style="stroke-width:2.4" d="M1056 448l7 7 13-15"/><text x="1084.0" y="451" class="s">yes</text><text x="40" y="502" class="t">Maturity</text><rect class="cs" x="284.0" y="481" width="124" height="26" rx="13.0"/><text x="346.0" y="498.0" class="s" text-anchor="middle">Evaluation</text><rect class="wrn" x="524.0" y="481" width="124" height="26" rx="13.0"/><text x="586.0" y="498.0" class="s" text-anchor="middle">Lab, not GA</text><rect class="wrn" x="764.0" y="481" width="124" height="26" rx="13.0"/><text x="826.0" y="498.0" class="s" text-anchor="middle">Initial, not GA</text><rect class="ok" x="1004.0" y="481" width="124" height="26" rx="13.0"/><text x="1066.0" y="498.0" class="s" text-anchor="middle">GA path</text><text x="36" y="570" class="s">Snapshots and console come from each provider's reported capabilities. libvirt has neither yet.</text><text x="36" y="590" class="s">Switch with KRYTON_PROVIDER. Callers, SDKs and the console do not change.</text>
+</svg>
