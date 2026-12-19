@@ -82,6 +82,8 @@ DELETE /api/v1/quotas/{project}
 
 Public (no auth): `GET /api/v1` · `GET /openapi.yaml` · `GET /healthz` · `GET /readyz`. `GET /metrics` is open only with auth disabled or `KRYTON_METRICS_PUBLIC=true`; otherwise it needs the metrics token or an API key. The audit, webhook, schedule, TTL and quota endpoints are documented in [OBSERVABILITY.md](OBSERVABILITY.md).
 
+AI agents: `krytonctl mcp serve` exposes this API as guarded MCP tools ([MCP.md](MCP.md)); [AGENTS.md](AGENTS.md) and [`llms.txt`](llms.txt) summarise it for agents. Every operation in `openapi.yaml` has a unique `operationId`.
+
 OpenAPI 3.1: [`openapi.yaml`](https://github.com/zyvorai/kryton/blob/main/openapi.yaml) — also served live at `/openapi.yaml`.
 
 ---

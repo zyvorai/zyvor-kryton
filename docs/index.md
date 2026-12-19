@@ -20,6 +20,7 @@ hero:
     - {icon: "🪟", title: "KubeVirt Windows VMs", description: "Provision Windows 11 on Kubernetes via KubeVirt — callers never touch VirtualMachine YAML.", href: "KUBEVIRT.md"}
     - {icon: "🐧", title: "Linux VMs", description: "Eleven Linux cloud-image templates with cloud-init and SSH keys, on a libvirt KVM host or KubeVirt.", href: "LINUX-TEMPLATES.md"}
     - {icon: "🧩", title: "Architecture", description: "One stable machine API; providers translate it into demo state, dockur compose stacks, libvirt domains, or KubeVirt VirtualMachines.", href: "ARCHITECTURE.md"}
+    - {icon: "🤖", title: "AI agents", description: "An MCP server and agent guide: Claude Code, Claude Desktop and Cursor can create and manage machines, read-only by default with caps, TTLs and confirm guards.", href: "MCP.md"}
     - {icon: "✅", title: "GA path", description: "The KubeVirt provider is the GA path; dockur remains a lab installer and libvirt an initial host backend, not GA.", href: "GA.md"}
 footnotes:
   - {marker: "1", text: "Four providers translate one contract: demo (in-memory), dockur (real Windows via dockur/windows), libvirt (Linux cloud images on a KVM host), and kubevirt (production Windows and Linux VMs via operator-managed images and cloud-init).", href: "ARCHITECTURE.md#take-a-closer-look", href_label: "See Architecture — Take a closer look."}

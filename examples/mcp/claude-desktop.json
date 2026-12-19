@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "kryton": {
+      "command": "/usr/local/bin/krytonctl",
+      "args": [
+        "mcp", "serve", "--allow-write",
+        "--url", "https://kryton.example.com",
+        "--token-file", "/Users/you/.kryton/agent.token"
+      ]
+    }
+  }
+}

@@ -104,6 +104,8 @@ func main() {
 		machineCommand(c, os.Args[1], os.Args[2:])
 	case "create":
 		createCommand(c, os.Args[2:])
+	case "mcp":
+		mcpCommand(os.Args[2:])
 	default:
 		if guestCommands[os.Args[1]] {
 			guestCommand(c, os.Args[1], os.Args[2:])
@@ -337,6 +339,7 @@ func env(k, d string) string {
 func fatal(err error) { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
 func usage() {
 	fmt.Println(`krytonctl commands:
+  mcp serve [--allow-write --allow-destructive --read-only ...]   MCP server for AI agents (see docs/MCP.md)
   list [--selector 'env=ci,tier!=db'] [--state running,stopped] [--name SUBSTR]
   summary [--group-by LABEL_KEY]                   machine totals, optionally per label value
   create NAME [--image ID --cpu N --memory MiB --disk GiB --network NAD --ttl MIN --label k=v ... --idempotency-key KEY]
