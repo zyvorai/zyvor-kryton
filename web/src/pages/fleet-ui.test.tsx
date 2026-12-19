@@ -202,6 +202,24 @@ describe('fleet and activity pages', () => {
 });
 
 describe('console usability', () => {
+  it('starts every page at the top when the URL hash changes, and leaves the scroll alone otherwise', async () => {
+    const scroll = vi.fn();
+    window.scrollTo = scroll as unknown as typeof window.scrollTo;
+    await open('overview');
+    await screen.findByRole('heading', { level: 1 });
+    scroll.mockClear();
+    for (const [page, title] of [['images', 'Images'], ['machines', 'Machines'], ['fleet', 'Fleet'], ['jobs', 'Jobs'], ['activity', 'Activity'], ['settings', 'Settings']]) {
+      window.location.hash = `/${page}`; // what typing the URL (or back/forward) does; no click handler runs
+      await waitFor(() => expect(document.title).toBe(`${title} · Kryton · Zyvor`));
+      expect(scroll, page).toHaveBeenLastCalledWith({ top: 0, behavior: 'instant' });
+      scroll.mockClear();
+    }
+    // The same page again, or a hash that is not a console page, must not move the scroll.
+    window.location.hash = '/settings';
+    await new Promise((r) => setTimeout(r, 50));
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
   it('requires the machine name before a delete is sent', async () => {
     await open('machines');
     await click((await screen.findByText('web')).closest('tr')!);
