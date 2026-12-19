@@ -10,10 +10,22 @@ export function availability(img: Image): Availability {
   return a === 'stored' || a === 'on-demand' ? a : 'catalog';
 }
 
-export function availabilityLabel(img: Image): string {
+/** The public clouds Kryton can drive through the cloud provider family. */
+export const PUBLIC_CLOUDS = ['aws', 'gcp', 'azure'];
+
+export function isPublicCloud(provider?: string): boolean {
+  return !!provider && PUBLIC_CLOUDS.includes(provider);
+}
+
+/** Shown wherever Windows templates are hidden because the provider is a public cloud. */
+export const WINDOWS_ON_CLOUD_NOTE =
+  'Windows templates are not available on public clouds yet. Use the kubevirt or dockur provider for Windows machines.';
+
+export function availabilityLabel(img: Image, provider?: string): string {
   const a = availability(img);
   if (a === 'stored') return 'Stored';
-  if (a === 'on-demand') return 'Downloads on create';
+  if (a === 'on-demand') return isPublicCloud(provider) ? 'Cloud image' : 'Downloads on create';
+  if (isPublicCloud(provider)) return 'Needs an image mapping';
   return img.os === 'linux' ? 'Fetch required' : 'Build required';
 }
 
@@ -31,6 +43,7 @@ export function storageFoot(img: Image): string {
   if (img.storageNamespace && img.storageSource === 'cdi') return `CDI · ${img.storageNamespace}`;
   if (img.storageSource === 'dockur') return 'dockur/windows unattended';
   if (img.storageSource === 'demo') return 'In-memory demo';
+  if (img.storageSource === 'cloud') return 'Public cloud image (mapped in the cloud config)';
   if (img.storageSource === 'verified') return 'Checksum-verified artifact';
   if (img.os === 'linux') return `Not fetched · kryton-image fetch -image ${img.id}`;
   return 'Not on this host yet';

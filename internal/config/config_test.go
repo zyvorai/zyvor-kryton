@@ -37,6 +37,20 @@ func TestValidate(t *testing.T) {
 			wantErr: "unsupported KRYTON_PROVIDER",
 		},
 		{
+			name:    "cloud provider needs its config file",
+			mutate:  func(c *Config) { c.Provider = "aws" },
+			wantErr: "KRYTON_CLOUD_CONFIG_FILE is required",
+		},
+		{
+			name: "cloud provider with a config file",
+			mutate: func(c *Config) {
+				c.Provider = "gcp"
+				c.CloudConfigFile = "/etc/kryton/cloud.json"
+				c.AuthMode = "apikey"
+				c.APIKeysFile = "/etc/kryton/keys.json"
+			},
+		},
+		{
 			name:    "no projects",
 			mutate:  func(c *Config) { c.Projects = nil },
 			wantErr: "at least one KRYTON_PROJECTS entry",
@@ -327,5 +341,21 @@ func TestLibvirtRequiresAuthentication(t *testing.T) {
 	c.APIKeysFile = "/etc/kryton/keys.json"
 	if err := c.Validate(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestNormalizeProviderAcceptsCloudPrefix(t *testing.T) {
+	for in, want := range map[string]string{"AWS": "aws", "cloud:azure": "azure", " Cloud:GCP ": "gcp", "demo": "demo", "kubevirt": "kubevirt"} {
+		if got := normalizeProvider(in); got != want {
+			t.Errorf("normalizeProvider(%q) = %q, want %q", in, got, want)
+		}
+	}
+	t.Setenv("KRYTON_PROVIDER", "cloud:aws")
+	t.Setenv("KRYTON_CLOUD_CONFIG_FILE", "/etc/kryton/cloud.json")
+	t.Setenv("KRYTON_AUTH_MODE", "disabled")
+	t.Setenv("KRYTON_ALLOW_INSECURE", "true")
+	cfg, err := Load()
+	if err != nil || cfg.Provider != "aws" || cfg.CloudConfigFile != "/etc/kryton/cloud.json" {
+		t.Fatalf("Load: %+v %v", cfg, err)
 	}
 }

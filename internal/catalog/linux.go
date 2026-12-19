@@ -25,7 +25,7 @@ func linuxDefaults() []model.Image {
 	}
 	out := make([]model.Image, 0, len(defs))
 	for _, d := range defs {
-		out = append(out, model.Image{ID: d.id, Name: d.name, Version: d.version, Family: d.family, OS: "linux", Architecture: "amd64", Firmware: "bios", DefaultUser: d.user, SourceURL: d.source, Providers: []string{"libvirt", "kubevirt"}, Description: "Cloud-init enabled Linux image for libvirt and KubeVirt; acquire and validate before production.", MinCPU: 1, MinMemoryMiB: 1024, DefaultDiskGB: 20, Tags: []string{"linux", "cloud-init"}})
+		out = append(out, model.Image{ID: d.id, Name: d.name, Version: d.version, Family: d.family, OS: "linux", Architecture: "amd64", Firmware: "bios", DefaultUser: d.user, SourceURL: d.source, Providers: []string{"libvirt", "kubevirt", "aws", "gcp", "azure"}, Description: "Cloud-init enabled Linux image for libvirt and KubeVirt (disk acquired and validated by you), or a mapped public-cloud image on aws, gcp and azure.", MinCPU: 1, MinMemoryMiB: 1024, DefaultDiskGB: 20, Tags: []string{"linux", "cloud-init"}})
 	}
 	return out
 }

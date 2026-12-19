@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state';
-import { availability, sortImages, supportsProvider } from '../lib/images';
+import { availability, isPublicCloud, sortImages, supportsProvider, WINDOWS_ON_CLOUD_NOTE } from '../lib/images';
 import { ListEmpty, PageHero, Segmented } from '../components/kit';
 import ImageCard from '../components/ImageCard';
 import GoldenPanel from '../components/GoldenPanel';
@@ -14,7 +14,8 @@ type OsFilter = 'all' | 'linux' | 'windows';
 export default function Images() {
   const app = useApp();
   const provider = app.caps?.provider;
-  const [os, setOs] = useState<OsFilter>(provider === 'libvirt' ? 'linux' : 'all');
+  const cloud = isPublicCloud(provider);
+  const [os, setOs] = useState<OsFilter>(provider === 'libvirt' || cloud ? 'linux' : 'all');
   const [onlyCompatible, setOnlyCompatible] = useState(true);
 
   useEffect(() => {
@@ -49,7 +50,9 @@ export default function Images() {
       lede:
         provider === 'libvirt'
           ? 'Fetch a checksum-pinned cloud image with kryton-image before deploying.'
-          : 'Available after a golden image build or CDI bootstrap.',
+          : cloud
+            ? 'Add an entry under "images" in the cloud config to deploy these templates.'
+            : 'Available after a golden image build or CDI bootstrap.',
       items: filtered.filter((i) => availability(i) === 'catalog'),
     },
   ];
@@ -60,18 +63,26 @@ export default function Images() {
       <PageHero
         eyebrow={`Images · ${provider}`}
         title="Pick a baseline. Deploy with confidence."
-        lede={`${linuxCount} Linux cloud images and ${app.images.length - linuxCount} Windows builds in the catalog. Ready images deploy in one click.`}
+        lede={
+          cloud
+            ? `${linuxCount} Linux templates in the catalog; those with an image mapping for ${provider} deploy in one click. ${WINDOWS_ON_CLOUD_NOTE}`
+            : `${linuxCount} Linux cloud images and ${app.images.length - linuxCount} Windows builds in the catalog. Ready images deploy in one click.`
+        }
       />
       <div className="toolbar-pill">
         <Segmented<OsFilter>
           label="Operating system"
           value={os}
           onChange={setOs}
-          options={[
-            { value: 'all', label: 'All' },
-            { value: 'linux', label: 'Linux', count: linuxCount },
-            { value: 'windows', label: 'Windows', count: app.images.length - linuxCount },
-          ]}
+          options={
+            cloud
+              ? [{ value: 'linux', label: 'Linux', count: linuxCount }]
+              : [
+                  { value: 'all', label: 'All' },
+                  { value: 'linux', label: 'Linux', count: linuxCount },
+                  { value: 'windows', label: 'Windows', count: app.images.length - linuxCount },
+                ]
+          }
         />
         <div className="toolbar-pill__trailing">
           <label>

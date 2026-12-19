@@ -5,6 +5,7 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -12,6 +13,14 @@ import (
 	"github.com/zyvorai/kryton/internal/kubeapi"
 	"github.com/zyvorai/kryton/internal/provider"
 )
+
+func TestClassifyErrorBudgetExceeded(t *testing.T) {
+	err := fmt.Errorf("%w: cloud machines limit 5 would be exceeded (in use 5, requested 1)", provider.ErrBudget)
+	c := classifyError(err)
+	if c.Status != http.StatusConflict || c.Code != "BUDGET_EXCEEDED" || !strings.HasPrefix(c.Message, "cloud machines limit 5") || c.Hint == "" {
+		t.Fatalf("classified = %+v", c)
+	}
+}
 
 func TestClassifyErrorActionable(t *testing.T) {
 	cases := []struct {

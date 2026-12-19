@@ -231,7 +231,7 @@ Configuration highlights (defaults from `internal/config/config.go`; the complet
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `KRYTON_PROVIDER` | `demo` | `demo`, `dockur`, `libvirt` or `kubevirt` |
+| `KRYTON_PROVIDER` | `demo` | `demo`, `dockur`, `libvirt`, `kubevirt`, or a public cloud: `aws`, `gcp`, `azure` (also `cloud:<driver>`; needs `KRYTON_CLOUD_CONFIG_FILE`, see [docs/PROVIDERS-CLOUD.md](docs/PROVIDERS-CLOUD.md)) |
 | `KRYTON_AUTH_MODE` | `disabled` | `disabled` or `apikey` (see [docs/AUTH.md](docs/AUTH.md)) |
 | `KRYTON_OIDC_ISSUER` (+ `_CLIENT_ID`, `_REDIRECT_URL`, `_ROLE_MAP`, …) | *(off)* | Browser single sign-on next to API keys (needs `apikey` mode); see [docs/SSO.md](docs/SSO.md) |
 | `KRYTON_ADDR` | `:8080` | Listen address |
@@ -263,6 +263,7 @@ Not a Windows installer, activation service, or media distributor. Microsoft lic
 | [GA.md](docs/GA.md) | Production checklist |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Provider boundary |
 | [LINUX-TEMPLATES.md](docs/LINUX-TEMPLATES.md) | Linux images on libvirt and KubeVirt |
+| [PROVIDERS-CLOUD.md](docs/PROVIDERS-CLOUD.md) | AWS, GCP and Azure providers: config, TTL reaper, guardrails, IAM sketches |
 | [MCP.md](docs/MCP.md) · [AGENTS.md](docs/AGENTS.md) | MCP server and agent guide |
 | [SECURITY.md](SECURITY.md) | Reporting |
 
@@ -281,6 +282,7 @@ Share cards: `./docs/social/build-hero-dark.sh` and `./docs/social/build-social-
 | `kubevirt` provider behind Helm, API keys and TLS | GA path |
 | `dockur` provider | Lab installer, not GA (no dockur snapshots) |
 | `libvirt` provider (Linux) | Initial host backend, not GA |
+| `aws`, `gcp`, `azure` providers (one VM per machine, Linux only) | New; tested against fake cloud APIs only, never run on a real cloud ([docs/PROVIDERS-CLOUD.md](docs/PROVIDERS-CLOUD.md)) |
 | `demo` provider | Evaluation only, in-memory |
 | Multiple `krytond` replicas | Out of GA scope (`replicaCount: 1`) |
 | Live migration of the guest VM | Out of GA scope |

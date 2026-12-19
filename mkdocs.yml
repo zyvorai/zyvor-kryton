@@ -58,6 +58,7 @@ nav:
       - Remote deployment: DEPLOY-REMOTE.md
       - KubeVirt Windows VMs: KUBEVIRT.md
       - Dockur lab provider: DOCKUR.md
+      - AWS, GCP and Azure providers: PROVIDERS-CLOUD.md
       - Linux on libvirt and KubeVirt: LINUX-TEMPLATES.md
       - Golden images: GOLDEN-IMAGES.md
       - Storage: STORAGE.md

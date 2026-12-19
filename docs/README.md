@@ -12,6 +12,7 @@ Start here, then drill into the guide that matches your role.
 | **Get / rotate the API key and sign in** | [AUTH.md](AUTH.md) |
 | **Try it locally in 5 minutes (demo)** | [USER-GUIDE.md § Evaluator](USER-GUIDE.md#1-evaluator-local-demo) · [README](https://github.com/zyvorai/zyvor-kryton#quickstart) |
 | **Run Linux VMs (libvirt or KubeVirt)** | [USER-GUIDE.md § Linux operator](USER-GUIDE.md#2b-linux-operator-libvirt) · [LINUX-TEMPLATES.md](LINUX-TEMPLATES.md) · [LINUX-TEST-RESULTS.md](LINUX-TEST-RESULTS.md) |
+| **Run Linux machines as AWS, GCP or Azure VMs** | [PROVIDERS-CLOUD.md](PROVIDERS-CLOUD.md) |
 | **Run real Windows in a lab (dockur)** | [USER-GUIDE.md § Lab operator](USER-GUIDE.md#2-lab-operator-dockur) · [DOCKUR.md](DOCKUR.md) |
 | **Deploy to a remote Linux host over SSH** | [DEPLOY-REMOTE.md](DEPLOY-REMOTE.md) |
 | **Production Windows and Linux on Kubernetes (KubeVirt)** | [USER-GUIDE.md § Production](USER-GUIDE.md#3-production-operator-kubevirt) · [KUBEVIRT.md](KUBEVIRT.md) · [USER.md](USER.md) |

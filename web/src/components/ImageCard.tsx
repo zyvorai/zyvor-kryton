@@ -29,7 +29,7 @@ export default function ImageCard({
       <div className="image-card-version">{img.version}</div>
       <p className="image-card-desc">{img.description}</p>
       <div className="image-card-meta">
-        <Chip tone={a === 'stored' ? 'good' : a === 'on-demand' ? 'info' : 'neutral'}>{availabilityLabel(img)}</Chip>
+        <Chip tone={a === 'stored' ? 'good' : a === 'on-demand' ? 'info' : 'neutral'}>{availabilityLabel(img, provider)}</Chip>
         {img.storageSource === 'golden' && img.certified && <Chip tone="good">Certified</Chip>}
         {img.storageSource === 'golden' && !img.certified && a === 'stored' && <Chip tone="warn">Unverified</Chip>}
         {!compatible && <Chip tone="warn">Not on {provider}</Chip>}
@@ -53,11 +53,13 @@ export function ImageOption({
   img,
   selected,
   disabled,
+  provider,
   onSelect,
 }: {
   img: Image;
   selected: boolean;
   disabled: boolean;
+  provider?: string;
   onSelect: (id: string) => void;
 }) {
   return (
@@ -76,7 +78,7 @@ export function ImageOption({
       <span className="image-option-copy">
         <strong>{img.name}</strong>
         <span>
-          {img.version} · {availabilityLabel(img)}
+          {img.version} · {availabilityLabel(img, provider)}
         </span>
       </span>
     </button>

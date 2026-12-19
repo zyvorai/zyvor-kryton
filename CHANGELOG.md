@@ -6,6 +6,15 @@ For narrative release write-ups (what changed and why, aimed at operators), see 
 
 ## [Unreleased]
 
+### Added
+
+- Public cloud providers: `KRYTON_PROVIDER=aws|gcp|azure` (or `cloud:<driver>`) runs one Kryton machine as one cloud VM through thin REST clients with no cloud SDKs (EC2 Query API with SigV4, Compute Engine REST, Azure Resource Manager REST). Create, get, list, start, stop and delete, root-disk snapshots (no in-place restore), a template-to-image and Small/Medium/Large-to-instance-type mapping, and a fixed network profile, all from `KRYTON_CLOUD_CONFIG_FILE`. Linux only: Windows templates are rejected and hidden. Fake-server tested only; never run on a real cloud. See [docs/PROVIDERS-CLOUD.md](docs/PROVIDERS-CLOUD.md).
+- Cloud guardrails: a mandatory TTL (`ttlMinutes`, capped by `maxTtlMinutes`), ceilings on machines, vCPU, disk, snapshots and an optional estimated hourly cost, refused with the new `409 BUDGET_EXCEEDED`; ownership tags (`created-by`, `zyvor-tenant`, `zyvor-id`, `zyvor-expires`) on every resource at creation; an idempotency token per create.
+- Cloud reaper and orphan sweep: lists by tag, deletes expired machines, tag-less orphans and orphaned snapshots, rate limited, idempotent, with a dry-run mode.
+- Credentials from environment, credential files and web-identity or federated token files (AWS `AssumeRoleWithWebIdentity`, GCP service-account and external-account files, Azure client secret or federated token), refreshed before expiry and never logged.
+- `GET /api/v1/doctor?probe=1` and `krytonctl doctor --probe`: cloud providers make one harmless read-only call; offline checks always run.
+- Console: Windows templates are hidden on public clouds with a note, a TTL is required in the create sheet, and unmapped templates read "Needs an image mapping".
+
 ### Changed
 
 - The accent is now the apple.com blue (`#0071e3` fills, `#0066cc` links on light, `#2997ff` on dark) instead of orange: console tokens, buttons, focus rings, charts, the hexagon-K mark and favicon, diagrams, marketing art, the landing page, share cards, README screenshots and the `krytonctl` banner. Semantic green, red and amber are unchanged.

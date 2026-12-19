@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import type { DockurOptions, Image } from '../types';
+import { isPublicCloud } from './images';
 
 export type CreateForm = {
   name: string;
@@ -35,13 +36,14 @@ export function parseKeys(text: string): string[] {
     .filter(Boolean);
 }
 
-export function validateCreate(f: CreateForm, img?: Image): string | null {
+export function validateCreate(f: CreateForm, img?: Image, provider?: string): string | null {
   if (!NAME_PATTERN.test(f.name.trim())) return 'Use lowercase letters, digits and dashes for the machine name.';
   if (!img) return 'Pick an operating system image.';
   if (!img.ready) return `Image "${img.name}" is not ready. Build or fetch it first.`;
   if (f.cpu < 1) return 'vCPU must be at least 1.';
   if (f.memory < 512) return 'Memory must be at least 512 MiB.';
   if (f.disk < 1) return 'Boot disk must be at least 1 GiB.';
+  if (isPublicCloud(provider) && !(f.ttl >= 1)) return 'Cloud machines need a TTL of at least 1 minute so they cannot be left running by accident.';
   if (img.os === 'linux' && f.linuxUsername && !/^[a-z_][a-z0-9_-]{0,31}$/.test(f.linuxUsername.trim()))
     return 'Linux username must be lowercase letters, digits, "_" or "-".';
   if (img.os !== 'linux') return validateDockur(f.dockur);

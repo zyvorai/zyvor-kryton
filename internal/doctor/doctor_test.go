@@ -14,6 +14,7 @@ import (
 	"github.com/zyvorai/kryton/internal/catalog"
 	"github.com/zyvorai/kryton/internal/demo"
 	"github.com/zyvorai/kryton/internal/kubeapi"
+	"github.com/zyvorai/kryton/internal/model"
 )
 
 func TestRunDemoHealthy(t *testing.T) {
@@ -282,5 +283,32 @@ func TestCheckKubeVirtStorageNoMatchingSnapshotClassFails(t *testing.T) {
 	f := checkKubeVirtStorage(context.Background(), kc, "rook-ceph-block")
 	if f.Status != "fail" || !strings.Contains(f.Message, "No VolumeSnapshotClass") {
 		t.Fatalf("expected fail for no matching VolumeSnapshotClass, got %+v", f)
+	}
+}
+
+type cloudStub struct{ *demo.Provider }
+
+func (cloudStub) Name() string { return "aws" }
+func (cloudStub) DoctorFindings(_ context.Context, probe bool) []model.DoctorFinding {
+	st := "pass"
+	if probe {
+		st = "warn"
+	}
+	return []model.DoctorFinding{{Check: "cloud-probe", Status: st, Message: "probe"}}
+}
+
+func TestRunUsesCloudProviderFindingsAndProbeFlag(t *testing.T) {
+	cat, _ := catalog.Load("")
+	for probe, want := range map[bool]string{false: "pass", true: "warn"} {
+		r := Run(context.Background(), Input{Provider: cloudStub{demo.New()}, Catalog: cat, AuthMode: "disabled", Projects: []string{"default"}, Probe: probe})
+		found := false
+		for _, f := range r.Findings {
+			if f.Check == "cloud-probe" {
+				found = f.Status == want
+			}
+		}
+		if !found {
+			t.Errorf("probe=%v: findings %+v", probe, r.Findings)
+		}
 	}
 }
