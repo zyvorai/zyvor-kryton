@@ -440,19 +440,19 @@ code {
 .terminalbar i:nth-child(2) { background: #febc2e; }
 .terminalbar i:nth-child(3) { background: #28c840; }
 
-/* —— Login —— */
+/* —— Login —— centered card on the Zyvor glow; mirrors the Veyron / FluxVM Studio sign-in —— */
 .login-shell {
-  max-width: none;
-  margin: 0;
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(32px, 6vw, 96px);
-  padding: 64px 24px;
+  gap: 28px;
+  padding: 48px 20px;
   position: relative;
   overflow: hidden;
-  flex-wrap: wrap;
+  isolation: isolate;
+  text-align: center;
 }
 .login-shell::before {
   content: "";
@@ -465,26 +465,59 @@ code {
   z-index: -1;
 }
 :root:not([data-theme="dark"]) .login-shell::before { display: none; }
-.login-info { max-width: 520px; }
-.login-logo { width: 40px; height: 40px; border-radius: var(--radius-sm); display: block; margin-bottom: 18px; }
-.login-info h1 { font-size: var(--fs-h1); line-height: 1.15; letter-spacing: -0.01em; font-weight: 600; margin: 8px 0 14px; }
-.login-info > p:not(.eyebrow) { color: var(--text-secondary); font-size: var(--fs-lede); line-height: 1.5; margin: 0; }
-.login-facts {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--hairline-1);
+.login-head { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.login-logo { width: 48px; height: 48px; border-radius: var(--radius-sm); display: block; }
+.login-head .eyebrow { margin: 0; }
+.login-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1px solid var(--hairline-1);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+  font-size: 13px;
 }
-.login-facts li { display: flex; flex-direction: column; gap: 2px; padding: 14px 12px 14px 0; border-bottom: 1px solid var(--hairline-1); }
-.login-facts span { font-size: 12px; color: var(--text-tertiary); }
-.login-facts b { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
-.login-facts b.good { color: var(--success-text); }
-.login-card { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; }
-.login-card h1 { font-size: var(--fs-h2); letter-spacing: -0.01em; margin: 0; font-weight: 600; }
-.login-card .primary { width: 100%; }
+.login-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
+.login-pill--ok .login-pill-dot { background: var(--accent-green); }
+.login-pill--ok { color: var(--success-text); }
+.login-pill--warn .login-pill-dot { background: var(--accent-amber); }
+.login-pill--warn { color: var(--warning-text); }
+.login-pill--down .login-pill-dot { background: var(--danger); }
+.login-pill--down { color: var(--text-primary); }
+.login-main { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; }
+.login-main:focus { outline: none; }
+.login-card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; text-align: left; padding: 28px; border-radius: var(--radius-xl); }
+[data-theme="dark"] .login-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.login-intro { text-align: center; margin-bottom: 4px; }
+.login-card h1 { font-size: var(--fs-h2); letter-spacing: -0.01em; margin: 0 0 6px; font-weight: 600; }
+.login-intro p { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; text-wrap: balance; }
+.login-card .primary, .login-card .btn-secondary { width: 100%; min-height: var(--hit-min); border-radius: var(--radius-pill, 999px); }
+.login-card .field { margin-bottom: -8px; }
+.login-keyrow { position: relative; display: flex; align-items: center; }
+.login-keyrow .input-field { padding-right: 68px; font-family: var(--font-mono); font-size: 14px; }
+.login-reveal {
+  position: absolute;
+  right: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--apple-link);
+  font-size: 13px;
+  cursor: pointer;
+}
+.login-reveal:hover { background: var(--hover-fill); }
+.login-or { display: flex; align-items: center; gap: 12px; margin: 2px 0; color: var(--text-tertiary); font-size: 12px; }
+.login-or::before, .login-or::after { content: ""; flex: 1; border-top: 1px solid var(--hairline-1); }
+.login-live:empty { display: none; }
 .card p.login-hint, .login-hint { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-tertiary); }
+.login-hint a { color: var(--apple-link); font-weight: 600; }
+.login-host { margin: 0; font-size: 13px; color: var(--text-tertiary); }
+.login-host code { font-family: var(--font-mono); color: var(--apple-link); font-weight: 600; }
 .login-error, .card p.login-error {
   margin: 0;
   padding: 10px 12px;
@@ -528,5 +561,5 @@ code {
   .card { padding: 18px; }
   .toolbar-pill { border-radius: var(--radius-xl); }
   .toolbar-pill__trailing { margin-left: 0; }
-  .login-facts { grid-template-columns: 1fr 1fr; }
+  .login-card { padding: 22px; }
 }

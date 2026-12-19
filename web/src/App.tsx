@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AUTH_REQUIRED, clearToken, ensureAuth, openAccess, setUnauthorizedHandler, token } from './api';
+import { AUTH_REQUIRED, clearToken, ensureAuth, openAccess, restoreSsoReturn, setUnauthorizedHandler, ssoSession, ssoSignOut, token } from './api';
 import { AppProvider, useApp, type Page } from './state';
 import { shortcutFor } from './lib/shortcuts';
 import Nav from './components/Nav';
@@ -37,6 +37,7 @@ const PAGE_TITLES: Record<Page, string> = {
 export default function App() {
   const [gate, setGate] = useState<Gate>('checking');
   const [loginError, setLoginError] = useState('');
+  const [ssoError, setSsoError] = useState('');
   const [session, setSession] = useState(0);
   const [theme, setTheme] = useState<Theme>(currentTheme);
   const gateRef = useRef<Gate>('checking');
@@ -44,6 +45,7 @@ export default function App() {
 
   const toLogin = useCallback((msg = '') => {
     setLoginError(msg);
+    setSsoError('');
     setGate('login');
   }, []);
 
@@ -55,7 +57,22 @@ export default function App() {
       toLogin(gateRef.current === 'app' ? EXPIRED : 'That API key was not accepted.');
     });
     (async () => {
+      // krytond sends the browser back to /?sso_error=<code> when single sign-on fails.
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('sso_error');
+      if (params.has('sso_error')) {
+        params.delete('sso_error');
+        const qs = params.toString();
+        window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+      }
+      restoreSsoReturn();
+      if (code) {
+        setSsoError(code);
+        setGate('login');
+        return;
+      }
       if ((await ensureAuth()) && token()) setGate('app');
+      else if ((await ssoSession()).authenticated) setGate('app');
       else setGate((await openAccess()) ? 'app' : 'login');
     })();
   }, [toLogin]);
@@ -70,8 +87,9 @@ export default function App() {
     setTheme(next);
   };
 
-  const signOut = () => {
+  const signOut = async () => {
     clearToken();
+    await ssoSignOut();
     setSession((s) => s + 1);
     toLogin('');
   };
@@ -81,6 +99,7 @@ export default function App() {
     return (
       <Login
         initialError={loginError}
+        ssoError={ssoError}
         onLogin={() => {
           setLoginError('');
           setSession((s) => s + 1);

@@ -1,10 +1,12 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useEffect, useState } from 'react';
-import { setToken } from '../api';
+import { useEffect, useRef, useState } from 'react';
+import { setToken, ssoSession, startSso, type SsoSession } from '../api';
 
 type HostFacts = { auth?: string; provider?: string; ready?: string };
+
+export const KEY_HELP_URL = 'https://zyvorai.github.io/zyvor-kryton/docs/USER-GUIDE/#authenticate';
 
 /** Probe the key against a JSON endpoint: 401 means rejected, HTML means wrong URL. */
 async function probe(tok: string): Promise<'ok' | 'unauthorized' | 'unreachable'> {
@@ -19,30 +21,61 @@ async function probe(tok: string): Promise<'ok' | 'unauthorized' | 'unreachable'
   }
 }
 
-export default function Login({ onLogin, initialError = '' }: { onLogin: () => void; initialError?: string }) {
+/** What the console says when krytond sends the browser back with ?sso_error=<code>. */
+export function ssoErrorMessage(code: string, provider = 'your identity provider'): string {
+  switch (code) {
+    case 'denied':
+      return `Sign-in was cancelled or refused by ${provider}. Try again, or use an API key.`;
+    case 'state':
+      return 'That sign-in attempt expired or was interrupted. Start again.';
+    case 'no_access':
+      return 'You signed in, but no Kryton access is assigned to your account. Ask an administrator to add you to a Kryton group.';
+    case 'unavailable':
+      return `${provider} is not reachable right now. Try again in a minute, or use an API key.`;
+    default: // exchange, token
+      return `${provider} could not verify your sign-in. Try again; if it keeps failing, ask an administrator to check the SSO settings.`;
+  }
+}
+
+export default function Login({
+  onLogin,
+  initialError = '',
+  ssoError = '',
+}: {
+  onLogin: () => void;
+  initialError?: string;
+  /** Code from ?sso_error=, shown with the provider's name once that is known. */
+  ssoError?: string;
+}) {
   const [key, setKey] = useState('');
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const [reveal, setReveal] = useState(false);
-  const [facts, setFacts] = useState<HostFacts>({});
+  const [facts, setFacts] = useState<HostFacts | null>(null);
+  const [sso, setSso] = useState<SsoSession>({ enabled: false, authenticated: false });
+  const keyRef = useRef<HTMLInputElement>(null);
   const host = window.location.hostname || 'localhost';
   const port = window.location.port || (window.location.protocol === 'https:' ? '443' : '80');
+  const provider = sso.providerName && sso.providerName !== 'SSO' ? sso.providerName : '';
 
   useEffect(() => setError(initialError), [initialError]);
+  useEffect(() => {
+    if (ssoError) setError(ssoErrorMessage(ssoError, provider || undefined));
+  }, [ssoError, provider]);
 
   useEffect(() => {
     (async () => {
-      const disc = await fetch('/api/v1', { headers: { Accept: 'application/json' } })
-        .then((r) => r.json())
-        .catch(() => null);
-      const ready = await fetch('/readyz', { headers: { Accept: 'application/json' } })
-        .then((r) => r.json())
-        .catch(() => null);
-      setFacts({
-        auth: disc?.auth?.mode,
-        provider: ready?.provider || disc?.provider,
-        ready: ready?.status,
-      });
+      const [disc, ready, session] = await Promise.all([
+        fetch('/api/v1', { headers: { Accept: 'application/json' } })
+          .then((r) => r.json())
+          .catch(() => null),
+        fetch('/readyz', { headers: { Accept: 'application/json' } })
+          .then((r) => r.json())
+          .catch(() => null),
+        ssoSession(),
+      ]);
+      setSso(session);
+      setFacts({ auth: disc?.auth?.mode, provider: ready?.provider || disc?.provider, ready: ready?.status });
     })();
   }, []);
 
@@ -51,6 +84,7 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
     const tok = key.trim();
     if (!tok) {
       setError('Paste an API key to continue.');
+      keyRef.current?.focus();
       return;
     }
     setBusy(true);
@@ -63,77 +97,98 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
       onLogin();
       return;
     }
-    setError(result === 'unauthorized' ? 'That API key was not accepted.' : 'Could not reach Kryton. Check the URL and try again.');
+    setError(result === 'unauthorized' ? 'That API key was not accepted. Check it was copied in full, or that it has not been rotated.' : 'Could not reach Kryton. Check the URL and try again.');
+    keyRef.current?.focus();
   }
 
+  const up = facts?.ready === 'ok' || facts?.ready === 'ready';
+  const state = facts === null ? 'checking' : up ? 'ok' : facts.ready ? 'warn' : 'down';
+  const pill =
+    state === 'checking' ? 'Checking Kryton…' : state === 'ok' ? `Kryton ready${facts?.provider ? ` · ${facts.provider} provider` : ''}` : state === 'warn' ? `Kryton is ${facts?.ready}` : 'Kryton unreachable';
+
   return (
-    <main className="login-shell" id="main">
-      <div className="login-info">
-        <img src="/zyvor-mark.svg" alt="Zyvor" className="login-logo" />
+    <div className="login-shell">
+      <a className="skip-link" href="#login-form" onClick={(e) => { e.preventDefault(); (sso.enabled ? document.getElementById('sso-button') : keyRef.current)?.focus(); }}>
+        Skip to sign in
+      </a>
+      <header className="login-head">
+        <img src="/zyvor-mark.svg" alt="" className="login-logo" />
         <p className="eyebrow">Kryton · Zyvor</p>
-        <h1>Linux and Windows machines, under one API.</h1>
-        <p>
-          Kryton provisions and operates virtual machines through libvirt, KubeVirt or dockur — one REST contract for this console, your CI and
-          every Zyvor product.
+        <p className={`login-pill login-pill--${state}`} role="status">
+          <span className="login-pill-dot" aria-hidden="true" />
+          {pill}
         </p>
-        <ul className="login-facts" aria-label="This host">
-          <li>
-            <span>Host</span>
-            <b>
-              {host}:{port}
-            </b>
-          </li>
-          <li>
-            <span>Provider</span>
-            <b>{facts.provider || '—'}</b>
-          </li>
-          <li>
-            <span>Auth</span>
-            <b>{facts.auth || '—'}</b>
-          </li>
-          <li>
-            <span>Status</span>
-            <b className={facts.ready === 'ok' || facts.ready === 'ready' ? 'good' : ''}>{facts.ready || '—'}</b>
-          </li>
-        </ul>
-      </div>
-      <form className="card login-card" onSubmit={submit} noValidate>
-        <h1>Sign in.</h1>
-        <label className="field">
-          <span>API key</span>
-          <input
-            className="input-field"
-            name="apiKey"
-            type={reveal ? 'text' : 'password'}
-            spellCheck={false}
-            value={key}
-            placeholder="kryton_…"
-            autoComplete="off"
-            autoFocus
-            disabled={busy}
-            aria-invalid={Boolean(error)}
-            onChange={(e) => {
-              setKey(e.target.value);
-              if (error) setError('');
-            }}
-          />
-        </label>
-        <label className="check-row">
-          <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show key
-        </label>
-        {error ? (
-          <p className="login-error" role="alert" aria-live="assertive">
-            {error}
+      </header>
+      <main id="main" className="login-main">
+        <form id="login-form" className="card login-card" onSubmit={submit} noValidate aria-labelledby="login-title">
+          <div className="login-intro">
+            <h1 id="login-title">Sign in to Kryton.</h1>
+            <p>Linux and Windows machines under one API, for this console, your CI and every Zyvor product.</p>
+          </div>
+          <div className="login-live" aria-live="assertive" aria-atomic="true">
+            {error ? (
+              <p className="login-error" id="login-error">
+                {error}
+              </p>
+            ) : null}
+          </div>
+          {sso.enabled ? (
+            <>
+              <button type="button" id="sso-button" className="primary login-sso" disabled={busy} onClick={() => startSso(sso.loginUrl)}>
+                Sign in with {sso.providerName || 'SSO'}
+              </button>
+              <p className="login-or" aria-hidden="true">
+                <span>or use an API key</span>
+              </p>
+            </>
+          ) : null}
+          <label className="field" htmlFor="login-key">
+            <span>API key</span>
+          </label>
+          <div className="login-keyrow">
+            <input
+              id="login-key"
+              ref={keyRef}
+              className="input-field"
+              name="apiKey"
+              type={reveal ? 'text' : 'password'}
+              spellCheck={false}
+              value={key}
+              placeholder="kryton_…"
+              autoComplete="off"
+              autoCapitalize="none"
+              autoFocus={!sso.enabled}
+              disabled={busy}
+              aria-invalid={Boolean(error) && !ssoError}
+              aria-describedby={error ? 'login-error login-help' : 'login-help'}
+              onChange={(e) => {
+                setKey(e.target.value);
+                if (error) setError('');
+              }}
+            />
+            <button type="button" className="login-reveal" aria-pressed={reveal} aria-controls="login-key" onClick={() => setReveal((r) => !r)}>
+              {reveal ? 'Hide' : 'Show'}
+              <span className="sr-only"> API key</span>
+            </button>
+          </div>
+          <button type="submit" className={sso.enabled ? 'btn-secondary login-submit' : 'primary login-submit'} disabled={busy}>
+            {busy ? 'Signing in…' : 'Sign in with API key'}
+          </button>
+          <p className="login-hint" id="login-help">
+            <a href={KEY_HELP_URL} target="_blank" rel="noopener noreferrer">
+              Where do I get a key?
+            </a>
+            <span> The key stays in this tab’s session storage.</span>
           </p>
-        ) : null}
-        <button type="submit" className="primary" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
-        </button>
-        <p className="login-hint">
-          The key stays in this tab's session storage. On the Kryton host, <code>./scripts/ensure-api-keys.sh</code> writes one to{' '}
-          <code>/etc/kryton/lab.token</code>.
+        </form>
+        <p className="login-host">
+          Connecting to{' '}
+          <code>
+            {host}:{port}
+          </code>
+          {facts?.auth ? <> · auth: {facts.auth}</> : null}
         </p>
-      </form>
-    </main>
+      </main>
+    </div>
   );
 }
