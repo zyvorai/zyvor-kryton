@@ -325,6 +325,7 @@ func (c client) do(method, path string, body any) {
 	}
 	// #nosec G704 -- request built above for the operator-configured Kryton URL
 	stop := c.working(method, path)
+	// #nosec G704 -- request to the Kryton URL its operator configured
 	res, err := c.http.Do(req)
 	if err != nil {
 		stop()
