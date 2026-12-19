@@ -80,7 +80,21 @@ type Authenticator struct {
 	keys            []keyRecord
 	proxySecretHash [32]byte
 	hasProxySecret  bool
+	sessions        SessionResolver
 }
+
+// SessionResolver authenticates a browser request by means other than a
+// bearer token (the OIDC session cookie). ok is false when the request
+// carries no valid session; a non-nil err rejects it outright.
+type SessionResolver interface {
+	Resolve(r *http.Request) (p Principal, ok bool, err error)
+}
+
+// SetSessionResolver lets apikey mode also accept browser sessions. It must
+// be called before the Authenticator serves requests. A request that carries
+// an Authorization header is always judged on that header alone, so API keys
+// behave exactly as without a resolver.
+func (a *Authenticator) SetSessionResolver(s SessionResolver) { a.sessions = s }
 
 type contextKey struct{}
 
@@ -209,6 +223,15 @@ func (a *Authenticator) authenticate(r *http.Request) (Principal, error) {
 		return Principal{Name: name, Role: role, Projects: projects, Grants: grants}, nil
 	case "apikey":
 		h := r.Header.Get("Authorization")
+		if h == "" && a.sessions != nil {
+			p, ok, err := a.sessions.Resolve(r)
+			if err != nil {
+				return Principal{}, err
+			}
+			if ok {
+				return p, nil
+			}
+		}
 		if !strings.HasPrefix(h, "Bearer ") {
 			return Principal{}, errors.New("missing bearer token")
 		}

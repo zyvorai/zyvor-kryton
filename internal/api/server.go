@@ -32,6 +32,7 @@ import (
 	"github.com/zyvorai/kryton/internal/kubeapi"
 	"github.com/zyvorai/kryton/internal/metrics"
 	"github.com/zyvorai/kryton/internal/model"
+	"github.com/zyvorai/kryton/internal/oidc"
 	"github.com/zyvorai/kryton/internal/protect"
 	"github.com/zyvorai/kryton/internal/provider"
 	"github.com/zyvorai/kryton/internal/quota"
@@ -48,10 +49,12 @@ import (
 // GET /api/v1/settings so operators can see which env vars/files are
 // currently authoritative for those values.
 type Config struct {
-	Provider           provider.Provider
-	Catalog            *catalog.Catalog
-	Events             *events.Bus
-	Auth               *auth.Authenticator
+	Provider provider.Provider
+	Catalog  *catalog.Catalog
+	Events   *events.Bus
+	Auth     *auth.Authenticator
+	// SSO serves browser single sign-on routes; nil when OIDC is off.
+	SSO                *oidc.Handler
 	Metrics            *metrics.Metrics
 	Web                fs.FS
 	Projects           []string
@@ -110,6 +113,7 @@ type Server struct {
 	catalog            *catalog.Catalog
 	events             *events.Bus
 	auth               *auth.Authenticator
+	sso                *oidc.Handler
 	metrics            *metrics.Metrics
 	web                fs.FS
 	projects           []string
@@ -213,7 +217,7 @@ func New(cfg Config) *Server {
 		audit: cfg.Audit, quotas: cfg.Quotas, webhooks: cfg.Webhooks, schedules: cfg.Schedules,
 		protections: cfg.Protections, runner: cfg.ScheduleRunner,
 		metricsToken: cfg.MetricsToken, metricsPublic: cfg.MetricsPublic, defaultTTL: cfg.DefaultTTLMinutes,
-		p: cfg.Provider, catalog: cfg.Catalog, events: cfg.Events, auth: cfg.Auth, metrics: cfg.Metrics, web: cfg.Web,
+		p: cfg.Provider, catalog: cfg.Catalog, events: cfg.Events, auth: cfg.Auth, sso: cfg.SSO, metrics: cfg.Metrics, web: cfg.Web,
 		projects: cfg.Projects, defaultProject: cfg.DefaultProject, authMode: cfg.AuthMode,
 		dockurDataDir: cfg.DockurDataDir, dockurRuntime: cfg.DockurRuntime, imageNamespace: cfg.ImageNamespace,
 		namespacePrefix: cfg.NamespacePrefix, storageClass: cfg.StorageClass, storageStore: cfg.StorageStore, storageSetup: cfg.StorageSetup, settingsStore: cfg.SettingsStore, kubeClient: cfg.KubeClient, golden: cfg.Golden, jobs: cfg.Jobs, inventory: cfg.Inventory, log: cfg.Log,
@@ -327,6 +331,15 @@ func (s *Server) Handler() http.Handler {
 	// Exact match only — a trailing-slash pattern would steal /api/v1/*.
 	root.HandleFunc("GET /api/v1", s.apiDiscovery)
 	root.HandleFunc("GET /api/v1/lab/bootstrap", s.labBootstrap)
+	if s.sso != nil {
+		s.sso.Register(root)
+	} else {
+		// The console asks this on load to decide whether to show the SSO button.
+		root.HandleFunc("GET "+oidc.SessionPath, func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+			jsonResponse(w, http.StatusOK, oidc.SessionInfo{})
+		})
+	}
 	api := s.auditActor(s.rateLimit(s.jsonRouteErrors(apiMux)))
 	authed := s.auth.MiddlewareWith(api, func(w http.ResponseWriter, r *http.Request) {
 		s.writeAPIError(w, r, http.StatusUnauthorized, "UNAUTHORIZED", "unauthorized", "Send a valid API key as 'Authorization: Bearer <key>'.")
