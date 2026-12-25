@@ -10,7 +10,7 @@ better starting point.
 
 ## Licensing & cost
 
-**Is it really free?** No. A 30-day trial is available on request from sales@zyvor.dev (a paid evaluation Order at no charge); production and any other use needs a paid Order under the Zyvor Production Licence v2.0. (see [`NOTICE`](https://github.com/zyvorai/kryton/blob/main/NOTICE)). No Windows media or license
+**Is it really free?** No. Under the [Free Use Addendum](https://github.com/zyvorai/zyvor-kryton/blob/main/FREE-USE-ADDENDUM.md), evaluation is free for 60 days on any number of nodes (no production use), and use on up to 3 nodes for your own internal operations, production included, is free; beyond that a paid Order is needed. (see [`NOTICE`](https://github.com/zyvorai/kryton/blob/main/NOTICE)). No Windows media or license
 keys are shipped — that stays the operator's responsibility. See the
 README's [License](https://github.com/zyvorai/kryton#license) section.
 
