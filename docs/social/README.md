@@ -6,7 +6,7 @@ see [`build-social-card.sh`](build-social-card.sh).
 
 | File | Size | Used for |
 | --- | --- | --- |
-| `kryton-hero-dark.html` → `kryton-hero-dark.jpg` | 2400×1260 | README hero and GitHub social preview (`build-hero-dark.sh`) |
+| `kryton-hero-dark.html` → `kryton-hero-dark.jpg` | 2400×1260 | Older dark hero card (`build-hero-dark.sh`) |
 | `kryton-share-card.html` → `kryton-share-card.png` | 1200×630 | Open Graph share card |
 | `kryton-social-card.html` → `kryton-social-card.jpg` | 1600×900 | Wide social card (X/Twitter, LinkedIn) |
 | `../assets/brand/mark.svg` | — | Kryton mark used in the cards' top-left lockup (see the brand kit) |

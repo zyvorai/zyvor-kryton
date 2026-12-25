@@ -45,6 +45,7 @@ nav:
   - Home: index.md
   - FAQ: FAQ.md
   - Guides:
+      - Overview: OVERVIEW.md
       - User guide: USER-GUIDE.md
       - Authentication: AUTH.md
       - Single sign-on (OIDC): SSO.md
@@ -54,6 +55,7 @@ nav:
       - Agent guide: AGENTS.md
       - Graphics gallery: GRAPHICS.md
   - Deployment:
+      - Install and run: INSTALL.md
       - Production deployment: DEPLOYMENT.md
       - Remote deployment: DEPLOY-REMOTE.md
       - KubeVirt Windows VMs: KUBEVIRT.md
@@ -65,6 +67,7 @@ nav:
       - Atlas integration: ATLAS.md
   - Reference:
       - Architecture: ARCHITECTURE.md
+      - Configuration: CONFIGURATION.md
       - API reference: API.md
       - Operations and observability: OBSERVABILITY.md
       - Research and roadmap: RESEARCH.md
