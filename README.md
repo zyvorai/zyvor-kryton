@@ -10,6 +10,8 @@
 
 </div>
 
+<p align="center"><b>One contract for Windows and Linux machines, from laptop demo to KubeVirt.</b></p>
+
 ![The Kryton console listing three running machines in the demo provider](docs/assets/screens/machines.jpg)
 
 Kryton is a control plane for Windows and Linux machines. Portals, CI and automation talk to one REST and CloudEvents API whether the backend is an in-memory demo, Windows through [dockur/windows](https://github.com/dockur/windows), Linux cloud images on libvirt, or VMs on KubeVirt.
