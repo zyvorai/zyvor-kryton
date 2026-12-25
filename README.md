@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/kryton-banner-dark.png">
-  <img src="docs/social/kryton-banner-light.png" width="840" alt="Kryton: One API for Windows and Linux VMs.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="Kryton: One API for Windows and Linux VMs.">
 
 [![CI](https://github.com/zyvorai/zyvor-kryton/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/zyvor-kryton/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zyvorai/zyvor-kryton?label=release&color=0071e3)](https://github.com/zyvorai/zyvor-kryton/releases)
