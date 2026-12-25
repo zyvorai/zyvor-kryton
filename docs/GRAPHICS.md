@@ -10,23 +10,23 @@ third-party artwork. Files are plain text, scale to any size, and are licensed l
 
 **Conventions.** Each SVG carries `role="img"`, a `<title>` and a `<desc>`, uses the system font stack, keeps text at AA contrast, and is
 under 20 KB. The accent is the apple.com blue: `#0071e3` fills and strokes (hover `#006edb`, active `#0062c4`; Apple's own `#0077ed` hover is 4.3:1 under white text, so it is darkened to stay AA), `#0066cc` for text and links on light, `#2997ff` on dark; the hexagon-K mark runs `#0a84ff` to `#0071e3` with a white K. Green, red and amber stay semantic. Diagrams and the icon set follow `prefers-color-scheme` from inside the file (a `<style>` block with a dark `@media` rule), so
-one file serves both themes when it is shown as an image. The README banners come as `-light` and `-dark` pairs chosen with `<picture>`,
+one file serves both themes when it is shown as an image. The README and overview banners come as `-light` and `-dark` pairs chosen with `<picture>`,
 because GitHub follows the reader's GitHub theme rather than the operating system. The console and the landing page paint from their own
 theme tokens instead, so the toggle there always wins.
 
 ## Diagrams
 
-Source: `docs/assets/diagrams/`. Used in the README, the user guide, AUTH, SSO, MCP, DOCKUR and ARCHITECTURE.
+Source: `docs/assets/diagrams/`. Used in the README, the overview, the user guide, AUTH, SSO, MCP, DOCKUR and ARCHITECTURE.
 
 | Asset | Shows | Used in |
 |---|---|---|
 | <img src="assets/diagrams/architecture.svg" alt="" width="200"><br>`architecture.svg` | Clients, krytond, four providers, machines, events and webhooks out | README, ARCHITECTURE |
-| <img src="assets/diagrams/lifecycle.svg" alt="" width="200"><br>`lifecycle.svg` | Machine states, delete protection, Windows first install | README, USER-GUIDE |
-| <img src="assets/diagrams/sso-sequence.svg" alt="" width="200"><br>`sso-sequence.svg` | Browser, Kryton and IdP: PKCE, group to role map, `id_token_hint` sign-out | README, SSO |
-| <img src="assets/diagrams/mcp-gates.svg" alt="" width="200"><br>`mcp-gates.svg` | Read-only, write and destructive gates, confirm-by-name | README, MCP |
-| <img src="assets/diagrams/providers.svg" alt="" width="200"><br>`providers.svg` | demo, dockur, libvirt and KubeVirt compared | README, USER-GUIDE, ARCHITECTURE |
-| <img src="assets/diagrams/windows-install.svg" alt="" width="200"><br>`windows-install.svg` | dockur install pipeline with measured durations | README, USER-GUIDE, DOCKUR |
-| <img src="assets/diagrams/request-path.svg" alt="" width="200"><br>`request-path.svg` | Auth modes, failed-key lockout, role, limits, protection | README, USER-GUIDE, AUTH |
+| <img src="assets/diagrams/lifecycle.svg" alt="" width="200"><br>`lifecycle.svg` | Machine states, delete protection, Windows first install | OVERVIEW, USER-GUIDE |
+| <img src="assets/diagrams/sso-sequence.svg" alt="" width="200"><br>`sso-sequence.svg` | Browser, Kryton and IdP: PKCE, group to role map, `id_token_hint` sign-out | OVERVIEW, SSO |
+| <img src="assets/diagrams/mcp-gates.svg" alt="" width="200"><br>`mcp-gates.svg` | Read-only, write and destructive gates, confirm-by-name | OVERVIEW, MCP |
+| <img src="assets/diagrams/providers.svg" alt="" width="200"><br>`providers.svg` | demo, dockur, libvirt and KubeVirt compared | OVERVIEW, USER-GUIDE, ARCHITECTURE |
+| <img src="assets/diagrams/windows-install.svg" alt="" width="200"><br>`windows-install.svg` | dockur install pipeline with measured durations | OVERVIEW, USER-GUIDE, DOCKUR |
+| <img src="assets/diagrams/request-path.svg" alt="" width="200"><br>`request-path.svg` | Auth modes, failed-key lockout, role, limits, protection | OVERVIEW, USER-GUIDE, AUTH |
 
 Facts in the diagrams come from the documents they sit in: provider capabilities from the providers' reported `Capabilities`, durations
 from the measured run in [DOCKUR.md](DOCKUR.md#how-long-the-first-install-takes), gates from [MCP.md](MCP.md#safety-model), SSO from
@@ -38,9 +38,9 @@ Source: `docs/assets/marketing/`.
 
 | Asset | Size | Used in |
 |---|---|---|
-| `hero-light.svg`, `hero-dark.svg` | 1200x400 | README banner |
-| `features-light.svg`, `features-dark.svg` | 1200x500 | README feature grid |
-| `how-it-works-light.svg`, `how-it-works-dark.svg` | 1200x250 | README "How it fits together" |
+| `hero-light.svg`, `hero-dark.svg` | 1200x400 | Older README banner |
+| `features-light.svg`, `features-dark.svg` | 1200x500 | Overview feature grid |
+| `how-it-works-light.svg`, `how-it-works-dark.svg` | 1200x250 | Overview "How a request flows" |
 | `og-light.svg`, `og-dark.svg` | 1200x630 | Open Graph card sources |
 | `og-card.png`, `og-card-light.png` | 1200x630 | Raster cards for link previews (`site/og-card.png` is a copy of the dark one) |
 | `avatar.svg`, `avatar.png` | 512x512 | Square avatar for organisation and social profiles |
