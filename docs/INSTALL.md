@@ -92,8 +92,9 @@ As an alternative to the Ingress, the chart can expose the service through a Gat
 Install the controller once per cluster, then switch the chart over:
 
 ```sh
-setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.7.0 --namespace setura-system | kubectl apply -f -
-helm upgrade --install RELEASE CHART_PATH --set gateway.enabled=true --set ingress.enabled=false
+setura gateway install --image ghcr.io/zyvorai/zyvor-setura-gateway:0.10.0 --namespace setura-system | kubectl apply -f -
+# --reuse-values keeps what you set at install (image, auth, storage); without it they revert to chart defaults.
+helm upgrade --install RELEASE CHART_PATH --reuse-values --set gateway.enabled=true --set ingress.enabled=false
 ```
 
 Hosts and paths come from the `ingress` values. Set `gateway.tls.enabled=true` and

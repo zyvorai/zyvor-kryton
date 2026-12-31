@@ -74,7 +74,7 @@ curl http://127.0.0.1:9088/api/v1/golden
 
 ### Boot-readiness gate (guestkit)
 
-If [`guestkit`](https://github.com/zyvorai/guestkit) is on the build host's `PATH`,
+If [`guestkit`](https://github.com/zyvorai/zyvor-guestkit) is on the build host's `PATH`,
 `build-golden-image.sh` runs `guestkit gate` against the captured qcow2 right after
 `qemu-img convert`/`check`, before the build is marked `ready`. This **flags, it
 doesn't block**: a low score or a missing binary still lets the build reach
@@ -84,9 +84,10 @@ publishing to KubeVirt, instead of finding out at cutover.
 
 ```bash
 # Install once per build host (Linux amd64):
+V=1.4.1   # see https://github.com/zyvorai/zyvor-guestkit/releases
 curl -fsSL -o guestkit.tar.gz \
-  https://github.com/zyvorai/guestkit/releases/latest/download/guestkit-linux-amd64.tar.gz
-tar xzf guestkit.tar.gz && sudo install -m755 guestkit /usr/local/bin/
+  https://github.com/zyvorai/zyvor-guestkit/releases/download/v$V/guestkit-$V-linux-amd64.tar.gz
+tar xzf guestkit.tar.gz && sudo install -m755 guestkit-$V-linux-amd64/guestkit /usr/local/bin/
 ```
 
 | Env var | Default | Meaning |
