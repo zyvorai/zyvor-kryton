@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # End-to-end check for docs/MCP.md: drives `krytonctl mcp serve --allow-write --allow-destructive`
 # over stdio against a running krytond (demo provider, apikey mode, throwaway key):
