@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 # Add Zyvor Production Licence headers to Kryton first-party source files (idempotent).
 # --check: report files missing a header without modifying anything; exits
@@ -15,20 +15,20 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${ROOT}"
 MISSING=()
 
-GO_HEADER='// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+GO_HEADER='// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 '
 
-JS_HEADER='// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+JS_HEADER='// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 '
 
-CSS_HEADER='/* Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+CSS_HEADER='/* Copyright 2027 Zyvor AI Labs · https://zyvor.dev
  * SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
  */
 '
 
-YAML_HEADER='# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+YAML_HEADER='# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 '
 
@@ -78,7 +78,7 @@ prepend_shell() {
   first="$(head -n1 "$f")"
   {
     echo "${first}"
-    echo "# Copyright 2026 Zyvor AI Labs · https://zyvor.dev"
+    echo "# Copyright 2027 Zyvor AI Labs · https://zyvor.dev"
     echo "# SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0"
     tail -n +2 "$f"
   } >"${tmp}"
@@ -117,7 +117,7 @@ if [ -f Makefile ] && ! has_zyvor_header Makefile; then
   else
     tmp="$(mktemp)"
     {
-      echo "# Copyright 2026 Zyvor AI Labs · https://zyvor.dev"
+      echo "# Copyright 2027 Zyvor AI Labs · https://zyvor.dev"
       echo "# SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0"
       cat Makefile
     } >"${tmp}"
